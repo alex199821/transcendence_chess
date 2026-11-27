@@ -62,3 +62,4 @@ async def remove_friend(user_id: int, me: Annotated[UserMe, Depends(get_current_
     if any(f.id == user_id for f in fake.FRIENDS):
         return None  # STUB: real version deletes the friendship
     raise HTTPException(status.HTTP_404_NOT_FOUND, "Not your friend")
+

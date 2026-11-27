@@ -207,9 +207,11 @@ Connect to `/socket.io` while logged in; the login cookie is sent automatically.
 | browser → server | `cancel_search` | nothing. Stop waiting |
 | server → browser | `game_started` | `{game_id, white: {id, display_name, elo}, black: {...}}`. Your color: compare your id with `white.id` |
 | browser → server | `move` | `"e2e4"` (from + to square; `"e7e8q"` = promote to a queen) |
-| server → browser | `game_state` | `{game_id, fen, turn: "white"/"black", last_move}`. After every move, to both players |
+| server → browser | `game_state` | `{game_id, fen, turn: "white"/"black", last_move, draw_offered_by}`. After every move and when a draw offer changes, to both players. `draw_offered_by` is the id of the player offering a draw, or `null` |
 | server → browser | `move_rejected` | `{reason}`, only to you: "Not your turn", "Illegal move", "You are not in a game" |
 | browser → server | `resign` | nothing. You lose |
+| browser → server | `offer_draw` | nothing. If your opponent already offered one, it's a draw right away |
+| browser → server | `accept_draw` / `decline_draw` | nothing. Answer your opponent's offer. Making a move instead also says no |
 | browser → server | `rejoin_game` | nothing. Send it after every (re)connect: "am I in a game?" |
 | server → browser | `game_resumed` | Same as `game_state` plus `{white, black}`. Only if you are in a game |
 | server → browser | `opponent_left` | `{seconds: 60}`. Your opponent closed the site; if they don't come back in time, you win (`termination: "abandoned"`) |
@@ -220,4 +222,4 @@ Connect to `/socket.io` while logged in; the login cookie is sent automatically.
 | browser → server | `stop_watching` | `game_id`. Closing the tab also stops it |
 | browser → server | `join_lobby` / `leave_lobby` | nothing. Send it while your page shows the list of live games |
 | server → browser | `live_games_changed` | nothing. Only to the lobby: a game started or ended, so reload `GET /api/games/live` |
-| server → browser | `game_over` | Same as `game_state` plus `{result: "1-0"/"0-1"/"1/2-1/2", termination, winner_id}`. To both players, instead of the last `game_state`. `winner_id` is `null` for a draw. `termination`: `checkmate`, `stalemate`, `insufficient_material`, `threefold_repetition`, `fifty_moves`, `resignation`, ... |
+| server → browser | `game_over` | Same as `game_state` plus `{result: "1-0"/"0-1"/"1/2-1/2", termination, winner_id}`. To both players, instead of the last `game_state`. `winner_id` is `null` for a draw. `termination`: `checkmate`, `stalemate`, `insufficient_material`, `threefold_repetition`, `fifty_moves`, `agreement`, `resignation`, `abandoned`, ... |
