@@ -27,7 +27,9 @@ services:
     # No published ports: the backend is reached only through nginx (HTTPS), added next
 
   web:
-    build: ./nginx
+    build:
+      context: .                  # the repo root, so the build can see frontend/ and nginx/
+      dockerfile: nginx/Dockerfile
     ports:
       - "8443:443"
     depends_on:
