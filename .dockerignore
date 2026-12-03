@@ -1,0 +1,6 @@
+# For the web image (build context = repo root). It needs only frontend/ and nginx/.
+.git
+.env
+backend
+**/node_modules
+frontend/dist
