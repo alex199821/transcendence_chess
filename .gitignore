@@ -16,3 +16,5 @@ dist/
 
 docker-compose.override.yml
 backend_tasks.txt
+# Claude Code local settings
+.claude/
