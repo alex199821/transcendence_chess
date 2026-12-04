@@ -44,5 +44,5 @@ async def get_current_user(
     user_id = read_token(request.cookies.get(COOKIE_NAME))
     user = await session.get(User, user_id) if user_id is not None else None
     if user is None:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Not logged in")
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "not_logged_in")
     return to_user_me(user)

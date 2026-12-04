@@ -52,7 +52,7 @@ async def connect(sid, environ, auth):
             if await session.get(User, user_id) is None:
                 user_id = None
     if user_id is None:
-        raise socketio.exceptions.ConnectionRefusedError("Not logged in")
+        raise socketio.exceptions.ConnectionRefusedError("not_logged_in")
 
     await sio.save_session(sid, {"user_id": user_id})
     await sio.enter_room(sid, f"user:{user_id}")
@@ -127,14 +127,14 @@ async def move(sid, uci=None):
     user_id = (await sio.get_session(sid))["user_id"]
     game = game_of(user_id)
     if game is None:
-        await reject(sid, "You are not in a game")
+        await reject(sid, "not_in_game")
         return
     if whose_turn(game) != user_id:
-        await reject(sid, "Not your turn")
+        await reject(sid, "not_your_turn")
         return
     chess_move = legal_move(game.board, uci)
     if chess_move is None:
-        await reject(sid, "Illegal move")
+        await reject(sid, "illegal_move")
         return
 
     game.board.push(chess_move)
@@ -226,7 +226,7 @@ async def watch_game(sid, game_id=None):
             white = await session.get(User, game.white_id)
             black = await session.get(User, game.black_id)
     if game is None or game.id not in running_games:  # not running, or ended while we loaded
-        await sio.emit("watch_rejected", {"reason": "This game is not being played"}, to=sid)
+        await sio.emit("watch_rejected", {"reason": "game_not_live"}, to=sid)
         return
     await sio.enter_room(sid, f"game:{game.id}")
     info = {**state_of(game), "white": player_info(white), "black": player_info(black)}

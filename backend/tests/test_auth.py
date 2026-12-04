@@ -82,14 +82,14 @@ def test_email_already_taken(client):
     register(client)
     r = register(client, email="ALEX@test.com", display_name="other")
     assert r.status_code == 409
-    assert r.json()["detail"] == "Email is already taken"
+    assert r.json()["detail"] == "email_taken"
 
 
 def test_display_name_already_taken(client):
     register(client)
     r = register(client, email="other@test.com")
     assert r.status_code == 409
-    assert r.json()["detail"] == "Display name is already taken"
+    assert r.json()["detail"] == "display_name_taken"
 
 
 @pytest.mark.parametrize(
@@ -130,7 +130,7 @@ def test_login_fails(client, email, password):
     client.cookies.clear()
     r = login(client, email, password)
     assert r.status_code == 401
-    assert r.json()["detail"] == "Wrong email or password"
+    assert r.json()["detail"] == "wrong_credentials"
     assert client.get("/api/auth/me").status_code == 401
 
 
@@ -154,7 +154,9 @@ def test_logout(client):
 # ---------- who is logged in ----------
 
 def test_me_without_login(client):
-    assert client.get("/api/auth/me").status_code == 401
+    r = client.get("/api/auth/me")
+    assert r.status_code == 401
+    assert r.json()["detail"] == "not_logged_in"
 
 
 def test_garbage_token(client):

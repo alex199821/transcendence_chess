@@ -208,7 +208,7 @@ Connect to `/socket.io` while logged in; the login cookie is sent automatically.
 | server → browser | `game_started` | `{game_id, white: {id, display_name, elo}, black: {...}}`. Your color: compare your id with `white.id` |
 | browser → server | `move` | `"e2e4"` (from + to square; `"e7e8q"` = promote to a queen) |
 | server → browser | `game_state` | `{game_id, fen, turn: "white"/"black", last_move}`. After every move, to both players |
-| server → browser | `move_rejected` | `{reason}`, only to you: "Not your turn", "Illegal move", "You are not in a game" |
+| server → browser | `move_rejected` | `{reason}`, only to you: `not_your_turn`, `illegal_move`, `not_in_game` (see "Error codes") |
 | browser → server | `resign` | nothing. You lose |
 | browser → server | `rejoin_game` | nothing. Send it after every (re)connect: "am I in a game?" |
 | server → browser | `game_resumed` | Same as `game_state` plus `{white, black}`. Only if you are in a game |
@@ -216,8 +216,30 @@ Connect to `/socket.io` while logged in; the login cookie is sent automatically.
 | server → browser | `opponent_back` | nothing. Your opponent came back in time |
 | browser → server | `watch_game` | `game_id` (a number). Watch a running game |
 | server → browser | `watching` | Same as `game_resumed`. After it you get every `game_state` and the `game_over` of that game |
-| server → browser | `watch_rejected` | `{reason}`. That game is not being played |
+| server → browser | `watch_rejected` | `{reason}`: `game_not_live`. That game is not being played |
 | browser → server | `stop_watching` | `game_id`. Closing the tab also stops it |
 | browser → server | `join_lobby` / `leave_lobby` | nothing. Send it while your page shows the list of live games |
 | server → browser | `live_games_changed` | nothing. Only to the lobby: a game started or ended, so reload `GET /api/games/live` |
 | server → browser | `game_over` | Same as `game_state` plus `{result: "1-0"/"0-1"/"1/2-1/2", termination, winner_id}`. To both players, instead of the last `game_state`. `winner_id` is `null` for a draw. `termination`: `checkmate`, `stalemate`, `insufficient_material`, `threefold_repetition`, `fifty_moves`, `resignation`, ... |
+
+## Error codes
+
+The backend never sends error sentences, only short fixed codes. The frontend shows the text for each code in the user's language.
+
+- HTTP errors: `{"detail": "<code>"}`
+- Socket.IO: `{"reason": "<code>"}` in `move_rejected` and `watch_rejected`. A refused connection arrives as `connect_error`, with the code in `err.message`.
+
+| Code | Sent by | When |
+|---|---|---|
+| `email_taken` | 409, `POST /api/auth/register` | Someone already registered with this email |
+| `display_name_taken` | 409, `POST /api/auth/register` | Someone already uses this display name |
+| `wrong_credentials` | 401, `POST /api/auth/login` | Wrong email or password |
+| `not_logged_in` | 401, every endpoint that needs login; socket `connect_error` | No login cookie, or it's invalid or expired |
+| `not_in_game` | `move_rejected` | You sent a move but you aren't playing |
+| `not_your_turn` | `move_rejected` | It's your opponent's move |
+| `illegal_move` | `move_rejected` | That move isn't allowed |
+| `game_not_live` | `watch_rejected` | That game has ended or doesn't exist |
+
+Form errors (422) come from FastAPI's checks and already have a code and the field name: `{"detail": [{"type": "string_pattern_mismatch", "loc": ["body", "display_name"], ...}]}`. The frontend checks the same rules before sending, so users normally never see them.
+
+The fake endpoints (see "Fake endpoints" above) still send English sentences until they're made real.

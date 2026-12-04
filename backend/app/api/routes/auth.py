@@ -33,8 +33,8 @@ async def register(
         select(User).where(or_(User.email == email, User.display_name == body.display_name))
     )
     if taken is not None:
-        field = "Email" if taken.email == email else "Display name"
-        raise HTTPException(status.HTTP_409_CONFLICT, f"{field} is already taken")
+        code = "email_taken" if taken.email == email else "display_name_taken"
+        raise HTTPException(status.HTTP_409_CONFLICT, code)
 
     user = User(email=email, display_name=body.display_name, password_hash=hash_password(body.password))
     session.add(user)
@@ -53,7 +53,7 @@ async def login(
         or user.password_hash is None  # accounts made with "Log in with 42" have no password
         or not verify_password(body.password, user.password_hash)
     ):
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Wrong email or password")
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "wrong_credentials")
     set_login_cookie(response, user.id)
     return to_user_me(user)
 
