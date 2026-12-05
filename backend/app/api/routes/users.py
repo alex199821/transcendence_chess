@@ -3,8 +3,9 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.exc import IntegrityError
 
-from app.api.helpers import get_current_user, to_user_public
+from app.api.helpers import get_current_user, to_user_me, to_user_public
 from app.db import get_session
 from app.models import User
 from app.schemas import UserMe, UserPublic, UserUpdate
@@ -28,10 +29,18 @@ async def search_users(
 
 @router.patch("/me")
 async def update_me(
-    body: UserUpdate, user: Annotated[UserMe, Depends(get_current_user)]
+    body: UserUpdate,
+    me: Annotated[UserMe, Depends(get_current_user)],
+    session: Annotated[AsyncSession, Depends(get_session)],
 ) -> UserMe:
-    # STUB: real version saves the change (and rejects a display name that is taken)
-    return user.model_copy(update=body.model_dump(exclude_none=True))
+    user = await session.get(User, me.id)
+    if body.display_name is not None:
+        user.display_name = body.display_name
+    try:
+        await session.commit()
+    except IntegrityError:  # display_name is unique: someone else already has it
+        raise HTTPException(status.HTTP_409_CONFLICT, "display_name_taken")
+    return to_user_me(user)
 
 
 @router.get("/{user_id}")
