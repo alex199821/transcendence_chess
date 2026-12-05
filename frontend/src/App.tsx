@@ -20,10 +20,12 @@ export default function App() {
     <main className="p-8">
       <h1 className="text-2xl font-bold">Frontend is running</h1>
       <p className="mt-2">Backend: {backend}</p>
-      <Button text="Find a game" color="yellow" icon={<SearchIcon />} />
-      <Button text="Watch" color="white" icon={<EyeIcon />} />
-      <Button text="Challenge" color="pink" />
-      <Button text="Remove friend" color="orange" />
+      <div className="mt-4 flex flex-wrap gap-4">
+        <Button text="Find a game" color="yellow" icon={<SearchIcon />} />
+        <Button text="Watch" color="white" icon={<EyeIcon />} />
+        <Button text="Challenge" color="pink" />
+        <Button text="Remove friend" color="orange" disabled />
+      </div>
     </main>
   )
 }
