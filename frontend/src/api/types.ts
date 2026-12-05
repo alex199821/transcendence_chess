@@ -26,3 +26,6 @@ export type GameSummary = {
   termination: string
   ended_at: string
 }
+
+export type FriendRequest = { id: number; from_user: UserPublic; to_user: UserPublic; created_at: string }
+export type FriendsOverview = { friends: UserPublic[]; incoming: FriendRequest[]; outgoing: FriendRequest[] }
