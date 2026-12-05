@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Button } from './components/Button'
 
+import SearchIcon from './assets/icons/search.svg?react'
+import EyeIcon from './assets/icons/eye.svg?react'
+
 // Placeholder: shows that the app runs and reaches the backend through /api.
 // Replace it with the real app.
 export default function App() {
@@ -17,9 +20,9 @@ export default function App() {
     <main className="p-8">
       <h1 className="text-2xl font-bold">Frontend is running</h1>
       <p className="mt-2">Backend: {backend}</p>
-      <Button text="Find a game" color="yellow" />
+      <Button text="Find a game" color="yellow" icon={<SearchIcon />} />
+      <Button text="Watch" color="white" icon={<EyeIcon />} />
       <Button text="Challenge" color="pink" />
-      <Button text="Watch" color="white" />
       <Button text="Remove friend" color="orange" />
     </main>
   )
