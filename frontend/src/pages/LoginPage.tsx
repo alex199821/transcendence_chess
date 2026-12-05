@@ -74,7 +74,7 @@ function LoginForm() {
     setError('')
     setLoading(true)
     try {
-      const response = await fetch('/api/login', {
+      const response = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
@@ -143,7 +143,7 @@ function RegisterForm() {
 
     setLoading(true)
     try {
-      const response = await fetch('/api/register', {
+      const response = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, display_name: displayName, password }),
