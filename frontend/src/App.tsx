@@ -10,6 +10,7 @@ import { Button } from './components/Button'
 import { Input } from './components/Input'
 import { Panel } from './components/Panel'
 import Board from './components/Board'
+import { START_FEN } from './chess/fen'
 
 // Example data, shaped like what the backend sends.
 const rook: UserPublic = { id: 1, display_name: 'rook_lover', avatar_url: '', elo: 1188, online: true }
@@ -36,7 +37,7 @@ export default function App() {
       <h1 className="text-2xl font-bold">Frontend is running</h1>
       <p className="mt-2">Backend: {backend}</p>
       <div className="mt-4">
-        <Board />
+        <Board fen={START_FEN} />
       </div>
       <div className="mt-4 flex flex-wrap gap-4">
         <Button variant="primary" icon="search">Find a game</Button>
