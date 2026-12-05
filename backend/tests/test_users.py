@@ -98,3 +98,58 @@ def test_online_while_connected(client):
     assert client.get(f"/api/users/{ann.user_id}").json()["online"] is True
     ann.close()
     assert wait_until(lambda: client.get(f"/api/users/{ann.user_id}").json()["online"] is False)
+
+
+# ---------- change your own profile ----------
+
+def log_in_as(client, name):
+    """Register a user and stay logged in as them."""
+    client.post(
+        "/api/auth/register",
+        json={"email": f"{name}@test.com", "display_name": name, "password": "secret123"},
+    )
+
+
+def change_me(client, body):
+    return client.patch("/api/users/me", json=body)
+
+
+def test_change_display_name_is_saved(client):
+    log_in_as(client, "ann")
+    r = change_me(client, {"display_name": "annie"})
+    assert r.status_code == 200
+    assert r.json()["display_name"] == "annie"
+    assert client.get("/api/auth/me").json()["display_name"] == "annie"  # really saved
+
+
+def test_change_to_a_taken_name(client):
+    add_user(client, "bob")
+    log_in_as(client, "ann")
+    r = change_me(client, {"display_name": "bob"})
+    assert r.status_code == 409
+    assert r.json()["detail"] == "display_name_taken"
+    assert client.get("/api/auth/me").json()["display_name"] == "ann"  # nothing changed
+
+
+def test_keep_your_own_name(client):
+    log_in_as(client, "ann")
+    assert change_me(client, {"display_name": "ann"}).status_code == 200
+
+
+def test_empty_change_changes_nothing(client):
+    log_in_as(client, "ann")
+    r = change_me(client, {})
+    assert r.status_code == 200
+    assert r.json()["display_name"] == "ann"
+
+
+def test_change_needs_login(client):
+    r = change_me(client, {"display_name": "annie"})
+    assert r.status_code == 401
+    assert r.json()["detail"] == "not_logged_in"
+
+
+def test_change_checks_the_input(client):
+    log_in_as(client, "ann")
+    assert change_me(client, {"display_name": "x!"}).status_code == 422  # breaks the name rules
+    assert change_me(client, {"email": "new@test.com"}).status_code == 422  # can't change other fields
