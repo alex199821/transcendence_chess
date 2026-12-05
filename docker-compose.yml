@@ -25,6 +25,8 @@ services:
         condition: service_healthy
     restart: unless-stopped
     # No published ports: the backend is reached only through nginx (HTTPS), added next
+    volumes:
+      - avatars:/data/avatars        # uploaded profile pictures
 
   web:
     build:
@@ -35,6 +37,9 @@ services:
     depends_on:
       - backend
     restart: unless-stopped
+    volumes:
+      - avatars:/data/avatars:ro     # nginx serves them (read-only)
     
 volumes:
   db_data:
+  avatars:

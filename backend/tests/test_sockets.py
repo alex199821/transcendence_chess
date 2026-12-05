@@ -91,7 +91,9 @@ def load_game(game_id):
 
 @pytest.mark.parametrize("token", [None, "garbage", create_token(999)])  # 999 = no such user
 def test_connect_needs_login(client, token):
-    assert Tab(client, token).answer.startswith("44")
+    answer = Tab(client, token).answer
+    assert answer.startswith("44")  # refused
+    assert json.loads(answer[2:]) == {"message": "not_logged_in"}
 
 
 def test_logged_in_user_connects_and_is_online(client):
@@ -178,20 +180,20 @@ def test_move_is_sent_to_both_players(client):
 def test_not_your_turn(client):
     _, black = start_game(client)
     black.emit("move", "e7e5")
-    assert black.receive() == ("move_rejected", {"reason": "Not your turn"})
+    assert black.receive() == ("move_rejected", {"reason": "not_your_turn"})
 
 
 @pytest.mark.parametrize("bad", ["e2e5", "zzz", 123, None])
 def test_illegal_move(client, bad):
     white, _ = start_game(client)
     white.emit("move", bad)
-    assert white.receive() == ("move_rejected", {"reason": "Illegal move"})
+    assert white.receive() == ("move_rejected", {"reason": "illegal_move"})
 
 
 def test_move_when_not_in_a_game(client):
     cat = Tab(client, new_user(client, "cat"))
     cat.emit("move", "e2e4")
-    assert cat.receive() == ("move_rejected", {"reason": "You are not in a game"})
+    assert cat.receive() == ("move_rejected", {"reason": "not_in_game"})
 
 
 # ---------- game endings ----------
@@ -224,7 +226,7 @@ def test_checkmate_ends_the_game(client):
     assert row.ended_at is not None
 
     white.emit("move", "a2a3")
-    assert white.receive() == ("move_rejected", {"reason": "You are not in a game"})
+    assert white.receive() == ("move_rejected", {"reason": "not_in_game"})
 
 
 def test_a_whole_real_game(client):
@@ -360,7 +362,7 @@ def test_cannot_watch_a_game_that_is_not_running(client, game_id):
     start_game(client)  # game 1 is running, but "1" is text, not a number
     cat = Tab(client, new_user(client, "cat"))
     cat.emit("watch_game", game_id)
-    assert cat.receive() == ("watch_rejected", {"reason": "This game is not being played"})
+    assert cat.receive() == ("watch_rejected", {"reason": "game_not_live"})
 
 
 def test_stop_watching(client):
