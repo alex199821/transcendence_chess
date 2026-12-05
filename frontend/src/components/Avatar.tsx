@@ -1,0 +1,47 @@
+// Box size and text size for each avatar size.
+const sizes = {
+  s: 'size-8 text-xs',
+  m: 'size-12 text-base',
+  l: 'size-24 text-3xl',
+}
+
+// Colour of the status dot.
+const statuses = {
+  online: 'bg-green-500',
+  offline: 'bg-gray-300',
+  'in-game': 'bg-blue-400',
+}
+
+type AvatarProps = {
+  username: string
+  src?: string
+  size: keyof typeof sizes
+  status?: keyof typeof statuses
+}
+
+// "pixel_queen" -> "PQ", "rook-lover" -> "RL", "magnus" -> "MA"
+function initials(username: string): string {
+  const parts = username.split(/[_-]/).filter((part) => part !== '')
+  const letters = parts.length >= 2 ? parts[0][0] + parts[1][0] : username.slice(0, 2)
+  return letters.toUpperCase()
+}
+
+export function Avatar(props: AvatarProps) {
+  return (
+    <div className={`${sizes[props.size]} relative shrink-0 border-2 border-black bg-pink-300`}>
+      {props.src ? (
+        <img src={props.src} alt={props.username} className="size-full object-cover" />
+      ) : (
+        <span className="flex size-full items-center justify-center font-pixel font-semibold">
+          {initials(props.username)}
+        </span>
+      )}
+      {props.status && (
+        <span
+          title={props.status}
+          className={`${statuses[props.status]} absolute -right-1 -bottom-1 size-2.5 border-2 border-black`}
+        />
+      )}
+    </div>
+  )
+}
