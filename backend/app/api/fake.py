@@ -22,7 +22,6 @@ ME = UserMe(
     elo=1200,
     online=True,
     email="alex@example.com",
-    totp_enabled=False,
     created_at=datetime(2026, 11, 1, tzinfo=UTC),
 )
 

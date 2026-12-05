@@ -54,7 +54,6 @@ class UserMe(UserPublic):
     """What you see about yourself: the public part plus private fields."""
 
     email: EmailStr
-    totp_enabled: bool
     created_at: datetime
     
 # ---------- friends ----------

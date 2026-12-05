@@ -16,8 +16,6 @@ class User(Base):
     avatar_path: Mapped[str | None] = mapped_column(String(255))
     elo: Mapped[int] = mapped_column(server_default="1200")
     intra_id: Mapped[int | None] = mapped_column(unique=True)
-    totp_secret: Mapped[str | None] = mapped_column(String(64))
-    totp_enabled: Mapped[bool] = mapped_column(server_default=false())
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     
     

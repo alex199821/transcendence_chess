@@ -32,7 +32,6 @@ def to_user_me(user: User) -> UserMe:
         elo=user.elo,
         online=True,
         email=user.email,
-        totp_enabled=user.totp_enabled,
         created_at=user.created_at,
     )
 
