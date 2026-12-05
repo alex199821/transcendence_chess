@@ -180,6 +180,7 @@ The automatic tests are in `tests/`:
 - Each `test_*.py` file checks one part:
   - `test_auth.py`: register, login, logout, bad tokens
   - `test_users.py`: searching users, one user's public profile, online status, changing your display name
+  - `test_friends.py`: friend requests (send, accept, decline, cancel), removing friends, friends' online status
   - `test_sockets.py`: connecting, online status, matchmaking, moves
   - `test_live_games.py`: chess helpers (whose turn, legal moves, game endings)
   - `test_health.py`: the server and database are up
@@ -233,13 +234,19 @@ The backend never sends error sentences, only short fixed codes. The frontend sh
 | Code | Sent by | When |
 |---|---|---|
 | `email_taken` | 409, `POST /api/auth/register` | Someone already registered with this email |
-| `display_name_taken` | 409, `POST /api/auth/register` | Someone already uses this display name |
+| `display_name_taken` | 409, `POST /api/auth/register`, `PATCH /api/users/me` | Someone already uses this display name |
 | `wrong_credentials` | 401, `POST /api/auth/login` | Wrong email or password |
 | `not_logged_in` | 401, every endpoint that needs login; socket `connect_error` | No login cookie, or it's invalid or expired |
 | `not_in_game` | `move_rejected` | You sent a move but you aren't playing |
 | `not_your_turn` | `move_rejected` | It's your opponent's move |
 | `illegal_move` | `move_rejected` | That move isn't allowed |
 | `game_not_live` | `watch_rejected` | That game has ended or doesn't exist |
+| `user_not_found` | 404, `GET /api/users/{id}`, `POST /api/friends/requests` | No user with this id |
+| `cannot_add_yourself` | 400, `POST /api/friends/requests` | You sent a friend request to yourself |
+| `friend_request_exists` | 409, `POST /api/friends/requests` | One of you already asked the other. If they asked you, accept their request instead |
+| `already_friends` | 409, `POST /api/friends/requests` | You two are already friends |
+| `friend_request_not_found` | 404, `POST /api/friends/requests/{id}/accept`, `DELETE /api/friends/requests/{id}` | No such pending request, or it isn't yours to accept or delete |
+| `not_friends` | 404, `DELETE /api/friends/{user_id}` | You aren't friends with this user |
 
 Form errors (422) come from FastAPI's checks and already have a code and the field name: `{"detail": [{"type": "string_pattern_mismatch", "loc": ["body", "display_name"], ...}]}`. The frontend checks the same rules before sending, so users normally never see them.
 
