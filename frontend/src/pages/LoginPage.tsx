@@ -18,9 +18,17 @@ export function LoginPage() {
       <Header />
 
       <main className="flex flex-1 items-start justify-center gap-16 px-4 py-8 md:items-center">
-        {/* The board only shows on bigger screens (md = 768 px and wider). */}
-        <div className="hidden size-80 items-center justify-center border-3 border-dashed border-gray-600 text-gray-600 md:flex">
-          Board goes here (teammate's Board component)
+        {/*
+          PLACEHOLDER for the teammate who owns Board.tsx:
+          Replace this box with the Board component, playing a chess game by itself
+          as decoration (no clicks). Simple version first: the start position, e.g.
+          <Board fen="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1" orientation="white" />.
+          Later: a random or famous game, one move every ~1.5 s (a list of FENs and
+          a timer in useEffect), starting again at the end.
+          Keep the size (size-80 = 320 x 320 px) and keep it hidden on phones.
+        */}
+        <div className="hidden size-80 items-center justify-center border-3 border-dashed border-gray-600 p-4 text-center text-gray-600 md:flex">
+          Chessboard animation coming soon (teammate's Board component)
         </div>
 
         <div className="flex w-full max-w-sm flex-col gap-4">
