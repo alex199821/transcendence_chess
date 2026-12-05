@@ -1,1 +1,18 @@
 @import "tailwindcss";
+
+@theme {
+  --color-yellow-400: #FFEE32;
+  --color-yellow-100: #FFF8B8;
+  --color-pink-300: #FF9ED8;
+  --color-orange-500: #FF5A1F;
+  --color-blue-400: #5FB2FF;
+  --color-green-500: #2FD068;
+  --color-gray-300: #C9C9C9;
+  --color-gray-600: #5E5E5E;
+
+  --shadow-pixel: 4px 4px 0 0 #000;
+
+  --font-sans: "Atkinson Hyperlegible Next", sans-serif;
+  --font-pixel: "Pixelify Sans", sans-serif;
+  --font-heading: "Silkscreen", sans-serif;
+}
