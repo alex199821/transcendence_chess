@@ -1,6 +1,8 @@
 from typing import Annotated
+import secrets
+from pathlib import Path
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.exc import IntegrityError
@@ -12,6 +14,16 @@ from app.schemas import UserMe, UserPublic, UserUpdate
 
 router = APIRouter(prefix="/api/users", tags=["users"])
 
+AVATAR_DIR = Path("/data/avatars")  # the "avatars" Docker volume; nginx serves it at /avatars/
+MAX_AVATAR_BYTES = 2 * 1024 * 1024  # 2 MB
+
+def image_extension(data: bytes) -> str | None:
+    """"png" or "jpg", read from the file's first bytes. None for anything else."""
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "png"
+    if data.startswith(b"\xff\xd8\xff"):
+        return "jpg"
+    return None
 
 @router.get("")
 async def search_users(
@@ -42,6 +54,30 @@ async def update_me(
         raise HTTPException(status.HTTP_409_CONFLICT, "display_name_taken")
     return to_user_me(user)
 
+@router.post("/me/avatar")
+async def upload_avatar(
+    file: UploadFile,
+    me: Annotated[UserMe, Depends(get_current_user)],
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> UserMe:
+    data = await file.read(MAX_AVATAR_BYTES + 1)  # one byte more, to notice a file that is too big
+    if len(data) > MAX_AVATAR_BYTES:
+        raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, "avatar_too_large")
+    extension = image_extension(data)
+    if extension is None:
+        raise HTTPException(status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, "avatar_wrong_type")
+
+    # A new name every time, so browsers don't keep showing the old picture from their cache
+    name = f"{me.id}-{secrets.token_hex(8)}.{extension}"
+    (AVATAR_DIR / name).write_bytes(data)
+
+    user = await session.get(User, me.id)
+    old_path = user.avatar_path
+    user.avatar_path = f"/avatars/{name}"
+    await session.commit()
+    if old_path is not None:
+        (AVATAR_DIR / Path(old_path).name).unlink(missing_ok=True)  # delete the previous picture
+    return to_user_me(user)
 
 @router.get("/{user_id}")
 async def get_user(

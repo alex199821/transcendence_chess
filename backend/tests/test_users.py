@@ -1,6 +1,9 @@
 import asyncio
 
+import pytest
+
 from app.api.helpers import DEFAULT_AVATAR
+from app.api.routes import users as users_routes
 from app.models import User
 from tests.configuration_tests import TestSession
 from tests.test_sockets import Tab, new_user, wait_until
@@ -153,3 +156,84 @@ def test_change_checks_the_input(client):
     log_in_as(client, "ann")
     assert change_me(client, {"display_name": "x!"}).status_code == 422  # breaks the name rules
     assert change_me(client, {"email": "new@test.com"}).status_code == 422  # can't change other fields
+
+
+# ---------- avatar upload ----------
+
+PNG = b"\x89PNG\r\n\x1a\n" + b"rest of a png"
+JPEG = b"\xff\xd8\xff" + b"rest of a jpeg"
+
+
+@pytest.fixture
+def avatar_dir(tmp_path, monkeypatch):
+    """Save uploads in a temporary folder instead of the real avatars volume."""
+    monkeypatch.setattr(users_routes, "AVATAR_DIR", tmp_path)
+    return tmp_path
+
+
+def upload(client, data, filename="me.png"):
+    return client.post("/api/users/me/avatar", files={"file": (filename, data, "image/png")})
+
+
+def saved_files(folder):
+    return [file.name for file in folder.iterdir()]
+
+
+def test_upload_png(client, avatar_dir):
+    log_in_as(client, "ann")
+    r = upload(client, PNG)
+    assert r.status_code == 200
+    url = r.json()["avatar_url"]
+    assert url.startswith(f"/avatars/{r.json()['id']}-") and url.endswith(".png")
+    assert (avatar_dir / url.removeprefix("/avatars/")).read_bytes() == PNG  # the file is saved as sent
+    assert client.get("/api/auth/me").json()["avatar_url"] == url  # and remembered in the database
+    assert client.get(f"/api/users/{r.json()['id']}").json()["avatar_url"] == url  # others see it too
+
+
+def test_upload_jpeg(client, avatar_dir):
+    log_in_as(client, "ann")
+    assert upload(client, JPEG, "me.jpg").json()["avatar_url"].endswith(".jpg")
+
+
+def test_new_upload_replaces_the_old_file(client, avatar_dir):
+    log_in_as(client, "ann")
+    first = upload(client, PNG).json()["avatar_url"]
+    second = upload(client, JPEG, "me.jpg").json()["avatar_url"]
+    assert first != second  # a new URL, so browsers don't show the cached old picture
+    assert saved_files(avatar_dir) == [second.removeprefix("/avatars/")]  # the old file is deleted
+
+
+def test_file_name_does_not_decide_the_type(client, avatar_dir):
+    """A text file called .png is still a text file."""
+    log_in_as(client, "ann")
+    for data in (b"<html>hello</html>", b"GIF89a not allowed", b""):
+        r = upload(client, data, "fake.png")
+        assert r.status_code == 415
+        assert r.json()["detail"] == "avatar_wrong_type"
+    assert saved_files(avatar_dir) == []
+    assert client.get("/api/auth/me").json()["avatar_url"] == DEFAULT_AVATAR
+
+
+def test_too_large(client, avatar_dir):
+    log_in_as(client, "ann")
+    r = upload(client, PNG + b"x" * (users_routes.MAX_AVATAR_BYTES - len(PNG) + 1))  # 2 MB + 1 byte
+    assert r.status_code == 413
+    assert r.json()["detail"] == "avatar_too_large"
+    assert saved_files(avatar_dir) == []
+
+
+def test_exactly_2_mb_is_allowed(client, avatar_dir):
+    log_in_as(client, "ann")
+    assert upload(client, PNG + b"x" * (users_routes.MAX_AVATAR_BYTES - len(PNG))).status_code == 200
+
+
+def test_upload_needs_login(client, avatar_dir):
+    r = upload(client, PNG)
+    assert r.status_code == 401
+    assert r.json()["detail"] == "not_logged_in"
+    assert saved_files(avatar_dir) == []
+
+
+def test_upload_without_a_file(client, avatar_dir):
+    log_in_as(client, "ann")
+    assert client.post("/api/users/me/avatar").status_code == 422

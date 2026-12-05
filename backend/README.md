@@ -179,7 +179,7 @@ Next:
 The automatic tests are in `tests/`:
 - Each `test_*.py` file checks one part:
   - `test_auth.py`: register, login, logout, bad tokens
-  - `test_users.py`: searching users, one user's public profile, online status, changing your display name
+  - `test_users.py`: searching users, one user's public profile, online status, changing your display name, avatar upload
   - `test_friends.py`: friend requests (send, accept, decline, cancel), removing friends, friends' online status
   - `test_sockets.py`: connecting, online status, matchmaking, moves
   - `test_live_games.py`: chess helpers (whose turn, legal moves, game endings)
@@ -247,6 +247,8 @@ The backend never sends error sentences, only short fixed codes. The frontend sh
 | `already_friends` | 409, `POST /api/friends/requests` | You two are already friends |
 | `friend_request_not_found` | 404, `POST /api/friends/requests/{id}/accept`, `DELETE /api/friends/requests/{id}` | No such pending request, or it isn't yours to accept or delete |
 | `not_friends` | 404, `DELETE /api/friends/{user_id}` | You aren't friends with this user |
+| `avatar_too_large` | 413, `POST /api/users/me/avatar` | The picture is bigger than 2 MB. Above 5 MB nginx already refuses it with its own 413 page, so check the size in the frontend first |
+| `avatar_wrong_type` | 415, `POST /api/users/me/avatar` | The file isn't a PNG or JPEG (checked from its content, not its name) |
 
 Form errors (422) come from FastAPI's checks and already have a code and the field name: `{"detail": [{"type": "string_pattern_mismatch", "loc": ["body", "display_name"], ...}]}`. The frontend checks the same rules before sending, so users normally never see them.
 
