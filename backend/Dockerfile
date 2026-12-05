@@ -12,8 +12,10 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-# Don't run as root inside the container
-RUN useradd --create-home appuser
+# /data/avatars is the volume for uploaded pictures. Created here, owned by appuser,
+# so a new empty volume gets the same owner and the app can write into it.
+RUN useradd --create-home appuser \
+ && mkdir -p /data/avatars && chown appuser /data/avatars
 USER appuser
 
 EXPOSE 8000
