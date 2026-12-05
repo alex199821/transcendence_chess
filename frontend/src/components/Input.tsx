@@ -1,4 +1,4 @@
-type TextInputProps = {
+type InputProps = {
   label: string
   value: string
   onChange: (value: string) => void
@@ -8,7 +8,7 @@ type TextInputProps = {
   disabled?: boolean
 }
 
-export function TextInput(props: TextInputProps) {
+export function Input(props: InputProps) {
   return (
     <label className="flex flex-col gap-1">
       <span className="font-pixel font-medium">{props.label}</span>

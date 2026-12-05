@@ -1,32 +1,40 @@
 import type { ReactNode } from 'react'
+import { icons, type IconName } from './icons'
 
-const colors = {
-  yellow: 'bg-yellow-400',
-  pink: 'bg-pink-300',
-  white: 'bg-white',
-  orange: 'bg-orange-500',
+// Background colour of each variant, as in Figma ("10 reusable components" page).
+const variants = {
+  primary: 'bg-yellow-400',
+  secondary: 'bg-white',
+  social: 'bg-pink-300',
+  danger: 'bg-orange-500',
 }
 
-type ButtonColor = keyof typeof colors
+type ButtonVariant = keyof typeof variants
 
 type ButtonProps = {
-  text: string
-  color: ButtonColor
-  icon?: ReactNode
+  variant: ButtonVariant
+  icon?: IconName
   disabled?: boolean
+  onClick?: () => void
+  type?: 'button' | 'submit'
+  children: ReactNode
 }
 
 export function Button(props: ButtonProps) {
+  const Icon = props.icon ? icons[props.icon] : undefined
+
   return (
     <button
+      type={props.type ?? 'button'}
       disabled={props.disabled}
-      className={`${colors[props.color]} flex items-center gap-2 border-3 border-black px-4 py-2 font-pixel text-lg/6 font-semibold shadow-pixel
+      onClick={props.onClick}
+      className={`${variants[props.variant]} flex items-center gap-2 border-3 border-black px-4 py-2 font-pixel text-lg/6 font-semibold shadow-pixel
         hover:bg-black hover:text-white active:shadow-none
         focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-400
         disabled:pointer-events-none disabled:bg-gray-300 disabled:text-gray-600 disabled:shadow-none`}
     >
-      {props.icon}
-      {props.text}
+      {Icon && <Icon />}
+      {props.children}
     </button>
   )
 }
