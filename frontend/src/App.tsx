@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Button } from './components/Button'
+import { TextInput } from './components/TextInput'
 
 import SearchIcon from './assets/icons/search.svg?react'
 import EyeIcon from './assets/icons/eye.svg?react'
@@ -8,6 +9,7 @@ import EyeIcon from './assets/icons/eye.svg?react'
 // Replace it with the real app.
 export default function App() {
   const [backend, setBackend] = useState('checking…')
+  const [name, setName] = useState('')
 
   useEffect(() => {
     fetch('/api/health')
@@ -25,6 +27,11 @@ export default function App() {
         <Button text="Watch" color="white" icon={<EyeIcon />} />
         <Button text="Challenge" color="pink" />
         <Button text="Remove friend" color="orange" disabled />
+      </div>
+      <div className="mt-8 flex max-w-sm flex-col gap-4">
+        <TextInput label="Display name" value={name} onChange={setName} hint="3–20 characters: letters, digits, _ or -" />
+        <TextInput label="Display name" value="pixel_queen" onChange={setName} error="Use 3–20 letters, digits, _ or -" />
+        <TextInput label="Display name" value="pixel_queen" onChange={setName} disabled />
       </div>
     </main>
   )
