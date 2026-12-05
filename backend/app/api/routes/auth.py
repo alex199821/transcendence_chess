@@ -2,6 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import or_, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.helpers import get_current_user, to_user_me
@@ -38,7 +39,11 @@ async def register(
 
     user = User(email=email, display_name=body.display_name, password_hash=hash_password(body.password))
     session.add(user)
-    await session.commit()
+    try:
+        await session.commit()
+    except IntegrityError as error:  # someone took the email or name between our check and now
+        code = "email_taken" if "uq_users_email" in str(error.orig) else "display_name_taken"
+        raise HTTPException(status.HTTP_409_CONFLICT, code)
     set_login_cookie(response, user.id)
     return to_user_me(user)
 

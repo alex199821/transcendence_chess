@@ -1,11 +1,13 @@
 import asyncio
 from datetime import UTC, datetime, timedelta
 
+import httpx
 import jwt
 import pytest
 from sqlalchemy import select
 
 from app.config import settings
+from app.main import app
 from app.models import User
 from tests.configuration_tests import TestSession
 
@@ -90,6 +92,30 @@ def test_display_name_already_taken(client):
     r = register(client, email="other@test.com")
     assert r.status_code == 409
     assert r.json()["detail"] == "display_name_taken"
+
+
+@pytest.mark.parametrize(
+    "second, code",
+    [
+        ({"email": "other@test.com"}, "display_name_taken"),  # same name, different email
+        ({"display_name": "other"}, "email_taken"),  # same email, different name
+    ],
+)
+def test_two_sign_ups_at_the_same_moment(client, second, code):
+    """Both requests pass the "is it taken?" check before either is saved.
+    The database's unique rule must stop the second one: 409 with the right code, not 500."""
+
+    async def send_both():
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="https://testserver") as browser:
+            return await asyncio.gather(
+                browser.post("/api/auth/register", json=NEW_USER),
+                browser.post("/api/auth/register", json={**NEW_USER, **second}),
+            )
+
+    answers = sorted(asyncio.run(send_both()), key=lambda r: r.status_code)
+    assert [r.status_code for r in answers] == [201, 409]
+    assert answers[1].json()["detail"] == code
 
 
 @pytest.mark.parametrize(
