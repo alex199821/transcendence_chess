@@ -179,6 +179,7 @@ Next:
 The automatic tests are in `tests/`:
 - Each `test_*.py` file checks one part:
   - `test_auth.py`: register, login, logout, bad tokens
+  - `test_users.py`: searching users, one user's public profile, online status
   - `test_sockets.py`: connecting, online status, matchmaking, moves
   - `test_live_games.py`: chess helpers (whose turn, legal moves, game endings)
   - `test_health.py`: the server and database are up
