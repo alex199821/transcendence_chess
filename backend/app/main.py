@@ -21,7 +21,6 @@ app.include_router(users.router)
 app.include_router(friends.router)
 app.include_router(games.router)
 app.include_router(stats.router)
-app.include_router(testing_ui.router)
 app.mount("/socket.io", socketio.ASGIApp(sio, socketio_path=""))
 
 @app.get("/api/health")
