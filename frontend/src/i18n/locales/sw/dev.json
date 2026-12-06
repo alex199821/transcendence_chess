@@ -1,0 +1,10 @@
+{
+  "title": "S' Frontend lauft",
+  "backend": "Backend: {{status}}",
+  "checking": "wird nochgucket…",
+  "notReachable": "ned z'erreicha",
+  "noFriendsHint": "Grad isch koiner vo deine Kumbl do. Suach Schbieler, no kriagsch Kumbl.",
+  "drawOffer": "Dei Gegner bietet Remis a.",
+  "opponentLeft": "Dei Gegner isch abghaua ond hot {{seconds}} s, om zruckzkomma.",
+  "wonByCheckmate": "Du hosch mit Schachmatt gwonna."
+}

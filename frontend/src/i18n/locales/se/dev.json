@@ -1,0 +1,10 @@
+{
+  "title": "Frontend körs",
+  "backend": "Backend: {{status}}",
+  "checking": "kontrollerar…",
+  "notReachable": "kan inte nås",
+  "noFriendsHint": "Inga vänner är online just nu. Hitta spelare för att lägga till vänner.",
+  "drawOffer": "Din motståndare erbjuder remi.",
+  "opponentLeft": "Motståndaren lämnade partiet. Hen har {{seconds}} s på sig att komma tillbaka.",
+  "wonByCheckmate": "Du vann med schackmatt."
+}

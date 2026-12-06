@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Button } from './Button'
 import { icons, type IconName } from './icons'
 
@@ -19,6 +20,7 @@ type AlertProps = {
 }
 
 export function Alert(props: AlertProps) {
+  const { t } = useTranslation()
   const Icon = props.icon ? icons[props.icon] : undefined
 
   return (
@@ -30,12 +32,12 @@ export function Alert(props: AlertProps) {
       <span className="flex-1">{props.message}</span>
       {props.onAccept && (
         <Button variant="primary" onClick={props.onAccept}>
-          Accept
+          {t('actions.accept')}
         </Button>
       )}
       {props.onDecline && (
         <Button variant="secondary" onClick={props.onDecline}>
-          Decline
+          {t('actions.decline')}
         </Button>
       )}
     </div>

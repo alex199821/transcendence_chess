@@ -1,4 +1,6 @@
+import { useTranslation } from 'react-i18next'
 import type { GameSummary, LiveGame, UserPublic } from '../api/types'
+import { useLocale } from '../i18n/useLocale'
 import { Avatar } from './Avatar'
 import { Button } from './Button'
 import { ResultTag, type Result } from './ResultTag'
@@ -18,6 +20,9 @@ function resultFor(game: GameSummary, myId: number): Result {
 }
 
 export function ListRow(props: ListRowProps) {
+  const { t } = useTranslation()
+  const locale = useLocale()
+
   return (
     <div className="flex items-center gap-3 border-b-2 border-black py-2">
       {props.type === 'friend' && (
@@ -25,11 +30,11 @@ export function ListRow(props: ListRowProps) {
           <Avatar username={props.data.display_name} size="s" status={props.data.online ? 'online' : 'offline'} />
           <div className="flex-1">
             <p className="font-pixel font-semibold">{props.data.display_name}</p>
-            <p className="text-sm text-gray-600">{props.data.online ? 'Online' : 'Offline'}</p>
+            <p className="text-sm text-gray-600">{t(props.data.online ? 'status.online' : 'status.offline')}</p>
           </div>
           {props.onAction && (
             <Button variant="social" onClick={props.onAction}>
-              Challenge
+              {t('actions.challenge')}
             </Button>
           )}
         </>
@@ -40,15 +45,15 @@ export function ListRow(props: ListRowProps) {
           <ResultTag result="live" />
           <div className="flex-1">
             <p className="font-pixel font-semibold">
-              {props.data.white.display_name} vs {props.data.black.display_name}
+              {t('games.versus', { white: props.data.white.display_name, black: props.data.black.display_name })}
             </p>
             <p className="text-sm text-gray-600">
-              Move {props.data.move_count}, {props.data.spectators} watching
+              {t('games.progress', { move: props.data.move_count, count: props.data.spectators })}
             </p>
           </div>
           {props.onAction && (
             <Button variant="secondary" icon="eye" onClick={props.onAction}>
-              Watch
+              {t('actions.watch')}
             </Button>
           )}
         </>
@@ -57,10 +62,12 @@ export function ListRow(props: ListRowProps) {
       {props.type === 'match' && (
         <>
           <span className="text-sm text-gray-600">
-            {new Date(props.data.ended_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+            {new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(props.data.ended_at))}
           </span>
           <p className="flex-1 font-pixel font-semibold">
-            vs {props.data.white.id === props.myId ? props.data.black.display_name : props.data.white.display_name}
+            {t('games.against', {
+              name: props.data.white.id === props.myId ? props.data.black.display_name : props.data.white.display_name,
+            })}
           </p>
           <ResultTag result={resultFor(props.data, props.myId)} />
         </>

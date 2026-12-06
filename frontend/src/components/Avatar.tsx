@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+
 // Box size and text size for each avatar size.
 const sizes = {
   s: 'size-8 text-xs',
@@ -27,6 +29,8 @@ function initials(username: string): string {
 }
 
 export function Avatar(props: AvatarProps) {
+  const { t } = useTranslation()
+
   return (
     <div className={`${sizes[props.size]} relative shrink-0 border-2 border-black bg-pink-300`}>
       {props.src ? (
@@ -38,7 +42,7 @@ export function Avatar(props: AvatarProps) {
       )}
       {props.status && (
         <span
-          title={props.status}
+          title={t(`status.${props.status}`)}
           className={`${statuses[props.status]} absolute -right-1 -bottom-1 size-2.5 border-2 border-black`}
         />
       )}

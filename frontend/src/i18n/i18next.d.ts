@@ -1,0 +1,20 @@
+// Makes t('…') type-safe: TypeScript knows every key from the English files, so a typo
+// or a deleted key fails `npm run build`. When you add a namespace (a new JSON file in
+// locales/en/), add one line here too.
+import 'i18next'
+import type auth from './locales/en/auth.json'
+import type common from './locales/en/common.json'
+import type dev from './locales/en/dev.json'
+import type lobby from './locales/en/lobby.json'
+
+declare module 'i18next' {
+  interface CustomTypeOptions {
+    defaultNS: 'common'
+    resources: {
+      common: typeof common
+      auth: typeof auth
+      lobby: typeof lobby
+      dev: typeof dev
+    }
+  }
+}

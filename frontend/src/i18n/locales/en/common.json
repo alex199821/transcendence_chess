@@ -1,0 +1,82 @@
+{
+  "nav": {
+    "label": "Main",
+    "play": "Play",
+    "leaderboard": "Leaderboard",
+    "friends": "Friends",
+    "findPlayers": "Find players"
+  },
+  "footer": {
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service"
+  },
+  "language": {
+    "label": "Language",
+    "current": "Language: {{name}}"
+  },
+  "actions": {
+    "accept": "Accept",
+    "decline": "Decline",
+    "challenge": "Challenge",
+    "watch": "Watch",
+    "cancel": "Cancel",
+    "findGame": "Find a game",
+    "resign": "Resign"
+  },
+  "status": {
+    "online": "Online",
+    "offline": "Offline",
+    "in-game": "In a game"
+  },
+  "result": {
+    "win": "Win",
+    "loss": "Loss",
+    "draw": "Draw",
+    "live": "Live"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "reload": "Something went wrong. Please reload the page.",
+    "network": "Cannot reach the server."
+  },
+  "pieces": {
+    "white": {
+      "pawn": "White pawn",
+      "knight": "White knight",
+      "bishop": "White bishop",
+      "rook": "White rook",
+      "queen": "White queen",
+      "king": "White king"
+    },
+    "black": {
+      "pawn": "Black pawn",
+      "knight": "Black knight",
+      "bishop": "Black bishop",
+      "rook": "Black rook",
+      "queen": "Black queen",
+      "king": "Black king"
+    }
+  },
+  "side": {
+    "white": "White",
+    "black": "Black"
+  },
+  "player": {
+    "elo": "Elo {{elo}}",
+    "toMove": "To move"
+  },
+  "games": {
+    "versus": "{{white}} vs {{black}}",
+    "against": "vs {{name}}",
+    "progress_one": "Move {{move}}, {{count}} watching",
+    "progress_other": "Move {{move}}, {{count}} watching"
+  },
+  "friends": {
+    "online": "Online friends",
+    "noneOnline": "No friends online right now."
+  },
+  "liveGames": {
+    "title": "Live games",
+    "none": "No games running right now."
+  }
+}

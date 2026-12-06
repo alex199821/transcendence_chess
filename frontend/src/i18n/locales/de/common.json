@@ -1,0 +1,82 @@
+{
+  "nav": {
+    "label": "Hauptmenü",
+    "play": "Spielen",
+    "leaderboard": "Rangliste",
+    "friends": "Freunde",
+    "findPlayers": "Spieler finden"
+  },
+  "footer": {
+    "privacy": "Datenschutzerklärung",
+    "terms": "Nutzungsbedingungen"
+  },
+  "language": {
+    "label": "Sprache",
+    "current": "Sprache: {{name}}"
+  },
+  "actions": {
+    "accept": "Annehmen",
+    "decline": "Ablehnen",
+    "challenge": "Herausfordern",
+    "watch": "Zuschauen",
+    "cancel": "Abbrechen",
+    "findGame": "Spiel suchen",
+    "resign": "Aufgeben"
+  },
+  "status": {
+    "online": "Online",
+    "offline": "Offline",
+    "in-game": "Im Spiel"
+  },
+  "result": {
+    "win": "Sieg",
+    "loss": "Niederlage",
+    "draw": "Remis",
+    "live": "Live"
+  },
+  "errors": {
+    "generic": "Etwas ist schiefgelaufen. Bitte versuche es noch einmal.",
+    "reload": "Etwas ist schiefgelaufen. Bitte lade die Seite neu.",
+    "network": "Der Server ist nicht erreichbar."
+  },
+  "pieces": {
+    "white": {
+      "pawn": "Weißer Bauer",
+      "knight": "Weißer Springer",
+      "bishop": "Weißer Läufer",
+      "rook": "Weißer Turm",
+      "queen": "Weiße Dame",
+      "king": "Weißer König"
+    },
+    "black": {
+      "pawn": "Schwarzer Bauer",
+      "knight": "Schwarzer Springer",
+      "bishop": "Schwarzer Läufer",
+      "rook": "Schwarzer Turm",
+      "queen": "Schwarze Dame",
+      "king": "Schwarzer König"
+    }
+  },
+  "side": {
+    "white": "Weiß",
+    "black": "Schwarz"
+  },
+  "player": {
+    "elo": "Elo {{elo}}",
+    "toMove": "Am Zug"
+  },
+  "games": {
+    "versus": "{{white}} gegen {{black}}",
+    "against": "gegen {{name}}",
+    "progress_one": "Zug {{move}}, {{count}} schaut zu",
+    "progress_other": "Zug {{move}}, {{count}} schauen zu"
+  },
+  "friends": {
+    "online": "Freunde online",
+    "noneOnline": "Gerade ist niemand von deinen Freunden online."
+  },
+  "liveGames": {
+    "title": "Laufende Spiele",
+    "none": "Gerade läuft kein Spiel."
+  }
+}
