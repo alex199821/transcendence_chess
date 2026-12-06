@@ -1,3 +1,4 @@
+import { pieceImage } from '../chess/pieceImages'
 import { Avatar } from './Avatar'
 
 type PlayerCardProps = {
@@ -16,7 +17,7 @@ export function PlayerCard(props: PlayerCardProps) {
       <div className="flex-1">
         <p className="font-pixel font-semibold">{props.username}</p>
         <p className="flex items-center gap-1 text-sm">
-          <img src={`/pieces/${props.side}/${props.side}_king.png`} alt={props.side} className="size-4" />
+          <img src={pieceImage(props.side, 'king')} alt={props.side} className="size-4" />
           Elo {props.elo}
         </p>
       </div>

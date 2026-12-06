@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { NavLink } from 'react-router'
+import { pieceImage } from '../chess/pieceImages'
 import { Avatar } from './Avatar'
 import { LanguageSwitcher, type Language } from './LanguageSwitcher'
 
@@ -23,7 +24,7 @@ export function Header(props: HeaderProps) {
     <header className="flex items-center justify-between gap-4 border-b-3 border-black px-4 py-3 md:px-8">
       <div className="flex items-center gap-6">
         <div className="flex items-center gap-2">
-          <img src="/pieces/white/white_king.png" alt="" className="size-6" />
+          <img src={pieceImage('white', 'king')} alt="" className="size-6" />
           <span className="font-heading text-lg">Pixel Chess</span>
         </div>
         {props.username && (

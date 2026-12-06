@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import type { FriendsOverview, LiveGame, UserPublic } from '../api/types'
+import { pieceImage } from '../chess/pieceImages'
 import { Alert } from '../components/Alert'
 import { Button } from '../components/Button'
 import { Footer } from '../components/Footer'
@@ -112,8 +113,8 @@ function PlayBox() {
       <div className="flex items-start justify-between gap-4">
         <h1 className="font-heading text-3xl">{searching ? 'Searching_' : 'Play now'}</h1>
         <div className="flex shrink-0 gap-1">
-          <img src="/pieces/white/white_king.png" alt="" className="size-8" />
-          <img src="/pieces/black/black_king.png" alt="" className="size-8" />
+          <img src={pieceImage('white', 'king')} alt="" className="size-8" />
+          <img src={pieceImage('black', 'king')} alt="" className="size-8" />
         </div>
       </div>
       <p className="text-sm">
