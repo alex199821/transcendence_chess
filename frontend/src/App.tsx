@@ -1,9 +1,8 @@
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { ComponentsPage } from './pages/ComponentsPage'
+import { GamePage } from './pages/GamePage'
 import { LobbyPage } from './pages/LobbyPage'
 import { LoginPage } from './pages/LoginPage'
-import Board from './components/Board'
-import { START_FEN } from './chess/fen'
 
 // Which page to show for which address in the browser.
 export default function App() {
@@ -12,6 +11,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<LoginPage />} />
         <Route path="/lobby" element={<LobbyPage />} />
+        <Route path="/game" element={<GamePage />} />
         <Route path="/components" element={<ComponentsPage />} />
       </Routes>
     </BrowserRouter>

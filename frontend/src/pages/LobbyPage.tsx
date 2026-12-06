@@ -93,6 +93,7 @@ export function LobbyPage() {
 // ---------------------------------------------------------------------------
 function PlayBox() {
   const [searching, setSearching] = useState(false)
+  const navigate = useNavigate()
 
   // TODO (Game page teammate): connect these two to the server with socket.io:
   //   startSearch:  socket.emit('find_game')
@@ -100,6 +101,7 @@ function PlayBox() {
   //   and on the event 'game_started' go to the game page.
   function startSearch() {
     setSearching(true)
+    navigate('/game') // TEMPORARY: go straight to the game. Step 4 waits for 'game_started' instead.
   }
   function cancelSearch() {
     setSearching(false)
