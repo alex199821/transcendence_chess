@@ -7,7 +7,7 @@ const RANKS = [8, 7, 6, 5, 4, 3, 2, 1]
 
 type BoardProps = {
   fen: string
-  myColor: PieceColor // which pieces I may move
+  myColor: PieceColor | 'both' // which pieces I may move ('both' = free play, e.g. on the Login page)
   onMove: (uci: string) => void // called with e.g. "e2e4"
 }
 
@@ -17,11 +17,17 @@ export default function Board({ fen, myColor, onMove }: BoardProps) {
   const position = parseFen(fen)
   const [selected, setSelected] = useState<Selected>(null)
 
-  function handleClick(name: string, piece: Piece | null) {
-    const isMine = piece !== null && piece.color === myColor
+  // May I pick up this piece? With 'both': any color, but once a piece is picked up only
+  // that same color (so clicking the other color captures instead of switching).
+  function isMine(piece: Piece | null): piece is Piece {
+    if (piece === null) return false
+    if (myColor === 'both') return selected === null || piece.color === selected.piece.color
+    return piece.color === myColor
+  }
 
+  function handleClick(name: string, piece: Piece | null) {
     // 1. Clicked one of my pieces: pick it up (or put it down if it was already picked up).
-    if (isMine) {
+    if (isMine(piece)) {
       setSelected(selected?.name === name ? null : { name, piece })
       return
     }
@@ -42,7 +48,6 @@ export default function Board({ fen, myColor, onMove }: BoardProps) {
       const name = `${FILES[col]}${RANKS[row]}`
       const isLight = (row + col) % 2 === 0
       const piece = position[row][col]
-      const isMine = piece !== null && piece.color === myColor
 
       squares.push(
         <Square
@@ -51,7 +56,7 @@ export default function Board({ fen, myColor, onMove }: BoardProps) {
           isLight={isLight}
           piece={piece}
           isSelected={selected?.name === name}
-          isClickable={isMine || selected !== null}
+          isClickable={isMine(piece) || selected !== null}
           onClick={() => handleClick(name, piece)}
         />,
       )

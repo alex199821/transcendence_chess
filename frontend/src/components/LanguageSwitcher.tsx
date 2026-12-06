@@ -4,7 +4,8 @@ import { icons } from './icons'
 const languages = {
   en: 'English',
   de: 'Deutsch',
-  fr: 'Français',
+  se: 'Svenska',
+  sw: 'Schwäbisch'
 }
 
 export type Language = keyof typeof languages

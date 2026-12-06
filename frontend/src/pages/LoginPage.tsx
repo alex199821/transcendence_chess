@@ -5,6 +5,8 @@ import { Footer } from '../components/Footer'
 import { Header } from '../components/Header'
 import { Input } from '../components/Input'
 import { useNavigate } from 'react-router'
+import Board from '../components/Board'
+import { START_FEN, movePiece } from '../chess/fen'
 
 // ---------------------------------------------------------------------------
 // The whole page: header, board, the box with the tabs, footer.
@@ -12,25 +14,17 @@ import { useNavigate } from 'react-router'
 export function LoginPage() {
   // Which tab is open: the Log in form or the Register form.
   const [tab, setTab] = useState<'login' | 'register'>('login')
+  // The board's position. One can move both colors here just for fun :D
+  const [fen, setFen] = useState(START_FEN)
 
   return (
     <div className="flex min-h-screen flex-col">
       <Header />
 
       <main className="flex flex-1 items-start justify-center gap-16 px-4 py-8 md:items-center">
-        {/*
-          PLACEHOLDER for the teammate who owns Board.tsx:
-          Replace this box with the Board component, playing a chess game by itself
-          as decoration (no clicks). Simple version first: the start position, e.g.
-          <Board fen="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1" orientation="white" />.
-          Later: a random or famous game, one move every ~1.5 s (a list of FENs and
-          a timer in useEffect), starting again at the end.
-          Keep the size (size-80 = 320 x 320 px) and keep it hidden on phones.
-        */}
-        <div className="hidden size-80 items-center justify-center border-3 border-dashed border-gray-600 p-4 text-center text-gray-600 md:flex">
-          Chessboard animation coming soon (teammate's Board component)
+        <div className="hidden w-80 md:block">
+          <Board fen={fen} myColor="both" onMove={(uci) => setFen(movePiece(fen, uci))} />
         </div>
-
         <div className="flex w-full max-w-sm flex-col gap-4">
           <h1 className="font-heading text-3xl">Play chess live</h1>
           <p className="text-sm">
