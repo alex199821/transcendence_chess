@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { ComponentsPage } from './pages/ComponentsPage'
 import { GamePage } from './pages/GamePage'
+import { LeaderboardPage } from './pages/LeaderboardPage'
 import { LobbyPage } from './pages/LobbyPage'
 import { LoginPage } from './pages/LoginPage'
 
@@ -12,6 +13,7 @@ export default function App() {
         <Route path="/" element={<LoginPage />} />
         <Route path="/lobby" element={<LobbyPage />} />
         <Route path="/game" element={<GamePage />} />
+        <Route path="/leaderboard" element={<LeaderboardPage />} />
         <Route path="/components" element={<ComponentsPage />} />
       </Routes>
     </BrowserRouter>

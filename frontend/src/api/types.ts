@@ -29,3 +29,5 @@ export type GameSummary = {
 
 export type FriendRequest = { id: number; from_user: UserPublic; to_user: UserPublic; created_at: string }
 export type FriendsOverview = { friends: UserPublic[]; incoming: FriendRequest[]; outgoing: FriendRequest[] }
+
+export type LeaderboardEntry = { rank: number; user: UserPublic; wins: number; losses: number; draws: number }

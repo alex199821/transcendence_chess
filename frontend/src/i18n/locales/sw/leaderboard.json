@@ -1,0 +1,12 @@
+{
+  "title": "Bschdelischde",
+  "subtitle": "D' Schbieler nach Elo sortiert. Dei Wertung ändert sich nach jedem Schbiel.",
+  "empty": "No koiner in dr Lischde.",
+  "you": "Du",
+  "record": {
+    "wins_one": "{{count}} mol gwonna",
+    "wins_other": "{{count}} mol gwonna",
+    "losses_one": "{{count}} mol verlora",
+    "losses_other": "{{count}} mol verlora"
+  }
+}
