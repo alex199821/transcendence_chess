@@ -1,0 +1,77 @@
+{
+  "updated": "Senast ändrad {{date}}",
+  "privacy": {
+    "title": "Integritetspolicy",
+    "sections": [
+      {
+        "title": "Vad vi sparar",
+        "paragraphs": [
+          "När du registrerar dig sparar vi din e-post, ditt visningsnamn och ditt lösenord. Lösenordet sparas som en hash, så ingen kan läsa det, inte ens vi.",
+          "När du spelar sparar vi dina partier: varje drag, resultatet, hur partiet slutade och när det spelades. Utifrån dina partier räknar vi ut ditt Elo-tal, dina vinster, förluster och remier samt dina prestationer.",
+          "Vi sparar också din profilbild, dina vänner och vänförfrågningar, och om du är online just nu."
+        ]
+      },
+      {
+        "title": "Varför vi sparar det",
+        "paragraphs": ["För att logga in dig, köra dina partier, para ihop dig med andra spelare och visa profiler, rankningar och partihistorik."]
+      },
+      {
+        "title": "Vem kan se vad",
+        "paragraphs": [
+          "Andra spelare kan se ditt visningsnamn, din profilbild, ditt Elo, din onlinestatus, din partihistorik, statistik och prestationer. Vem som helst kan titta på ett parti medan det spelas.",
+          "Din e-post visas bara för dig."
+        ]
+      },
+      {
+        "title": "Kakor",
+        "paragraphs": ["Vi använder en kaka för att hålla dig inloggad. Den raderas när du loggar ut. Vi använder inga kakor för reklam eller spårning."]
+      },
+      {
+        "title": "Hur länge vi sparar det",
+        "paragraphs": ["Vi sparar dina uppgifter så länge ditt konto finns."]
+      },
+      {
+        "title": "Dina rättigheter",
+        "paragraphs": ["Du kan när som helst ändra ditt visningsnamn och din profilbild i Inställningar. Kontakta teamet för att få en kopia av dina uppgifter eller för att få ditt konto och dina uppgifter raderade."]
+      }
+    ]
+  },
+  "terms": {
+    "title": "Användarvillkor",
+    "sections": [
+      {
+        "title": "Att använda Pixel Chess",
+        "paragraphs": ["Pixel Chess är ett studentprojekt gjort för ft_transcendence. Du behöver ett konto för att spela. Ett konto per person."]
+      },
+      {
+        "title": "Fair play",
+        "paragraphs": [
+          "Gör dina egna drag. Använd inte schackmotorer eller annan hjälp under ett parti.",
+          "Var respektfull mot andra spelare. Visningsnamn får inte vara stötande eller utge sig för att vara någon annan."
+        ]
+      },
+      {
+        "title": "Partier och rating",
+        "paragraphs": [
+          "Om du lämnar ett parti och inte kommer tillbaka inom 60 sekunder förlorar du partiet.",
+          "Resultat och Elo-ändringar är slutgiltiga när ett parti har avslutats."
+        ]
+      },
+      {
+        "title": "Ditt konto",
+        "paragraphs": [
+          "Håll ditt lösenord för dig själv. Du ansvarar för det som händer på ditt konto.",
+          "Vi kan ta bort konton som bryter mot dessa regler."
+        ]
+      },
+      {
+        "title": "Inga garantier",
+        "paragraphs": ["Vi tillhandahåller Pixel Chess som det är. Webbplatsen kan ibland vara offline, och data kan återställas medan projektet utvecklas."]
+      },
+      {
+        "title": "Ändringar",
+        "paragraphs": ["Vi kan uppdatera dessa villkor. Datumet högst upp visar när de senast ändrades."]
+      }
+    ]
+  }
+}

@@ -4,6 +4,7 @@ import { FindPlayersPage } from './pages/FindPlayersPage'
 import { FriendsPage } from './pages/FriendsPage'
 import { GamePage } from './pages/GamePage'
 import { LeaderboardPage } from './pages/LeaderboardPage'
+import { LegalPage } from './pages/LegalPage'
 import { LobbyPage } from './pages/LobbyPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { SettingsPage } from './pages/SettingsPage'
@@ -23,6 +24,8 @@ export default function App() {
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/profile/:id" element={<ProfilePage />} />
         <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/privacy" element={<LegalPage document="privacy" />} />
+        <Route path="/terms" element={<LegalPage document="terms" />} />
         <Route path="/components" element={<ComponentsPage />} />
       </Routes>
     </BrowserRouter>
