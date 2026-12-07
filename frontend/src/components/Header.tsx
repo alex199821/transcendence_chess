@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, useNavigate } from 'react-router'
+import { signOut } from '../api/signOut'
 import { pieceImage } from '../chess/pieceImages'
 import { Avatar } from './Avatar'
 import { icons } from './icons'
@@ -34,11 +35,8 @@ export function Header(props: HeaderProps) {
   const navigate = useNavigate()
 
   async function logOut() {
-    try {
-      await fetch('/api/auth/logout', { method: 'POST' })
-    } finally {
-      navigate('/') // even if the server is not reachable, leave the logged-in pages
-    }
+    await signOut()
+    navigate('/')
   }
 
   return (

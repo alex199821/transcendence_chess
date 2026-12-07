@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
 import { connectionWith, sendFriendRequest } from '../api/friends'
+import { uploadedPicture } from '../api/picture'
 import type { Achievement, FriendsOverview, GameSummary, UserPublic, UserStats } from '../api/types'
 import { useMe } from '../api/useMe'
 import { Alert } from '../components/Alert'
@@ -137,7 +138,7 @@ function Profile() {
             {/* Who: avatar, name, status, Elo and the friend button. */}
             <section className="flex flex-col gap-4 border-3 border-black bg-white p-4 md:flex-row md:items-center md:gap-6 md:p-8">
               <div className="flex min-w-0 flex-1 items-center gap-4 md:gap-6">
-                <Avatar username={user.display_name} size="head" status={status} />
+                <Avatar username={user.display_name} src={uploadedPicture(user)} size="head" status={status} />
                 <div className="flex min-w-0 flex-col gap-2">
                   <h1 className="truncate font-heading text-2xl/8 md:text-[40px]/12">{user.display_name}</h1>
                   <p className="flex items-center gap-2 font-pixel font-medium text-gray-600">

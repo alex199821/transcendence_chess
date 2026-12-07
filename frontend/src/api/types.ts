@@ -9,6 +9,9 @@ export type UserPublic = {
   online: boolean
 }
 
+// What I see about myself (GET /api/auth/me): the public part plus private fields.
+export type UserMe = UserPublic & { email: string; created_at: string }
+
 export type LiveGame = {
   id: number
   white: UserPublic

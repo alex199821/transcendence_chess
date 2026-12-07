@@ -1,0 +1,20 @@
+{
+  "title": "Settings",
+  "subtitle": "Change how other players see you.",
+  "profile": "Profile",
+  "upload": "Upload picture",
+  "uploadHint": "PNG or JPG, at most 2 MB. Square pictures look best.",
+  "uploaded": "Your new picture is saved.",
+  "displayName": "Display name",
+  "displayNameHint": "3–20 characters: letters, digits, _ or -",
+  "save": "Save changes",
+  "saved": "Your changes are saved.",
+  "account": "Account",
+  "email": "Email",
+  "emailHint": "Your email can’t be changed.",
+  "memberSince": "Member since {{date}}",
+  "errors": {
+    "tooLarge": "This picture is bigger than 2 MB.",
+    "wrongType": "Use a PNG or JPG picture."
+  }
+}

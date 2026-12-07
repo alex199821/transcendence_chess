@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
-import type { UserPublic } from './types'
+import type { UserMe } from './types'
 
 // Who is logged in, for pages that need it (header avatar, "You" in lists).
 // null while loading or if the server is not reachable. Not logged in: back to the Login page.
-export function useMe(): UserPublic | null {
-  const [me, setMe] = useState<UserPublic | null>(null)
+export function useMe(): UserMe | null {
+  const [me, setMe] = useState<UserMe | null>(null)
   const navigate = useNavigate()
 
   useEffect(() => {

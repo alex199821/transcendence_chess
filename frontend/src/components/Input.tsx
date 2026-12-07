@@ -11,7 +11,7 @@ type InputProps = {
 export function Input(props: InputProps) {
   return (
     <label className="flex flex-col gap-1">
-      <span className="font-pixel font-medium">{props.label}</span>
+      <span className={`${props.disabled ? 'text-gray-600' : ''} font-pixel font-medium`}>{props.label}</span>
       <input
         type={props.type ?? 'text'}
         value={props.value}

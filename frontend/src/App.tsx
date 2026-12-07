@@ -6,6 +6,7 @@ import { GamePage } from './pages/GamePage'
 import { LeaderboardPage } from './pages/LeaderboardPage'
 import { LobbyPage } from './pages/LobbyPage'
 import { ProfilePage } from './pages/ProfilePage'
+import { SettingsPage } from './pages/SettingsPage'
 import { LoginPage } from './pages/LoginPage'
 
 // Which page to show for which address in the browser.
@@ -21,6 +22,7 @@ export default function App() {
         <Route path="/players" element={<FindPlayersPage />} />
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/profile/:id" element={<ProfilePage />} />
+        <Route path="/settings" element={<SettingsPage />} />
         <Route path="/components" element={<ComponentsPage />} />
       </Routes>
     </BrowserRouter>

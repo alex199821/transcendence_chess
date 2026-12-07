@@ -10,6 +10,7 @@ import type leaderboard from './locales/en/leaderboard.json'
 import type lobby from './locales/en/lobby.json'
 import type players from './locales/en/players.json'
 import type profile from './locales/en/profile.json'
+import type settings from './locales/en/settings.json'
 
 declare module 'i18next' {
   interface CustomTypeOptions {
@@ -23,6 +24,7 @@ declare module 'i18next' {
       friends: typeof friends
       players: typeof players
       profile: typeof profile
+      settings: typeof settings
     }
   }
 }

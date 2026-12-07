@@ -1,0 +1,20 @@
+{
+  "title": "Einstellungen",
+  "subtitle": "Ändere, wie andere Spieler dich sehen.",
+  "profile": "Profil",
+  "upload": "Bild hochladen",
+  "uploadHint": "PNG oder JPG, höchstens 2 MB. Quadratische Bilder sehen am besten aus.",
+  "uploaded": "Dein neues Bild ist gespeichert.",
+  "displayName": "Anzeigename",
+  "displayNameHint": "3–20 Zeichen: Buchstaben, Ziffern, _ oder -",
+  "save": "Änderungen speichern",
+  "saved": "Deine Änderungen sind gespeichert.",
+  "account": "Konto",
+  "email": "E-Mail",
+  "emailHint": "Deine E-Mail kann nicht geändert werden.",
+  "memberSince": "Mitglied seit {{date}}",
+  "errors": {
+    "tooLarge": "Dieses Bild ist größer als 2 MB.",
+    "wrongType": "Nimm ein PNG- oder JPG-Bild."
+  }
+}
