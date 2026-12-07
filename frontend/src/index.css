@@ -17,3 +17,11 @@
   --font-pixel: "Pixelify Sans", sans-serif;
   --font-heading: "Silkscreen", sans-serif;
 }
+
+/* The design is light only: keep the page white even when the browser or OS is in dark mode. */
+@layer base {
+  html {
+    color-scheme: light;
+    background-color: white;
+  }
+}
