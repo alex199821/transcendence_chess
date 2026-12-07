@@ -122,7 +122,8 @@ function Profile() {
     }
   }
 
-  const status = user?.online ? 'online' : 'offline'
+  // The server counts a player online only while a game connection is open; I am here, so I am online.
+  const status = isMe || user?.online ? 'online' : 'offline'
   const count = new Intl.NumberFormat(locale)
 
   return (
