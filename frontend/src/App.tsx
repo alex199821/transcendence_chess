@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { ComponentsPage } from './pages/ComponentsPage'
+import { FindPlayersPage } from './pages/FindPlayersPage'
 import { FriendsPage } from './pages/FriendsPage'
 import { GamePage } from './pages/GamePage'
 import { LeaderboardPage } from './pages/LeaderboardPage'
@@ -16,6 +17,7 @@ export default function App() {
         <Route path="/game" element={<GamePage />} />
         <Route path="/leaderboard" element={<LeaderboardPage />} />
         <Route path="/friends" element={<FriendsPage />} />
+        <Route path="/players" element={<FindPlayersPage />} />
         <Route path="/components" element={<ComponentsPage />} />
       </Routes>
     </BrowserRouter>

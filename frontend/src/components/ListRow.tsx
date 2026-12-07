@@ -15,7 +15,13 @@ type ListRowProps =
   // Has its own side padding, so put it in a Panel with `flush`.
   | { type: 'person'; data: UserPublic; action?: RowAction }
 
-export type RowAction = { label: string; icon?: IconName; onClick: () => void; disabled?: boolean }
+export type RowAction = {
+  label: string
+  icon?: IconName
+  variant?: 'primary' | 'secondary' // default: secondary
+  onClick?: () => void
+  disabled?: boolean // grey, e.g. "Friends" or "Request sent" on Find players
+}
 
 // "1-0" means white won. Turn it into a result for the player with id `myId`.
 function resultFor(game: GameSummary, myId: number): Result {
@@ -43,7 +49,7 @@ export function ListRow(props: ListRowProps) {
         </div>
         {props.action && (
           <Button
-            variant="secondary"
+            variant={props.action.variant ?? 'secondary'}
             icon={props.action.icon}
             onClick={props.action.onClick}
             disabled={props.action.disabled}

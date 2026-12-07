@@ -1,0 +1,13 @@
+{
+  "title": "Spieler finden",
+  "subtitle": "Suche nach dem Anzeigenamen und schicke eine Freundschaftsanfrage.",
+  "searchLabel": "Anzeigename",
+  "searchHint": "Die Ergebnisse erscheinen beim Tippen.",
+  "found_one": "{{count}} Spieler gefunden",
+  "found_other": "{{count}} Spieler gefunden",
+  "noneFound": "Kein Spieler hat diesen Namen.",
+  "addFriend": "Als Freund hinzufügen",
+  "isFriend": "Befreundet",
+  "requestSent": "Anfrage gesendet",
+  "requestReceived": "Möchte dein Freund sein"
+}

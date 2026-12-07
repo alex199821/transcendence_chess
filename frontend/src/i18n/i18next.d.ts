@@ -8,6 +8,7 @@ import type dev from './locales/en/dev.json'
 import type friends from './locales/en/friends.json'
 import type leaderboard from './locales/en/leaderboard.json'
 import type lobby from './locales/en/lobby.json'
+import type players from './locales/en/players.json'
 
 declare module 'i18next' {
   interface CustomTypeOptions {
@@ -19,6 +20,7 @@ declare module 'i18next' {
       dev: typeof dev
       leaderboard: typeof leaderboard
       friends: typeof friends
+      players: typeof players
     }
   }
 }
