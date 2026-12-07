@@ -5,6 +5,7 @@ const sizes = {
   s: 'size-8 text-xs',
   m: 'size-12 text-base',
   l: 'size-24 text-3xl',
+  head: 'size-12 text-base md:size-24 md:text-[32px]/9', // top of the Profile page: m on phones, l on PC
 }
 
 // Colour of the status dot.

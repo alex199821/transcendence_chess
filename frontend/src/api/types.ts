@@ -31,3 +31,9 @@ export type FriendRequest = { id: number; from_user: UserPublic; to_user: UserPu
 export type FriendsOverview = { friends: UserPublic[]; incoming: FriendRequest[]; outgoing: FriendRequest[] }
 
 export type LeaderboardEntry = { rank: number; user: UserPublic; wins: number; losses: number; draws: number }
+
+export type RatingPoint = { date: string; elo: number }
+export type UserStats = { wins: number; losses: number; draws: number; elo: number; rating_history: RatingPoint[] }
+
+// unlocked_at: null = not unlocked yet. `code` is fixed (e.g. "first_win"); name and description are English.
+export type Achievement = { code: string; name: string; description: string; unlocked_at: string | null }

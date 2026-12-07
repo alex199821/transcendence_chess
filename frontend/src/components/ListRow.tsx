@@ -61,6 +61,23 @@ export function ListRow(props: ListRowProps) {
     )
   }
 
+  if (props.type === 'match') {
+    // Has its own side padding, so put it in a Panel with `flush`.
+    return (
+      <div className="flex items-center gap-3 border-b-2 border-black px-3 py-2 last:border-b-0">
+        <span className="min-w-22 shrink-0 font-pixel text-sm whitespace-nowrap text-gray-600">
+          {new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(props.data.ended_at))}
+        </span>
+        <p className="min-w-0 flex-1 truncate font-pixel font-medium">
+          {t('games.against', {
+            name: props.data.white.id === props.myId ? props.data.black.display_name : props.data.white.display_name,
+          })}
+        </p>
+        <ResultTag result={resultFor(props.data, props.myId)} />
+      </div>
+    )
+  }
+
   return (
     <div className="flex items-center gap-3 border-b-2 border-black py-2">
       {props.type === 'friend' && (
@@ -94,20 +111,6 @@ export function ListRow(props: ListRowProps) {
               {t('actions.watch')}
             </Button>
           )}
-        </>
-      )}
-
-      {props.type === 'match' && (
-        <>
-          <span className="text-sm text-gray-600">
-            {new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(props.data.ended_at))}
-          </span>
-          <p className="flex-1 font-pixel font-semibold">
-            {t('games.against', {
-              name: props.data.white.id === props.myId ? props.data.black.display_name : props.data.white.display_name,
-            })}
-          </p>
-          <ResultTag result={resultFor(props.data, props.myId)} />
         </>
       )}
     </div>

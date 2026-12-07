@@ -1,0 +1,23 @@
+{
+  "notFound": "This player does not exist.",
+  "elo": "Elo",
+  "stats": {
+    "wins": "Wins",
+    "losses": "Losses",
+    "draws": "Draws"
+  },
+  "eloOverTime": "Elo over time",
+  "chart": "Elo went from {{from}} to {{to}} between {{start}} and {{end}}.",
+  "noRating": "No rated games yet.",
+  "achievements": "Achievements",
+  "locked": "Locked",
+  "badges": {
+    "first_game": { "name": "First game", "description": "Finish your first game." },
+    "first_win": { "name": "First win", "description": "Win a game." },
+    "checkmate": { "name": "Checkmate!", "description": "Win a game by checkmate." },
+    "ten_games": { "name": "Regular", "description": "Finish 10 games." }
+  },
+  "matchHistory": "Match history",
+  "noGames": "No finished games yet.",
+  "showOlder": "Show older games"
+}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { connectionWith, sendFriendRequest } from '../api/friends'
 import type { FriendsOverview, UserPublic } from '../api/types'
 import { useMe } from '../api/useMe'
 import { Alert } from '../components/Alert'
@@ -66,13 +67,7 @@ export function FindPlayersPage() {
     setError('')
     setBusy(true)
     try {
-      const response = await fetch('/api/friends/requests', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ user_id: player.id }),
-      })
-      // 409 = already friends or already asked (e.g. in another tab): the reload shows it.
-      if (!response.ok && response.status !== 409) setError('common:errors.generic')
+      if (!(await sendFriendRequest(player.id))) setError('common:errors.generic')
       setVersion((v) => v + 1)
     } catch {
       setError('common:errors.network')
@@ -83,14 +78,13 @@ export function FindPlayersPage() {
 
   // The button of one player, from how we are connected.
   function actionFor(player: UserPublic): RowAction {
-    if (overview?.friends.some((friend) => friend.id === player.id)) {
-      return { label: t('isFriend'), icon: 'check', disabled: true }
-    }
-    if (overview?.outgoing.some((request) => request.to_user.id === player.id)) {
-      return { label: t('requestSent'), disabled: true }
-    }
-    if (overview?.incoming.some((request) => request.from_user.id === player.id)) {
-      return { label: t('requestReceived'), disabled: true } // answer it on the Friends page
+    switch (connectionWith(overview, player.id)) {
+      case 'friend':
+        return { label: t('isFriend'), icon: 'check', disabled: true }
+      case 'sent':
+        return { label: t('requestSent'), disabled: true }
+      case 'received':
+        return { label: t('requestReceived'), disabled: true } // answer it on the Friends page
     }
     return { label: t('addFriend'), icon: 'plus', variant: 'primary', disabled: busy, onClick: () => addFriend(player) }
   }
