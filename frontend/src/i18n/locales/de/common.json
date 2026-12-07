@@ -63,7 +63,8 @@
   },
   "player": {
     "elo": "Elo {{elo}}",
-    "toMove": "Am Zug"
+    "toMove": "Am Zug",
+    "statusElo": "{{status}}, Elo {{elo}}"
   },
   "games": {
     "versus": "{{white}} gegen {{black}}",

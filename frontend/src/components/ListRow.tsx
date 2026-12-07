@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import type { GameSummary, LiveGame, UserPublic } from '../api/types'
 import { useLocale } from '../i18n/useLocale'
-import { Avatar } from './Avatar'
+import { Avatar, StatusDot } from './Avatar'
 import { Button } from './Button'
+import type { IconName } from './icons'
 import { ResultTag, type Result } from './ResultTag'
 
 // One props shape per kind of row: TypeScript checks that `data` matches `type`.
@@ -10,6 +11,11 @@ type ListRowProps =
   | { type: 'friend'; data: UserPublic; onAction?: () => void }
   | { type: 'live-game'; data: LiveGame; onAction?: () => void }
   | { type: 'match'; data: GameSummary; myId: number }
+  // A player with status and Elo, and one button (Remove, Cancel, Add friend, …).
+  // Has its own side padding, so put it in a Panel with `flush`.
+  | { type: 'person'; data: UserPublic; action?: RowAction }
+
+export type RowAction = { label: string; icon?: IconName; onClick: () => void; disabled?: boolean }
 
 // "1-0" means white won. Turn it into a result for the player with id `myId`.
 function resultFor(game: GameSummary, myId: number): Result {
@@ -22,6 +28,32 @@ function resultFor(game: GameSummary, myId: number): Result {
 export function ListRow(props: ListRowProps) {
   const { t } = useTranslation()
   const locale = useLocale()
+
+  if (props.type === 'person') {
+    const status = props.data.online ? 'online' : 'offline'
+    return (
+      <div className="flex flex-wrap items-center gap-3 border-b-2 border-black px-3 py-2 last:border-b-0">
+        <Avatar username={props.data.display_name} size="s" />
+        <div className="flex min-w-50 flex-1 flex-col gap-1">
+          <p className="font-pixel font-medium">{props.data.display_name}</p>
+          <p className="flex items-center gap-1 font-pixel text-sm text-gray-600">
+            <StatusDot status={status} />
+            {t('player.statusElo', { status: t(`status.${status}`), elo: props.data.elo })}
+          </p>
+        </div>
+        {props.action && (
+          <Button
+            variant="secondary"
+            icon={props.action.icon}
+            onClick={props.action.onClick}
+            disabled={props.action.disabled}
+          >
+            {props.action.label}
+          </Button>
+        )}
+      </div>
+    )
+  }
 
   return (
     <div className="flex items-center gap-3 border-b-2 border-black py-2">

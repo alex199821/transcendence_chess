@@ -63,7 +63,8 @@
   },
   "player": {
     "elo": "Elo {{elo}}",
-    "toMove": "Vid draget"
+    "toMove": "Vid draget",
+    "statusElo": "{{status}}, Elo {{elo}}"
   },
   "games": {
     "versus": "{{white}} mot {{black}}",

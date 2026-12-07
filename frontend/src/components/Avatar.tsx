@@ -14,6 +14,13 @@ const statuses = {
   'in-game': 'bg-blue-400',
 }
 
+export type Status = keyof typeof statuses
+
+// The coloured square for a status. Always put a text label next to it too.
+export function StatusDot({ status }: { status: Status }) {
+  return <span aria-hidden className={`${statuses[status]} inline-block size-3 shrink-0 border-2 border-black`} />
+}
+
 type AvatarProps = {
   username: string
   src?: string

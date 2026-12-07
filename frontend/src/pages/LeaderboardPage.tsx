@@ -6,6 +6,7 @@ import { Alert } from '../components/Alert'
 import { Avatar } from '../components/Avatar'
 import { Footer } from '../components/Footer'
 import { Header } from '../components/Header'
+import { PageHead } from '../components/PageHead'
 import { Panel } from '../components/Panel'
 import { icons } from '../components/icons'
 
@@ -45,10 +46,7 @@ export function LeaderboardPage() {
       <Header username={me?.display_name} />
 
       <main className="flex w-full flex-1 flex-col gap-6 px-4 py-6 md:gap-8 md:px-16 md:py-12">
-        <div className="flex flex-col gap-2">
-          <h1 className="font-heading text-2xl/8 md:text-[40px]/12">{t('title')}</h1>
-          <p className="text-gray-600">{t('subtitle')}</p>
-        </div>
+        <PageHead title={t('title')} subtitle={t('subtitle')} />
 
         {error && <Alert type="warning" message={t(error)} />}
 

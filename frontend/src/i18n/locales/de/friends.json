@@ -1,0 +1,11 @@
+{
+  "title": "Freunde",
+  "subtitle": "Beantworte Freundschaftsanfragen und sieh, wer online ist.",
+  "incoming": "Freundschaftsanfragen an dich",
+  "wantsToBeFriends": "{{name}} möchte mit dir befreundet sein.",
+  "count_one": "{{count}} Freund",
+  "count_other": "{{count}} Freunde",
+  "none": "Noch keine Freunde. Finde Spieler, um welche hinzuzufügen.",
+  "remove": "Entfernen",
+  "outgoing": "Gesendete Anfragen"
+}

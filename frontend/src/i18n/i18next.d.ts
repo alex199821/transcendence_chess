@@ -5,6 +5,7 @@ import 'i18next'
 import type auth from './locales/en/auth.json'
 import type common from './locales/en/common.json'
 import type dev from './locales/en/dev.json'
+import type friends from './locales/en/friends.json'
 import type leaderboard from './locales/en/leaderboard.json'
 import type lobby from './locales/en/lobby.json'
 
@@ -17,6 +18,7 @@ declare module 'i18next' {
       lobby: typeof lobby
       dev: typeof dev
       leaderboard: typeof leaderboard
+      friends: typeof friends
     }
   }
 }
