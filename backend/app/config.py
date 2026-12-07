@@ -8,7 +8,6 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(extra="ignore")
 
     database_url: str  # required: the app refuses to start if DATABASE_URL is missing
-<<<<<<< HEAD
 
     jwt_secret: str = Field(min_length=32)  # signs login tokens; a short key is easy to guess
     
