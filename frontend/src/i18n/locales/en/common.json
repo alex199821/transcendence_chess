@@ -4,7 +4,12 @@
     "play": "Play",
     "leaderboard": "Leaderboard",
     "friends": "Friends",
-    "findPlayers": "Find players"
+    "findPlayers": "Find players",
+    "menu": "Menu",
+    "account": "Account",
+    "profile": "Profile",
+    "settings": "Settings",
+    "logout": "Log out"
   },
   "footer": {
     "privacy": "Privacy Policy",

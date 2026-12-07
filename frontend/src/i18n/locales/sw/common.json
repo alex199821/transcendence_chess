@@ -4,7 +4,12 @@
     "play": "Schbiela",
     "leaderboard": "Bschdelischde",
     "friends": "Kumbl",
-    "findPlayers": "Schbieler suacha"
+    "findPlayers": "Schbieler suacha",
+    "menu": "Menü",
+    "account": "Konto",
+    "profile": "Profil",
+    "settings": "Eistellunga",
+    "logout": "Abmelda"
   },
   "footer": {
     "privacy": "Dadaschutz",

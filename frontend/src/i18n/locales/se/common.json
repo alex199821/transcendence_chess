@@ -4,7 +4,12 @@
     "play": "Spela",
     "leaderboard": "Topplista",
     "friends": "Vänner",
-    "findPlayers": "Hitta spelare"
+    "findPlayers": "Hitta spelare",
+    "menu": "Meny",
+    "account": "Konto",
+    "profile": "Profil",
+    "settings": "Inställningar",
+    "logout": "Logga ut"
   },
   "footer": {
     "privacy": "Integritetspolicy",

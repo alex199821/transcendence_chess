@@ -4,7 +4,12 @@
     "play": "Spielen",
     "leaderboard": "Rangliste",
     "friends": "Freunde",
-    "findPlayers": "Spieler finden"
+    "findPlayers": "Spieler finden",
+    "menu": "Menü",
+    "account": "Konto",
+    "profile": "Profil",
+    "settings": "Einstellungen",
+    "logout": "Abmelden"
   },
   "footer": {
     "privacy": "Datenschutzerklärung",

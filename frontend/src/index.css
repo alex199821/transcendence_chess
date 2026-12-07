@@ -11,6 +11,7 @@
   --color-gray-600: #5E5E5E;
 
   --shadow-pixel: 4px 4px 0 0 #000;
+  --shadow-pixel-sm: 2px 2px 0 0 #000;
 
   --font-sans: "Atkinson Hyperlegible Next", sans-serif;
   --font-pixel: "Pixelify Sans", sans-serif;
