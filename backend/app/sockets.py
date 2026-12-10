@@ -2,6 +2,7 @@ import asyncio
 import random
 
 import socketio
+from sqlalchemy import func, or_, select
 from starlette.requests import cookie_parser
 
 from app.db import SessionLocal
@@ -17,7 +18,7 @@ from app.live_games import (
     state_of,
     whose_turn,
 )
-from app.models import Game, User
+from app.models import Game, RatingPoint, User
 from app.security import COOKIE_NAME, read_token
 from datetime import UTC, datetime
 
@@ -41,6 +42,24 @@ def is_online(user_id: int) -> bool:
 
 def player_info(user: User) -> dict:
     return {"id": user.id, "display_name": user.display_name, "elo": user.elo}
+
+def expected_score(elo_a: int, elo_b: int) -> float:
+    return 1 / (1 + 10 ** ((elo_b - elo_a) / 400))
+
+
+def k_factor(games_played: int) -> int:
+    if games_played < 30:
+        return 40
+    return 20
+
+async def games_played_before(session, user_id: int, exclude_game_id: int) -> int:
+    return (await session.execute(
+        select(func.count()).select_from(Game).where(
+            or_(Game.white_id == user_id, Game.black_id == user_id),
+            Game.result.is_not(None),
+            Game.id != exclude_game_id,
+        )
+    )).scalar_one()
 
 
 @sio.event
@@ -160,13 +179,33 @@ async def finish_game(game: RunningGame, result: str, termination: str) -> None:
     del running_games[game.id]  # first, before any await: from now on nobody can move here
     stop_leave_timer(game.white_id)
     stop_leave_timer(game.black_id)
+    ended_at = datetime.now(UTC)
     
     async with SessionLocal() as session:
         row = await session.get(Game, game.id)
         row.result = result
         row.termination = termination
         row.pgn = pgn_of(game.board, result)
-        row.ended_at = datetime.now(UTC)
+        row.ended_at = ended_at
+
+        white = await session.get(User, game.white_id) 
+        black = await session.get(User, game.black_id)
+        # FIDE rating update (K=40/20 by games played):
+        # actual-vs-expected delta per player, 
+        # then persist current elo and one RatingPoint history row each.
+        score_white = {"1-0": 1.0, "0-1": 0.0, "1/2-1/2": 0.5}[result]
+        exp_white = expected_score(white.elo, black.elo)
+        exp_black = 1 - exp_white
+        k_white = k_factor(await games_played_before(session, white.id, game.id))
+        k_black = k_factor(await games_played_before(session, black.id, game.id))
+        new_white = round(white.elo + k_white * (score_white - exp_white))
+        new_black = round(black.elo + k_black * ((1 - score_white) - exp_black))
+
+        white.elo = new_white
+        black.elo = new_black
+        session.add(RatingPoint(user_id=white.id, game_id=game.id, elo=new_white, date=ended_at))
+        session.add(RatingPoint(user_id=black.id, game_id=game.id, elo=new_black, date=ended_at))
+
         await session.commit()
 
     winner_id = {"1-0": game.white_id, "0-1": game.black_id}.get(result)  # None = draw

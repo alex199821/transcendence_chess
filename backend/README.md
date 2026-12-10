@@ -138,7 +138,7 @@ Login is already real. Register or log in first; otherwise endpoints that need a
 2. Run `make` so the container gets your new code.
 3. Create a change file (a "migration") inside the container:
    ```bash
-   docker compose exec backend alembic revision --autogenerate -m "describe your change"
+   docker compose exec -u root backend alembic revision --autogenerate -m "describe your change"
    ```
 4. Copy the new file from the container into your folder:
    ```bash
