@@ -84,5 +84,38 @@
   "liveGames": {
     "title": "Pågående partier",
     "none": "Inga partier pågår just nu."
+  },
+  "game": {
+    "opponent": "Motståndare",
+    "infoWindow": "Platshållarfönster",
+    "foldableWindow": "Hopfällbart platshållarfönster",
+    "loading": "Laddar partiet…",
+    "notInGame": "Du spelar inget parti just nu. Hitta ett i lobbyn.",
+    "backToLobby": "Tillbaka till lobbyn",
+    "yourTurn": "Ditt drag",
+    "theirTurn": "Din motståndare tänker…",
+    "resignConfirm": "Vill du verkligen ge upp?",
+    "won": "Du vann!",
+    "lost": "Du förlorade.",
+    "draw": "Remi.",
+    "opponentLeft": "Din motståndare lämnade partiet. Hen har {{seconds}} s på sig att komma tillbaka.",
+    "opponentBack": "Din motståndare är tillbaka.",
+    "rejected": {
+      "not_in_game": "Det här partiet är slut.",
+      "not_your_turn": "Det är inte din tur.",
+      "illegal_move": "Det draget är inte tillåtet."
+    },
+    "termination": {
+      "checkmate": "Schackmatt",
+      "stalemate": "Patt",
+      "insufficient_material": "För få pjäser kvar för matt",
+      "seventyfive_moves": "75-dragsregeln",
+      "fivefold_repetition": "Samma ställning fem gånger",
+      "fifty_moves": "50-dragsregeln",
+      "threefold_repetition": "Samma ställning tre gånger",
+      "resignation": "Genom uppgivelse",
+      "abandoned": "En spelare lämnade partiet",
+      "other": "Partiet är slut"
+    }
   }
 }

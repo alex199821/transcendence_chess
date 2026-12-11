@@ -84,5 +84,38 @@
   "liveGames": {
     "title": "Live games",
     "none": "No games running right now."
+  },
+  "game": {
+    "opponent": "Opponent",
+    "infoWindow": "Placeholder window",
+    "foldableWindow": "Placeholder foldable window",
+    "loading": "Loading the game…",
+    "notInGame": "You are not in a game right now. Find one in the lobby.",
+    "backToLobby": "Back to the lobby",
+    "yourTurn": "Your move",
+    "theirTurn": "Your opponent is thinking…",
+    "resignConfirm": "Do you really want to resign?",
+    "won": "You won!",
+    "lost": "You lost.",
+    "draw": "Draw.",
+    "opponentLeft": "Your opponent left the game. They have {{seconds}} s to come back.",
+    "opponentBack": "Your opponent is back.",
+    "rejected": {
+      "not_in_game": "This game is over.",
+      "not_your_turn": "It's not your turn.",
+      "illegal_move": "That move is not allowed."
+    },
+    "termination": {
+      "checkmate": "Checkmate",
+      "stalemate": "Stalemate",
+      "insufficient_material": "Not enough pieces left to checkmate",
+      "seventyfive_moves": "75-move rule",
+      "fivefold_repetition": "Same position five times",
+      "fifty_moves": "50-move rule",
+      "threefold_repetition": "Same position three times",
+      "resignation": "By resignation",
+      "abandoned": "A player left the game",
+      "other": "Game over"
+    }
   }
 }

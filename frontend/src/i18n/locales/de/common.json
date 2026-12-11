@@ -84,5 +84,38 @@
   "liveGames": {
     "title": "Laufende Spiele",
     "none": "Gerade läuft kein Spiel."
+  },
+  "game": {
+    "opponent": "Gegner",
+    "infoWindow": "Platzhalter-Fenster",
+    "foldableWindow": "Platzhalter-Fenster zum Einklappen",
+    "loading": "Spiel wird geladen…",
+    "notInGame": "Du spielst gerade kein Spiel. Such dir eins in der Lobby.",
+    "backToLobby": "Zurück zur Lobby",
+    "yourTurn": "Du bist am Zug",
+    "theirTurn": "Dein Gegner überlegt…",
+    "resignConfirm": "Willst du wirklich aufgeben?",
+    "won": "Du hast gewonnen!",
+    "lost": "Du hast verloren.",
+    "draw": "Remis.",
+    "opponentLeft": "Dein Gegner hat das Spiel verlassen. Er hat {{seconds}} s, um zurückzukommen.",
+    "opponentBack": "Dein Gegner ist zurück.",
+    "rejected": {
+      "not_in_game": "Dieses Spiel ist vorbei.",
+      "not_your_turn": "Du bist nicht am Zug.",
+      "illegal_move": "Dieser Zug ist nicht erlaubt."
+    },
+    "termination": {
+      "checkmate": "Schachmatt",
+      "stalemate": "Patt",
+      "insufficient_material": "Zu wenig Figuren für ein Matt",
+      "seventyfive_moves": "75-Züge-Regel",
+      "fivefold_repetition": "Fünfmal dieselbe Stellung",
+      "fifty_moves": "50-Züge-Regel",
+      "threefold_repetition": "Dreimal dieselbe Stellung",
+      "resignation": "Durch Aufgabe",
+      "abandoned": "Ein Spieler hat das Spiel verlassen",
+      "other": "Spiel vorbei"
+    }
   }
 }

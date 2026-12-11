@@ -87,7 +87,10 @@ function AccountMenu({ username, onLogOut }: { username: string; onLogOut: () =>
         aria-haspopup="true"
         aria-label={t('nav.account')}
         onClick={() => setOpen(!open)}
-        className="block focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+        // A black frame around the picture on hover and while the menu is open
+        // (outline = drawn outside the box, so nothing moves; offset-2 = 2px gap to the picture).
+        className={`${open ? 'outline-3 outline-offset-2 outline-black' : ''} block hover:outline-3 hover:outline-offset-2 hover:outline-black
+          focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-400`}
       >
         <Avatar username={username} size="s" status="online" />
       </button>

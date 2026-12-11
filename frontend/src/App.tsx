@@ -3,6 +3,7 @@ import { ComponentsPage } from './pages/ComponentsPage'
 import { FindPlayersPage } from './pages/FindPlayersPage'
 import { FriendsPage } from './pages/FriendsPage'
 import { GamePage } from './pages/GamePage'
+import { GamePageLocal } from './pages/GamePageLocal'
 import { LeaderboardPage } from './pages/LeaderboardPage'
 import { LegalPage } from './pages/LegalPage'
 import { LobbyPage } from './pages/LobbyPage'
@@ -18,6 +19,7 @@ export default function App() {
         <Route path="/" element={<LoginPage />} />
         <Route path="/lobby" element={<LobbyPage />} />
         <Route path="/game" element={<GamePage />} />
+        <Route path="/local-game" element={<GamePageLocal />} />
         <Route path="/leaderboard" element={<LeaderboardPage />} />
         <Route path="/friends" element={<FriendsPage />} />
         <Route path="/players" element={<FindPlayersPage />} />

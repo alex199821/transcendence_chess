@@ -83,5 +83,14 @@
   "liveGames": {
     "title": "Schbiel, wo grad laufet",
     "none": "Grad lauft koi Schbiel."
+  },
+  "game": {
+    "opponent": "Gegnr",
+    "infoWindow": "Blatzhalder-Fenschter",
+    "foldableWindow": "Blatzhalder-Fenschter zum Eiklappe"
   }
 }
+
+
+
+

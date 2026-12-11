@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
+import { connectSocket, socket } from '../api/socket'
 import type { FriendsOverview, LiveGame, UserPublic } from '../api/types'
 import { pieceImage } from '../chess/pieceImages'
 import { Alert } from '../components/Alert'
@@ -32,6 +33,7 @@ export function LobbyPage() {
           navigate('/') // not logged in: back to the Login page
           return
         }
+        connectSocket() // logged in: now the game server accepts our live connection
         const friendsResponse = await fetch('/api/friends')
         const gamesResponse = await fetch('/api/games/live')
         if (!meResponse.ok || !friendsResponse.ok || !gamesResponse.ok) {
@@ -66,7 +68,11 @@ export function LobbyPage() {
           </div>
         )}
 
-        <PlayBox />
+        {/* The two play boxes, one under the other. auto-rows-fr = both rows equally tall. */}
+        <div className="grid auto-rows-fr gap-6">
+          <PlayBox />
+          <OfflineBox />
+        </div>
 
         <div className="md:row-span-2">
           <Panel title={t('friends.online')}>
@@ -93,23 +99,59 @@ export function LobbyPage() {
 }
 
 // ---------------------------------------------------------------------------
-// The yellow Play box. Two looks: "Play now" and, while searching, "Searching_".
+// The yellow Play box. Three looks: "Play now", "Searching_" while we wait for an
+// opponent, and "Back to the game" if we're already in a running game.
 // ---------------------------------------------------------------------------
 function PlayBox() {
   const { t } = useTranslation(['lobby', 'common'])
   const [searching, setSearching] = useState(false)
+  const [inGame, setInGame] = useState(false) // already playing (e.g. after a reload or in another tab)
+  const searchingRef = useRef(false) // the same as `searching`, readable in the clean-up below
   const navigate = useNavigate()
 
-  // TODO (Game page teammate): connect these two to the server with socket.io:
-  //   startSearch:  socket.emit('find_game')
-  //   cancelSearch: socket.emit('cancel_search')
-  //   and on the event 'game_started' go to the game page.
+  useEffect(() => {
+    // The server found an opponent: the game starts, open it.
+    function onGameStarted() {
+      navigate('/game')
+    }
+    // Answer to "am I in a game?": yes.
+    function onGameResumed() {
+      setInGame(true)
+    }
+    socket.on('game_started', onGameStarted)
+    socket.on('game_resumed', onGameResumed)
+    socket.emit('rejoin_game', () => {}) // "am I in a game?" If yes, the server sends game_resumed.
+
+    return () => {
+      socket.off('game_started', onGameStarted)
+      socket.off('game_resumed', onGameResumed)
+      if (searchingRef.current) socket.emit('cancel_search') // left the Lobby while searching
+    }
+  }, [navigate])
+
   function startSearch() {
+    socket.emit('find_game') // wait for an opponent; 'game_started' comes when one is found
+    searchingRef.current = true
     setSearching(true)
-    navigate('/game') // TEMPORARY: go straight to the game. Step 4 waits for 'game_started' instead.
   }
   function cancelSearch() {
+    socket.emit('cancel_search')
+    searchingRef.current = false
     setSearching(false)
+  }
+
+  if (inGame) {
+    return (
+      <section className="flex flex-col gap-4 border-3 border-black bg-yellow-100 p-6">
+        <h1 className="font-heading text-3xl">{t('playNow')}</h1>
+        <p className="text-sm">{t('inGameText')}</p>
+        <div>
+          <Button variant="primary" onClick={() => navigate('/game')}>
+            {t('backToGame')}
+          </Button>
+        </div>
+      </section>
+    )
   }
 
   return (
@@ -134,6 +176,41 @@ function PlayBox() {
             {t('common:actions.findGame')}
           </Button>
         )}
+      </div>
+    </section>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// The "Play offline" box, same look as the Play box: a game on this device,
+// either two people at one board ("Local") or against the computer ("Versus Bot").
+// ---------------------------------------------------------------------------
+function OfflineBox() {
+  const { t } = useTranslation('lobby')
+    const navigate = useNavigate()
+
+  function playLocal() {
+    navigate('/local-game')
+  }
+  function playBot() {}
+
+  return (
+    <section className="flex flex-col gap-4 border-3 border-black bg-yellow-100 p-6">
+      <div className="flex items-start justify-between gap-4">
+        <h2 className="font-heading text-3xl">{t('playOffline')}</h2>
+        <div className="flex shrink-0 gap-1">
+          <img src={pieceImage('white', 'king')} alt="" className="size-8" />
+          <img src={pieceImage('black', 'king')} alt="" className="size-8" />
+        </div>
+      </div>
+      <p className="text-sm">{t('offlineText')}</p>
+      <div className="flex flex-wrap gap-4">
+        <Button variant="primary" icon="friends" onClick={playLocal}>
+          {t('local')}
+        </Button>
+        <Button variant="secondary" onClick={playBot}>
+          {t('versusBot')}
+        </Button>
       </div>
     </section>
   )

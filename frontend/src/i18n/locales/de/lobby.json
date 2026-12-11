@@ -2,5 +2,11 @@
   "playNow": "Jetzt spielen",
   "searching": "Suche läuft_",
   "playText": "Wir bringen dich mit dem nächsten Spieler zusammen, der ein Spiel sucht. Spiele haben kein Zeitlimit.",
-  "searchingText": "Warte auf einen Gegner. Du kannst weiter stöbern; das Spiel öffnet sich, sobald jemand beitritt."
+  "searchingText": "Warte auf einen Gegner. Du kannst weiter stöbern; das Spiel öffnet sich, sobald jemand beitritt.",
+  "playOffline": "Offline spielen",
+  "offlineText": "Spiele auf diesem Gerät: zu zweit an einem Brett oder gegen den Computer.",
+  "local": "Lokal",
+  "versusBot": "Gegen Bot",
+  "inGameText": "Du spielst gerade ein Spiel.",
+  "backToGame": "Zurück zum Spiel"
 }
