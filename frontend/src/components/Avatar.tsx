@@ -1,4 +1,8 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+
+// For players who did not upload a picture (frontend/public/avatars/default.jpg).
+export const DEFAULT_PICTURE = '/avatars/default.jpg'
 
 // Box size and text size for each avatar size.
 const sizes = {
@@ -24,7 +28,7 @@ export function StatusDot({ status }: { status: Status }) {
 
 type AvatarProps = {
   username: string
-  src?: string
+  src?: string // the player's avatar_url; missing = the default picture
   size: keyof typeof sizes
   status?: keyof typeof statuses
 }
@@ -38,11 +42,13 @@ function initials(username: string): string {
 
 export function Avatar(props: AvatarProps) {
   const { t } = useTranslation()
+  const src = props.src || DEFAULT_PICTURE
+  const [broken, setBroken] = useState('') // the src that failed to load: show the initials instead
 
   return (
     <div className={`${sizes[props.size]} relative shrink-0 border-2 border-black bg-pink-300`}>
-      {props.src ? (
-        <img src={props.src} alt={props.username} className="size-full object-cover" />
+      {src !== broken ? (
+        <img src={src} alt={props.username} onError={() => setBroken(src)} className="size-full object-cover" />
       ) : (
         <span className="flex size-full items-center justify-center font-pixel font-semibold">
           {initials(props.username)}

@@ -1,7 +1,6 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
-import { uploadedPicture } from '../api/picture'
 import { signOut } from '../api/signOut'
 import type { UserMe } from '../api/types'
 import { useMe } from '../api/useMe'
@@ -119,7 +118,7 @@ export function SettingsPage() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <Header username={me.display_name} />
+      <Header username={me.display_name} picture={me.avatar_url} />
 
       <main className="flex w-full flex-1 flex-col gap-6 px-4 py-6 md:gap-8 md:px-16 md:py-12">
         <PageHead title={t('title')} subtitle={t('subtitle')} />
@@ -131,7 +130,7 @@ export function SettingsPage() {
 
               {/* Picture: the button opens the file picker, choosing a file uploads it. */}
               <div className="flex items-center gap-4 md:gap-6">
-                <Avatar username={me.display_name} src={uploadedPicture(me)} size="head" />
+                <Avatar username={me.display_name} src={me.avatar_url} size="head" />
                 <div className="flex min-w-0 flex-col items-start gap-2">
                   <Button variant="secondary" icon="plus" disabled={busy} onClick={() => fileInput.current?.click()}>
                     {t('upload')}

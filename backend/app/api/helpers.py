@@ -9,7 +9,7 @@ from app.schemas import UserMe, UserPublic
 from app.security import COOKIE_NAME, read_token
 from app.sockets import is_online
 
-DEFAULT_AVATAR = "/avatars/default.png"
+DEFAULT_AVATAR = "/avatars/default.jpg"
 
 
 def to_user_public(user: User) -> UserPublic:

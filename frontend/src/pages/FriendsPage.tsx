@@ -56,7 +56,7 @@ export function FriendsPage() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <Header username={me?.display_name} />
+      <Header username={me?.display_name} picture={me?.avatar_url} />
 
       <main className="flex w-full flex-1 flex-col gap-6 px-4 py-6 md:gap-8 md:px-16 md:py-12">
         <PageHead title={t('title')} subtitle={t('subtitle')} />

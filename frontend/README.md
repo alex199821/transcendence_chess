@@ -54,6 +54,6 @@ t('games.progress', { move: 14, count: 3 }) // placeholders and plurals (_one / 
 ## Notes
 
 - Call the backend with relative paths (`/api/...`, `/socket.io`). Never write `https://localhost:8443` in the code.
-- Files in `public/` are served as they are, e.g. `public/avatars/default.png` → `/avatars/default.png` (the default profile picture).
+- Files in `public/` are served as they are, e.g. `public/avatars/default.jpg` → `/avatars/default.jpg` (the default profile picture).
 - Piece images live in `src/assets/pieces/`. Get their URL with `pieceImage('white', 'king')` from `src/chess/pieceImages.ts`.
 - `src/App.tsx` is a placeholder that only checks the backend is reachable. Replace it.

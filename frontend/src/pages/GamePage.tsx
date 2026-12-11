@@ -48,7 +48,7 @@ export function GamePage() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <Header username={me?.display_name} />
+      <Header username={me?.display_name} picture={me?.avatar_url} />
 
       {/* Same layout as the Lobby. Phone: one column. PC (md and wider): 2 columns, friends on the right. */}
       <main className="mx-auto grid w-full max-w-6xl flex-1 content-start gap-6 p-4 md:grid-cols-[1fr_320px] md:p-8">

@@ -3,7 +3,8 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import svgr from 'vite-plugin-svgr'
 
-// The backend (nginx + FastAPI) runs in Docker. `npm run dev` forwards /api and /socket.io to it.
+// The backend (nginx + FastAPI) runs in Docker. `npm run dev` forwards /api, /socket.io and
+// uploaded profile pictures to it. The default picture comes from public/avatars/default.jpg.
 const backend = 'https://localhost:8443'
 
 export default defineConfig({
@@ -11,6 +12,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': { target: backend, secure: false, changeOrigin: true },
+      '^/avatars/(?!default\\.jpg$)': { target: backend, secure: false, changeOrigin: true },
       '/socket.io': {
         target: backend,
         secure: false, // our certificate is self-signed

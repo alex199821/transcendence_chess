@@ -26,6 +26,7 @@ type MenuLink = (typeof tabs)[number] | (typeof accountLinks)[number]
 
 type HeaderProps = {
   username?: string // logged in: show the tabs, the avatar and (on phones) the menu button
+  picture?: string // my avatar_url
 }
 
 // Top of every page. PC: logo, tabs, language, avatar menu.
@@ -64,7 +65,7 @@ export function Header(props: HeaderProps) {
 
       <div className="flex-1" />
       <LanguageSwitcher />
-      {props.username && <AccountMenu username={props.username} onLogOut={logOut} />}
+      {props.username && <AccountMenu username={props.username} picture={props.picture} onLogOut={logOut} />}
       {props.username && <PhoneMenu onLogOut={logOut} />}
     </header>
   )
@@ -73,7 +74,8 @@ export function Header(props: HeaderProps) {
 // ---------------------------------------------------------------------------
 // PC: my avatar. Click it for Profile, Settings and Log out.
 // ---------------------------------------------------------------------------
-function AccountMenu({ username, onLogOut }: { username: string; onLogOut: () => void }) {
+function AccountMenu(props: { username: string; picture?: string; onLogOut: () => void }) {
+  const { username, onLogOut } = props
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
@@ -89,7 +91,7 @@ function AccountMenu({ username, onLogOut }: { username: string; onLogOut: () =>
         onClick={() => setOpen(!open)}
         className="block focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
       >
-        <Avatar username={username} size="s" status="online" />
+        <Avatar username={username} src={props.picture} size="s" status="online" />
       </button>
       {open && (
         <MenuList className="right-0 mt-2 w-44">
