@@ -11,4 +11,5 @@ class Settings(BaseSettings):
 
     jwt_secret: str = Field(min_length=32)  # signs login tokens; a short key is easy to guess
     
+
 settings = Settings()

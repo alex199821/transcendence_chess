@@ -13,6 +13,7 @@ dist/
 
 # os
 .DS_Store
+.vscode
 
 docker-compose.override.yml
 backend_tasks.txt

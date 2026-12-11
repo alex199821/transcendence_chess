@@ -5,7 +5,7 @@ from fastapi import Depends, FastAPI
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.routes import auth, friends, games, stats, users
+from app.api.routes import auth, friends, games, stats, users, testing_ui
 from app.db import get_session
 from app.sockets import sio
 

@@ -1,21 +1,19 @@
-import { useEffect, useState } from 'react'
+import { BrowserRouter, Route, Routes } from 'react-router'
+import { ComponentsPage } from './pages/ComponentsPage'
+import { GamePage } from './pages/GamePage'
+import { LobbyPage } from './pages/LobbyPage'
+import { LoginPage } from './pages/LoginPage'
 
-// Placeholder: shows that the app runs and reaches the backend through /api.
-// Replace it with the real app.
+// Which page to show for which address in the browser.
 export default function App() {
-  const [backend, setBackend] = useState('checking…')
-
-  useEffect(() => {
-    fetch('/api/health')
-      .then((res) => res.json())
-      .then((data) => setBackend(data.status))
-      .catch(() => setBackend('not reachable'))
-  }, [])
-
   return (
-    <main className="p-8">
-      <h1 className="text-2xl font-bold">Frontend is running</h1>
-      <p className="mt-2">Backend: {backend}</p>
-    </main>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<LoginPage />} />
+        <Route path="/lobby" element={<LobbyPage />} />
+        <Route path="/game" element={<GamePage />} />
+        <Route path="/components" element={<ComponentsPage />} />
+      </Routes>
+    </BrowserRouter>
   )
 }
