@@ -31,6 +31,7 @@ Open http://localhost:5173. The dev server forwards `/api` and `/socket.io` to t
 | `npm run build` | Type-check, then build into `dist/` |
 | `npm run lint` | Lint with oxlint |
 | `npm run i18n:check` | List missing or extra translation keys in every language |
+| `npm run i18n:translate` | Machine-translate missing keys with DeepL (`DEEPL_API_KEY=… npm run i18n:translate`, or `-- --dry-run` to only list them) |
 
 ## Translations (i18n)
 
@@ -43,7 +44,7 @@ t('nav.play')                             // "Play" / "Spielen" / "Spela" / "Sch
 t('games.progress', { move: 14, count: 3 }) // placeholders and plurals (_one / _other)
 ```
 
-- **New text:** add the key to `locales/en/…` first (English is the reference; TypeScript only accepts keys that exist there), then to every other language. `npm run i18n:check` shows what is missing.
+- **New text:** add the key to `locales/en/…` first (English is the reference; TypeScript only accepts keys that exist there), then to every other language. `npm run i18n:check` shows what is missing. To get a first draft for the other languages, run `npm run i18n:translate` (DeepL), then read and fix the new texts.
 - **New language:** add one line to `src/i18n/languages.ts`, copy `locales/en/` to `locales/<code>/` and translate it. The switcher, loading and saving pick it up by themselves.
 - **New dialect** (e.g. Swabian for German): same as a new language, plus `fallback: 'de'` in `languages.ts`. Translate only the keys that differ; every missing key shows the German text (then English). A German browser still gets German; people pick the dialect in the switcher.
 - **New namespace (JSON file):** add it in `locales/en/` and the other languages, and add one line to `src/i18n/i18next.d.ts`.
