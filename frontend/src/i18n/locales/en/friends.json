@@ -1,0 +1,11 @@
+{
+  "title": "Friends",
+  "subtitle": "Answer friend requests and see who is online.",
+  "incoming": "Friend requests for you",
+  "wantsToBeFriends": "{{name}} wants to be your friend.",
+  "count_one": "{{count}} friend",
+  "count_other": "{{count}} friends",
+  "none": "No friends yet. Find players to add some.",
+  "remove": "Remove",
+  "outgoing": "Sent requests"
+}

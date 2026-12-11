@@ -1,0 +1,11 @@
+{
+  "title": "Vänner",
+  "subtitle": "Svara på vänförfrågningar och se vem som är online.",
+  "incoming": "Vänförfrågningar till dig",
+  "wantsToBeFriends": "{{name}} vill bli din vän.",
+  "count_one": "{{count}} vän",
+  "count_other": "{{count}} vänner",
+  "none": "Inga vänner än. Hitta spelare att lägga till.",
+  "remove": "Ta bort",
+  "outgoing": "Skickade förfrågningar"
+}

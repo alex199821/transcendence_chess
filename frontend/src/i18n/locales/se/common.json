@@ -1,0 +1,88 @@
+{
+  "nav": {
+    "label": "Huvudmeny",
+    "play": "Spela",
+    "leaderboard": "Topplista",
+    "friends": "Vänner",
+    "findPlayers": "Hitta spelare",
+    "menu": "Meny",
+    "account": "Konto",
+    "profile": "Profil",
+    "settings": "Inställningar",
+    "logout": "Logga ut"
+  },
+  "footer": {
+    "privacy": "Integritetspolicy",
+    "terms": "Användarvillkor"
+  },
+  "language": {
+    "label": "Språk",
+    "current": "Språk: {{name}}"
+  },
+  "actions": {
+    "accept": "Acceptera",
+    "decline": "Avböj",
+    "challenge": "Utmana",
+    "watch": "Titta",
+    "cancel": "Avbryt",
+    "findGame": "Hitta ett parti",
+    "resign": "Ge upp"
+  },
+  "status": {
+    "online": "Online",
+    "offline": "Offline",
+    "in-game": "I ett parti"
+  },
+  "result": {
+    "win": "Vinst",
+    "loss": "Förlust",
+    "draw": "Remi",
+    "live": "Live"
+  },
+  "errors": {
+    "generic": "Något gick fel. Försök igen.",
+    "reload": "Något gick fel. Ladda om sidan.",
+    "network": "Det går inte att nå servern."
+  },
+  "pieces": {
+    "white": {
+      "pawn": "Vit bonde",
+      "knight": "Vit springare",
+      "bishop": "Vit löpare",
+      "rook": "Vitt torn",
+      "queen": "Vit dam",
+      "king": "Vit kung"
+    },
+    "black": {
+      "pawn": "Svart bonde",
+      "knight": "Svart springare",
+      "bishop": "Svart löpare",
+      "rook": "Svart torn",
+      "queen": "Svart dam",
+      "king": "Svart kung"
+    }
+  },
+  "side": {
+    "white": "Vit",
+    "black": "Svart"
+  },
+  "player": {
+    "elo": "Elo {{elo}}",
+    "toMove": "Vid draget",
+    "statusElo": "{{status}}, Elo {{elo}}"
+  },
+  "games": {
+    "versus": "{{white}} mot {{black}}",
+    "against": "mot {{name}}",
+    "progress_one": "Drag {{move}}, {{count}} tittar",
+    "progress_other": "Drag {{move}}, {{count}} tittar"
+  },
+  "friends": {
+    "online": "Vänner online",
+    "noneOnline": "Inga vänner är online just nu."
+  },
+  "liveGames": {
+    "title": "Pågående partier",
+    "none": "Inga partier pågår just nu."
+  }
+}

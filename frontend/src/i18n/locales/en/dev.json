@@ -1,0 +1,10 @@
+{
+  "title": "Frontend is running",
+  "backend": "Backend: {{status}}",
+  "checking": "checking…",
+  "notReachable": "not reachable",
+  "noFriendsHint": "No friends online right now. Find players to add friends.",
+  "drawOffer": "Your opponent offers a draw.",
+  "opponentLeft": "Opponent left the game. They have {{seconds}} s to come back.",
+  "wonByCheckmate": "You won by checkmate."
+}

@@ -1,0 +1,24 @@
+{
+  "title": "Leaderboard",
+  "subtitle": "Players ranked by Elo. Your rating changes after every game.",
+  "top_one": "Top {{count}} player",
+  "top_other": "Top {{count}} players",
+  "empty": "No ranked players yet.",
+  "you": "You",
+  "columns": {
+    "rank": "Rank",
+    "player": "Player",
+    "elo": "Elo",
+    "wins": "Wins",
+    "losses": "Losses",
+    "draws": "Draws"
+  },
+  "record": {
+    "wins_one": "{{count}} win",
+    "wins_other": "{{count}} wins",
+    "losses_one": "{{count}} loss",
+    "losses_other": "{{count}} losses",
+    "draws_one": "{{count}} draw",
+    "draws_other": "{{count}} draws"
+  }
+}

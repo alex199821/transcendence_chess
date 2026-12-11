@@ -1,0 +1,23 @@
+{
+  "notFound": "Den här spelaren finns inte.",
+  "elo": "Elo",
+  "stats": {
+    "wins": "Vinster",
+    "losses": "Förluster",
+    "draws": "Remier"
+  },
+  "eloOverTime": "Elo över tid",
+  "chart": "Elo gick från {{from}} till {{to}} mellan {{start}} och {{end}}.",
+  "noRating": "Inga rankade partier än.",
+  "achievements": "Prestationer",
+  "locked": "Låst",
+  "badges": {
+    "first_game": { "name": "Första partiet", "description": "Spela klart ditt första parti." },
+    "first_win": { "name": "Första vinsten", "description": "Vinn ett parti." },
+    "checkmate": { "name": "Schack matt!", "description": "Vinn ett parti med schack matt." },
+    "ten_games": { "name": "Stamgäst", "description": "Spela klart 10 partier." }
+  },
+  "matchHistory": "Partihistorik",
+  "noGames": "Inga avslutade partier än.",
+  "showOlder": "Visa äldre partier"
+}

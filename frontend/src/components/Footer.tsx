@@ -1,11 +1,17 @@
+import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
+
+// Bottom of every page, Log in included: the Privacy Policy and Terms of Service (required by the subject).
 export function Footer() {
+  const { t } = useTranslation()
+
   return (
-    <footer className="flex flex-wrap items-center justify-between gap-2 bg-black px-4 py-3 font-pixel text-sm text-white md:px-8">
-      <nav className="flex gap-4">
-        <a href="/privacy" className="underline">Privacy Policy</a>
-        <a href="/terms" className="underline">Terms of Service</a>
+    <footer className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 bg-black px-4 py-4 font-pixel text-white md:px-6">
+      <nav className="flex gap-4 font-medium">
+        <Link to="/privacy" className="underline hover:text-yellow-400">{t('footer.privacy')}</Link>
+        <Link to="/terms" className="underline hover:text-yellow-400">{t('footer.terms')}</Link>
       </nav>
-      <span>ft_transcendence 2026</span>
+      <span className="text-sm">ft_transcendence 2026</span>
     </footer>
   )
 }

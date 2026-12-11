@@ -1,9 +1,11 @@
-// Colour and text of each result.
+import { useTranslation } from 'react-i18next'
+
+// Colour of each result. The text is in the translations, under `result.<name>`.
 const results = {
-  win: { className: 'bg-green-500', text: 'Win' },
-  loss: { className: 'bg-orange-500', text: 'Loss' },
-  draw: { className: 'bg-white', text: 'Draw' },
-  live: { className: 'bg-blue-400', text: 'Live' },
+  win: 'bg-green-500',
+  loss: 'bg-orange-500',
+  draw: 'bg-white',
+  live: 'bg-blue-400',
 }
 
 export type Result = keyof typeof results
@@ -13,10 +15,10 @@ type ResultTagProps = {
 }
 
 export function ResultTag(props: ResultTagProps) {
-  const result = results[props.result]
+  const { t } = useTranslation()
   return (
-    <span className={`${result.className} inline-block border-2 border-black px-2 font-pixel text-sm`}>
-      {result.text}
+    <span className={`${results[props.result]} inline-block border-2 border-black px-2 font-pixel text-sm`}>
+      {t(`result.${props.result}`)}
     </span>
   )
 }

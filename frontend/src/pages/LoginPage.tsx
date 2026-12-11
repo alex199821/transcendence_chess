@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Alert } from '../components/Alert'
 import { Button } from '../components/Button'
 import { Footer } from '../components/Footer'
@@ -12,6 +13,7 @@ import { START_FEN, movePiece } from '../chess/fen'
 // The whole page: header, board, the box with the tabs, footer.
 // ---------------------------------------------------------------------------
 export function LoginPage() {
+  const { t } = useTranslation('auth')
   // Which tab is open: the Log in form or the Register form.
   const [tab, setTab] = useState<'login' | 'register'>('login')
   // The board's position. One can move both colors here just for fun :D
@@ -26,9 +28,9 @@ export function LoginPage() {
           <Board fen={fen} myColor="both" onMove={(uci) => setFen(movePiece(fen, uci))} />
         </div>
         <div className="flex w-full max-w-sm flex-col gap-4">
-          <h1 className="font-heading text-3xl">Play chess live</h1>
+          <h1 className="font-heading text-3xl">{t('title')}</h1>
           <p className="text-sm">
-            Log in to find an opponent, challenge your friends or watch any game that is running right now.
+            {t('intro')}
           </p>
 
           <section className="border-3 border-black bg-white">
@@ -38,14 +40,14 @@ export function LoginPage() {
                 onClick={() => setTab('login')}
                 className={`${tab === 'login' ? 'bg-black text-white' : ''} px-2 py-1 font-pixel text-sm`}
               >
-                Log in
+                {t('tabs.login')}
               </button>
               <button
                 type="button"
                 onClick={() => setTab('register')}
                 className={`${tab === 'register' ? 'bg-black text-white' : ''} px-2 py-1 font-pixel text-sm`}
               >
-                Register
+                {t('tabs.register')}
               </button>
             </div>
 
@@ -62,11 +64,16 @@ export function LoginPage() {
   )
 }
 
+// Errors are kept as translation keys, not as text, so a shown error changes
+// language too when the user switches language.
+type FormError = '' | 'errors.wrongCredentials' | 'common:errors.generic' | 'common:errors.network'
+
 function LoginForm() {
+  const { t } = useTranslation(['auth', 'common'])
   // 1. The form's memory.
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState('') // '' = no error
+  const [error, setError] = useState<FormError>('') // '' = no error
   const [loading, setLoading] = useState(false) // true while we wait for the server
   const navigate = useNavigate() // lets us switch to another page from code
 
@@ -85,12 +92,12 @@ function LoginForm() {
         // Logged in: the server has set a cookie. Go to the Lobby page.
         navigate('/lobby')
       } else if (response.status === 401) {
-        setError('Wrong email or password.')
+        setError('errors.wrongCredentials')
       } else {
-        setError('Something went wrong. Please try again.')
+        setError('common:errors.generic')
       }
     } catch {
-      setError('Cannot reach the server.')
+      setError('common:errors.network')
     } finally {
       setLoading(false)
     }
@@ -99,11 +106,11 @@ function LoginForm() {
   // 3. What it shows.
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <Input label="Email" type="email" value={email} onChange={setEmail} />
-      <Input label="Password" type="password" value={password} onChange={setPassword} />
-      {error && <Alert type="warning" message={error} />}
+      <Input label={t('fields.email')} type="email" value={email} onChange={setEmail} />
+      <Input label={t('fields.password')} type="password" value={password} onChange={setPassword} />
+      {error && <Alert type="warning" message={t(error)} />}
       <Button variant="primary" type="submit" fullWidth disabled={loading}>
-        {loading ? 'Logging in…' : 'Log in'}
+        {loading ? t('submit.loggingIn') : t('submit.login')}
       </Button>
     </form>
   )
@@ -114,23 +121,33 @@ function LoginForm() {
 // ---------------------------------------------------------------------------
 
 // The same rules as the backend (backend/app/schemas.py), so we can warn early.
-function checkDisplayName(name: string): string {
-  if (!/^[A-Za-z0-9_-]{3,20}$/.test(name)) return 'Use 3–20 letters, digits, _ or -'
-  return '' // '' = OK
-}
-
-function checkPassword(password: string): string {
-  if (password.length < 8) return 'At least 8 characters.'
-  if (!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) return 'Use at least one letter and one digit.'
+// They return a translation key ('' = OK).
+function checkDisplayName(name: string): '' | 'errors.displayNameRule' {
+  if (!/^[A-Za-z0-9_-]{3,20}$/.test(name)) return 'errors.displayNameRule'
   return ''
 }
 
+function checkPassword(password: string): '' | 'errors.passwordTooShort' | 'errors.passwordLetterAndDigit' {
+  if (password.length < 8) return 'errors.passwordTooShort'
+  if (!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) return 'errors.passwordLetterAndDigit'
+  return ''
+}
+
+// One translation key per field ('' = no error).
+type RegisterErrors = {
+  email: '' | 'errors.emailTaken' | 'errors.invalidEmail'
+  displayName: ReturnType<typeof checkDisplayName> | 'errors.displayNameTaken'
+  password: ReturnType<typeof checkPassword>
+  form: '' | 'common:errors.generic' | 'common:errors.network'
+}
+
 function RegisterForm() {
+  const { t } = useTranslation(['auth', 'common'])
   // 1. The form's memory: one value per field, one error per field.
   const [email, setEmail] = useState('')
   const [displayName, setDisplayName] = useState('')
   const [password, setPassword] = useState('')
-  const [errors, setErrors] = useState({ email: '', displayName: '', password: '', form: '' })
+  const [errors, setErrors] = useState<RegisterErrors>({ email: '', displayName: '', password: '', form: '' })
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
 
@@ -139,7 +156,12 @@ function RegisterForm() {
     event.preventDefault()
 
     // Check the fields first. If something is wrong, show it and don't send.
-    const found = { email: '', displayName: checkDisplayName(displayName), password: checkPassword(password), form: '' }
+    const found: RegisterErrors = {
+      email: '',
+      displayName: checkDisplayName(displayName),
+      password: checkPassword(password),
+      form: '',
+    }
     setErrors(found)
     if (found.displayName || found.password) return
 
@@ -156,15 +178,15 @@ function RegisterForm() {
       } else if (response.status === 409) {
         // 409 = taken. The backend says which: {"detail": "email_taken"} or "display_name_taken".
         const body = await response.json()
-        if (body.detail === 'email_taken') setErrors({ ...found, email: 'This email already has an account.' })
-        else setErrors({ ...found, displayName: 'This name is taken. Try another one.' })
+        if (body.detail === 'email_taken') setErrors({ ...found, email: 'errors.emailTaken' })
+        else setErrors({ ...found, displayName: 'errors.displayNameTaken' })
       } else if (response.status === 422) {
-        setErrors({ ...found, email: 'This does not look like an email address.' })
+        setErrors({ ...found, email: 'errors.invalidEmail' })
       } else {
-        setErrors({ ...found, form: 'Something went wrong. Please try again.' })
+        setErrors({ ...found, form: 'common:errors.generic' })
       }
     } catch {
-      setErrors({ ...found, form: 'Cannot reach the server.' })
+      setErrors({ ...found, form: 'common:errors.network' })
     } finally {
       setLoading(false)
     }
@@ -173,25 +195,31 @@ function RegisterForm() {
   // 3. What it shows. Each field shows its own error under it.
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <Input label="Email" type="email" value={email} onChange={setEmail} error={errors.email} />
       <Input
-        label="Display name"
-        value={displayName}
-        onChange={setDisplayName}
-        hint="3–20 characters: letters, digits, _ or -"
-        error={errors.displayName}
+        label={t('fields.email')}
+        type="email"
+        value={email}
+        onChange={setEmail}
+        error={errors.email && t(errors.email)}
       />
       <Input
-        label="Password"
+        label={t('fields.displayName')}
+        value={displayName}
+        onChange={setDisplayName}
+        hint={t('hints.displayName')}
+        error={errors.displayName && t(errors.displayName)}
+      />
+      <Input
+        label={t('fields.password')}
         type="password"
         value={password}
         onChange={setPassword}
-        hint="At least 8 characters, with a letter and a digit."
-        error={errors.password}
+        hint={t('hints.password')}
+        error={errors.password && t(errors.password)}
       />
-      {errors.form && <Alert type="warning" message={errors.form} />}
+      {errors.form && <Alert type="warning" message={t(errors.form)} />}
       <Button variant="primary" type="submit" fullWidth disabled={loading}>
-        {loading ? 'Creating account…' : 'Create account'}
+        {loading ? t('submit.registering') : t('submit.register')}
       </Button>
     </form>
   )

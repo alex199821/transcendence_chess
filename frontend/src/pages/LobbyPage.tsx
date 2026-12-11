@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import type { FriendsOverview, LiveGame, UserPublic } from '../api/types'
 import { pieceImage } from '../chess/pieceImages'
@@ -13,11 +14,13 @@ import { Panel } from '../components/Panel'
 // The whole page: header, Play box, online friends, live games, footer.
 // ---------------------------------------------------------------------------
 export function LobbyPage() {
+  const { t } = useTranslation()
   // 1. The page's memory. It starts empty and is filled by load() below.
   const [me, setMe] = useState<UserPublic | null>(null) // null = not loaded yet
   const [friends, setFriends] = useState<UserPublic[]>([])
   const [liveGames, setLiveGames] = useState<LiveGame[]>([])
-  const [error, setError] = useState('') // '' = no error
+  // A translation key, so the message follows the language ('' = no error).
+  const [error, setError] = useState<'' | 'errors.reload' | 'errors.network'>('')
   const navigate = useNavigate()
 
   // 2. Load the data from the backend once, when the page opens.
@@ -32,7 +35,7 @@ export function LobbyPage() {
         const friendsResponse = await fetch('/api/friends')
         const gamesResponse = await fetch('/api/games/live')
         if (!meResponse.ok || !friendsResponse.ok || !gamesResponse.ok) {
-          setError('Something went wrong. Please reload the page.')
+          setError('errors.reload')
           return
         }
         setMe(await meResponse.json())
@@ -40,7 +43,7 @@ export function LobbyPage() {
         setFriends(overview.friends)
         setLiveGames(await gamesResponse.json())
       } catch {
-        setError('Cannot reach the server.')
+        setError('errors.network')
       }
     }
     load()
@@ -59,15 +62,15 @@ export function LobbyPage() {
       <main className="mx-auto grid w-full max-w-6xl flex-1 content-start gap-6 p-4 md:grid-cols-[1fr_320px] md:p-8">
         {error && (
           <div className="md:col-span-2">
-            <Alert type="warning" message={error} />
+            <Alert type="warning" message={t(error)} />
           </div>
         )}
 
         <PlayBox />
 
         <div className="md:row-span-2">
-          <Panel title="Online friends">
-            {onlineFriends.length === 0 && <p>No friends online right now.</p>}
+          <Panel title={t('friends.online')}>
+            {onlineFriends.length === 0 && <p>{t('friends.noneOnline')}</p>}
             {/* TODO (later): pass onAction to show the Challenge button, once the backend can send challenges. */}
             {onlineFriends.map((friend) => (
               <ListRow key={friend.id} type="friend" data={friend} />
@@ -75,8 +78,8 @@ export function LobbyPage() {
           </Panel>
         </div>
 
-        <Panel title="Live games">
-          {liveGames.length === 0 && <p>No games running right now.</p>}
+        <Panel title={t('liveGames.title')}>
+          {liveGames.length === 0 && <p>{t('liveGames.none')}</p>}
           {/* TODO (Game page teammate): pass onAction to show the Watch button and open the game. */}
           {liveGames.map((game) => (
             <ListRow key={game.id} type="live-game" data={game} />
@@ -93,6 +96,7 @@ export function LobbyPage() {
 // The yellow Play box. Two looks: "Play now" and, while searching, "Searching_".
 // ---------------------------------------------------------------------------
 function PlayBox() {
+  const { t } = useTranslation(['lobby', 'common'])
   const [searching, setSearching] = useState(false)
   const navigate = useNavigate()
 
@@ -111,25 +115,23 @@ function PlayBox() {
   return (
     <section className="flex flex-col gap-4 border-3 border-black bg-yellow-100 p-6">
       <div className="flex items-start justify-between gap-4">
-        <h1 className="font-heading text-3xl">{searching ? 'Searching_' : 'Play now'}</h1>
+        <h1 className="font-heading text-3xl">{searching ? t('searching') : t('playNow')}</h1>
         <div className="flex shrink-0 gap-1">
           <img src={pieceImage('white', 'king')} alt="" className="size-8" />
           <img src={pieceImage('black', 'king')} alt="" className="size-8" />
         </div>
       </div>
       <p className="text-sm">
-        {searching
-          ? 'Waiting for an opponent. You can keep browsing; the game opens as soon as someone joins.'
-          : 'We pair you with the next player who is looking for a game. Games have no time limit.'}
+        {searching ? t('searchingText') : t('playText')}
       </p>
       <div>
         {searching ? (
           <Button variant="secondary" icon="close" onClick={cancelSearch}>
-            Cancel
+            {t('common:actions.cancel')}
           </Button>
         ) : (
           <Button variant="primary" icon="search" onClick={startSearch}>
-            Find a game
+            {t('common:actions.findGame')}
           </Button>
         )}
       </div>

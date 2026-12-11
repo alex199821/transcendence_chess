@@ -1,8 +1,11 @@
+import { useTranslation } from 'react-i18next'
+
 // Box size and text size for each avatar size.
 const sizes = {
   s: 'size-8 text-xs',
   m: 'size-12 text-base',
   l: 'size-24 text-3xl',
+  head: 'size-12 text-base md:size-24 md:text-[32px]/9', // top of the Profile page: m on phones, l on PC
 }
 
 // Colour of the status dot.
@@ -10,6 +13,13 @@ const statuses = {
   online: 'bg-green-500',
   offline: 'bg-gray-300',
   'in-game': 'bg-blue-400',
+}
+
+export type Status = keyof typeof statuses
+
+// The coloured square for a status. Always put a text label next to it too.
+export function StatusDot({ status }: { status: Status }) {
+  return <span aria-hidden className={`${statuses[status]} inline-block size-3 shrink-0 border-2 border-black`} />
 }
 
 type AvatarProps = {
@@ -27,6 +37,8 @@ function initials(username: string): string {
 }
 
 export function Avatar(props: AvatarProps) {
+  const { t } = useTranslation()
+
   return (
     <div className={`${sizes[props.size]} relative shrink-0 border-2 border-black bg-pink-300`}>
       {props.src ? (
@@ -38,7 +50,7 @@ export function Avatar(props: AvatarProps) {
       )}
       {props.status && (
         <span
-          title={props.status}
+          title={t(`status.${props.status}`)}
           className={`${statuses[props.status]} absolute -right-1 -bottom-1 size-2.5 border-2 border-black`}
         />
       )}

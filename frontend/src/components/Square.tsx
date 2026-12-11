@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { Piece } from '../chess/fen'
 import { pieceImage } from '../chess/pieceImages'
 
@@ -11,6 +12,7 @@ type SquareProps = {
 }
 
 export default function Square({ isLight, name, piece, isSelected, isClickable, onClick }: SquareProps) {
+  const { t } = useTranslation()
   let color = isLight ? 'bg-amber-100' : 'bg-amber-800'
   if (isSelected) color = 'bg-yellow-300'
 
@@ -24,7 +26,7 @@ export default function Square({ isLight, name, piece, isSelected, isClickable, 
       {piece && (
         <img
           src={pieceImage(piece.color, piece.type)}
-          alt={`${piece.color} ${piece.type}`}
+          alt={t(`pieces.${piece.color}.${piece.type}`)}
           className="w-full h-full [image-rendering:pixelated]"
           draggable={false}
         />

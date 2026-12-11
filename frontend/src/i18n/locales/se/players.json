@@ -1,0 +1,13 @@
+{
+  "title": "Hitta spelare",
+  "subtitle": "Sök på visningsnamn och skicka en vänförfrågan.",
+  "searchLabel": "Visningsnamn",
+  "searchHint": "Resultaten visas medan du skriver.",
+  "found_one": "{{count}} spelare hittad",
+  "found_other": "{{count}} spelare hittade",
+  "noneFound": "Ingen spelare har det namnet.",
+  "addFriend": "Lägg till vän",
+  "isFriend": "Vänner",
+  "requestSent": "Förfrågan skickad",
+  "requestReceived": "Vill bli din vän"
+}

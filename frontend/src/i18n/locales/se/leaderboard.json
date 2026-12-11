@@ -1,0 +1,24 @@
+{
+  "title": "Topplista",
+  "subtitle": "Spelare rankade efter Elo. Ditt rating ändras efter varje parti.",
+  "top_one": "Topp {{count}} spelare",
+  "top_other": "Topp {{count}} spelare",
+  "empty": "Inga rankade spelare än.",
+  "you": "Du",
+  "columns": {
+    "rank": "Plats",
+    "player": "Spelare",
+    "elo": "Elo",
+    "wins": "Vinster",
+    "losses": "Förluster",
+    "draws": "Remier"
+  },
+  "record": {
+    "wins_one": "{{count}} vinst",
+    "wins_other": "{{count}} vinster",
+    "losses_one": "{{count}} förlust",
+    "losses_other": "{{count}} förluster",
+    "draws_one": "{{count}} remi",
+    "draws_other": "{{count}} remier"
+  }
+}
