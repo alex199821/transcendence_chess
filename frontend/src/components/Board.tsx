@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 import Square from './Square'
 import { parseFen, type Piece, type PieceColor } from '../chess/fen'
+import { legalTargets } from '../chess/legalMoves'
 import { pieceImage } from '../chess/pieceImages'
 
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
@@ -154,6 +155,16 @@ export default function Board({ fen, myColor, onMove, orientation = 'white', dis
   })
 
   const isDragging = drag !== null && drag.moved
+
+  // Where the picked-up piece may legally go (golden dots). Only recalculated when the
+  // position or the picked-up piece changes, not on every mouse move.
+  const selectedName = selected?.name ?? null
+  const selectedColor = selected?.piece.color ?? null
+  const targets = useMemo(
+    () => new Set(selectedName && selectedColor ? legalTargets(fen, selectedName, selectedColor) : []),
+    [fen, selectedName, selectedColor],
+  )
+
   const squares = []
 
   // Black at the bottom = the board turned around: rank 1 on top, file h on the left.
@@ -179,6 +190,7 @@ export default function Board({ fen, myColor, onMove, orientation = 'white', dis
           isDraggable={isMine(piece)}
           isDragging={isDragging && drag.name === name}
           isDragOver={isDragging && overSquare === name}
+          isLegalTarget={targets.has(name)}
           onClick={() => handleClick(name, piece)}
           onPointerDown={(event) => piece && handlePointerDown(event, name, piece)}
         />,

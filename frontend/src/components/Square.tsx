@@ -12,12 +12,13 @@ type SquareProps = {
   isDraggable: boolean // this square's piece may be dragged
   isDragging: boolean // this square's piece is being dragged right now (show it faded here)
   isDragOver: boolean // a dragged piece is above this square
+  isLegalTarget: boolean // the picked-up piece may legally move here (golden dot)
   onClick: () => void
   onPointerDown: (event: PointerEvent) => void // pressed on the piece (start of a drag)
 }
 
 export default function Square(props: SquareProps) {
-  const { isLight, name, piece, isSelected, isClickable, isDraggable, isDragging, isDragOver } = props
+  const { isLight, name, piece, isSelected, isClickable, isDraggable, isDragging, isDragOver, isLegalTarget } = props
   const { t } = useTranslation()
 
   let color = isLight ? 'bg-amber-100' : 'bg-amber-800'
@@ -37,7 +38,8 @@ export default function Square(props: SquareProps) {
       title={name}
       data-square={name} // lets the Board find which square is under the pointer
       onClick={props.onClick}
-      className={`aspect-square w-full ${color} ${hover} ${isClickable ? 'cursor-pointer' : 'cursor-default'}`}
+      // relative: the golden dot below is placed over this square.
+      className={`relative aspect-square w-full ${color} ${hover} ${isClickable ? 'cursor-pointer' : 'cursor-default'}`}
     >
       {piece && (
         <img
@@ -47,6 +49,14 @@ export default function Square(props: SquareProps) {
           className={`w-full h-full [image-rendering:pixelated] ${isDraggable ? 'cursor-grab touch-none' : ''} ${isDragging ? 'opacity-30' : ''}`}
           draggable={false} // no browser drag picture: the Board draws the real piece instead
           onPointerDown={isDraggable ? props.onPointerDown : undefined}
+        />
+      )}
+      {/* Golden dot: the picked-up piece may legally move here. 1/4.5 of the square wide
+          (100% / 4.5 = 22.222%), exactly in the middle, on top of the piece (visible on captures too). */}
+      {isLegalTarget && (
+        <span
+          aria-hidden
+          className="pointer-events-none absolute top-1/2 left-1/2 aspect-square w-[22.222%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#e8b100] shadow-[0_0_0_1px_rgba(0,0,0,0.5)]"
         />
       )}
     </button>
