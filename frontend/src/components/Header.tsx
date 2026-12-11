@@ -6,6 +6,7 @@ import { pieceImage } from '../chess/pieceImages'
 import { Avatar } from './Avatar'
 import { icons } from './icons'
 import { LanguageSwitcher } from './LanguageSwitcher'
+import { ThemeSwitcher } from './ThemeSwitcher'
 import { useDismiss } from './useDismiss'
 
 // The tabs of the logged-in pages. `label` is a translation key (locales/*/common.json).
@@ -63,6 +64,7 @@ export function Header(props: HeaderProps) {
       )}
 
       <div className="flex-1" />
+      <ThemeSwitcher />
       <LanguageSwitcher />
       {props.username && <AccountMenu username={props.username} onLogOut={logOut} />}
       {props.username && <PhoneMenu onLogOut={logOut} />}

@@ -19,6 +19,14 @@
     "label": "Språk",
     "current": "Språk: {{name}}"
   },
+  "theme": {
+    "label": "Färgtema",
+    "current": "Färgtema: {{name}}",
+    "light": "Ljust läge",
+    "dark": "Mörkt läge",
+    "pitch": "Kolsvart läge",
+    "rainbow": "Regnbågsläge"
+  },
   "actions": {
     "accept": "Acceptera",
     "decline": "Avböj",

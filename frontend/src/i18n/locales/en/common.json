@@ -19,6 +19,14 @@
     "label": "Language",
     "current": "Language: {{name}}"
   },
+  "theme": {
+    "label": "Color theme",
+    "current": "Color theme: {{name}}",
+    "light": "Light mode",
+    "dark": "Dark mode",
+    "pitch": "Pitch black mode",
+    "rainbow": "Rainbow mode"
+  },
   "actions": {
     "accept": "Accept",
     "decline": "Decline",

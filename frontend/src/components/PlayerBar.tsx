@@ -18,7 +18,8 @@ export function PlayerBar(props: PlayerBarProps) {
 
   return (
     <div
-      className={`${isBlack ? 'bg-neutral-800 text-white' : 'bg-white'} flex items-center gap-3 border-3 border-black px-3 py-2`}
+      // text-neutral-50, not text-white: in dark mode "white" becomes dark gray, but this window stays dark.
+      className={`${isBlack ? 'bg-neutral-800 text-neutral-50' : 'bg-white'} flex items-center gap-3 border-3 border-black px-3 py-2`}
     >
       <Avatar username={props.name || '?'} src={props.avatar} size="m" />
       <div className="min-w-0">

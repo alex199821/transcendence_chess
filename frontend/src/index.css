@@ -10,18 +10,119 @@
   --color-gray-300: #C9C9C9;
   --color-gray-600: #5E5E5E;
 
-  --shadow-pixel: 4px 4px 0 0 #000;
-  --shadow-pixel-sm: 2px 2px 0 0 #000;
+  /* The shadow uses the line color, so it stays visible in dark mode too. */
+  --shadow-pixel: 4px 4px 0 0 var(--color-black);
+  --shadow-pixel-sm: 2px 2px 0 0 var(--color-black);
 
   --font-sans: "Atkinson Hyperlegible Next", sans-serif;
   --font-pixel: "Pixelify Sans", sans-serif;
   --font-heading: "Silkscreen", sans-serif;
 }
 
-/* The design is light only: keep the page white even when the browser or OS is in dark mode. */
+/* The page itself. Light by default, whatever the browser or OS is set to; the user picks
+   another theme in the header (src/theme.ts writes it on <html data-theme="...">). */
 @layer base {
   html {
     color-scheme: light;
-    background-color: white;
+    background-color: var(--color-white);
+    color: var(--color-black);
   }
+}
+
+/* ------------------------------------------------------------------------------------------
+   DARK MODE
+   Every Tailwind color is a CSS variable: bg-white uses --color-white, border-black uses
+   --color-black, and so on. So instead of adding dark: classes to every component, dark mode
+   changes a few of these variables here:
+     white -> dark gray (backgrounds), black -> light gray (lines, text, the "black" bars).
+   bg-white/text-black and bg-black/text-white are always used in pairs, so they stay readable.
+   ------------------------------------------------------------------------------------------ */
+:root[data-theme='dark'] {
+  color-scheme: dark; /* scrollbars and form fields in dark too */
+  --color-white: #1d1d1f;
+  --color-black: #f1f1f1;
+  --color-yellow-100: #3b3613; /* the pale yellow boxes (Lobby) become dark olive */
+  --color-gray-300: #3d3d3d; /* disabled buttons */
+  --color-gray-600: #a6a6a6; /* secondary text, light enough on dark */
+  --color-green-700: #4ade80; /* Elo text */
+}
+
+/* ------------------------------------------------------------------------------------------
+   PITCH BLACK MODE ("finster"): like dark mode, but the background and windows are black
+   and the lines and text are gray.
+   ------------------------------------------------------------------------------------------ */
+:root[data-theme='pitch'] {
+  color-scheme: dark;
+  --color-white: #000000;
+  --color-black: #9a9a9a;
+  --color-yellow-100: #1c1a08; /* the pale yellow boxes become almost black */
+  --color-gray-300: #2a2a2a;
+  --color-gray-600: #707070;
+  --color-green-700: #3fbf6a;
+}
+
+/* ------------------------------------------------------------------------------------------
+   RAINBOW MODE ("regenbogen"): a colorful pixel background, bright pink windows, white text
+   with a thin black outline. Lines, shadows and title bars stay black, like the normal design.
+   ------------------------------------------------------------------------------------------ */
+:root[data-theme='rainbow'] {
+  --color-white: #ff8fd0; /* window fill: light pink */
+  --color-yellow-100: #ffb0dd; /* the Lobby boxes: an even lighter pink */
+  --color-gray-300: #f7a8d4; /* disabled buttons */
+  --color-gray-600: #ffe3f3; /* secondary text: almost white */
+  --color-green-700: #d9ffe6; /* Elo text: very light green, readable on pink */
+  color: #ffffff; /* all text white */
+  /* Thin soft black outline around the text (blurred, so it's smooth, not pixel-like). */
+  text-shadow:
+    0 0 1px #000,
+    0 0 1px #000;
+}
+
+/* The bar at the top: no fill of its own, so the rainbow pixels of the page show through. */
+:root[data-theme='rainbow'] header {
+  background-color: transparent;
+}
+
+/* The bar at the bottom (Privacy Policy, Terms): strong pink with white text, and a black
+   line on top like the header has at its bottom. */
+:root[data-theme='rainbow'] footer {
+  background-color: #ff4fb4;
+  border-top: 3px solid #000;
+}
+
+/* Text on the black title bars and on black hover: white too (not the pink "white"). */
+:root[data-theme='rainbow'] :is(.text-white, .hover\:text-white:hover) {
+  color: #ffffff;
+}
+
+/* The pixel background: a 7 x 7 tile of rainbow pixels in diagonal stripes, drawn as a tiny
+   SVG (crispEdges = sharp pixel edges when scaled up). background-size = size of one tile. */
+:root[data-theme='rainbow'] {
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'><path fill='%23ff3b30' d='M0 0h1v1h-1zM6 1h1v1h-1zM5 2h1v1h-1zM4 3h1v1h-1zM3 4h1v1h-1zM2 5h1v1h-1zM1 6h1v1h-1z'/><path fill='%23ff9500' d='M1 0h1v1h-1zM0 1h1v1h-1zM6 2h1v1h-1zM5 3h1v1h-1zM4 4h1v1h-1zM3 5h1v1h-1zM2 6h1v1h-1z'/><path fill='%23ffee32' d='M2 0h1v1h-1zM1 1h1v1h-1zM0 2h1v1h-1zM6 3h1v1h-1zM5 4h1v1h-1zM4 5h1v1h-1zM3 6h1v1h-1z'/><path fill='%232fd068' d='M3 0h1v1h-1zM2 1h1v1h-1zM1 2h1v1h-1zM0 3h1v1h-1zM6 4h1v1h-1zM5 5h1v1h-1zM4 6h1v1h-1z'/><path fill='%235fb2ff' d='M4 0h1v1h-1zM3 1h1v1h-1zM2 2h1v1h-1zM1 3h1v1h-1zM0 4h1v1h-1zM6 5h1v1h-1zM5 6h1v1h-1z'/><path fill='%235856d6' d='M5 0h1v1h-1zM4 1h1v1h-1zM3 2h1v1h-1zM2 3h1v1h-1zM1 4h1v1h-1zM0 5h1v1h-1zM6 6h1v1h-1z'/><path fill='%23c86dd7' d='M6 0h1v1h-1zM5 1h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM1 5h1v1h-1zM0 6h1v1h-1z'/></svg>");
+  background-size: 112px 112px; /* 16px per pixel */
+}
+
+/* ------------------------------------------------------------------------------------------
+   For every theme except light: the bright colors (yellow buttons, alerts, avatars, ...) stay
+   bright, so the text on them must stay dark. That text isn't colored by a class (it takes the
+   page color), so we set it here for these backgrounds.
+   ------------------------------------------------------------------------------------------ */
+:root:not([data-theme='light'])
+  :is(
+    .bg-yellow-400,
+    .bg-yellow-300,
+    .bg-pink-300,
+    .bg-orange-500,
+    .bg-green-500,
+    .bg-blue-400,
+    .bg-amber-100,
+    .hover\:bg-yellow-400:hover
+  ) {
+  color: #111;
+  text-shadow: none;
+}
+
+/* Footer links: yellow on the (now light) footer is hard to read, so a darker yellow. */
+:root:not([data-theme='light']) .hover\:text-yellow-400:hover {
+  color: #a37f00;
 }

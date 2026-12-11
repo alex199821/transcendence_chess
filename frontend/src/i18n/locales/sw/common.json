@@ -19,6 +19,14 @@
     "label": "Schbroch",
     "current": "Schbroch: {{name}}"
   },
+  "theme": {
+    "label": "Farba",
+    "current": "Farba: {{name}}",
+    "light": "Hell",
+    "dark": "Donkl",
+    "pitch": "Finschter",
+    "rainbow": "Regaboga"
+  },
   "actions": {
     "accept": "Nemma",
     "decline": "Noi danke",

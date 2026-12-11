@@ -8,9 +8,13 @@ import HomeIcon from '../assets/icons/home.svg?react'
 import LanguageIcon from '../assets/icons/language.svg?react'
 import LogoutIcon from '../assets/icons/logout.svg?react'
 import MenuIcon from '../assets/icons/menu.svg?react'
+import MoonIcon from '../assets/icons/moon.svg?react'
+import NightIcon from '../assets/icons/night.svg?react'
 import PlusIcon from '../assets/icons/plus.svg?react'
+import RainbowIcon from '../assets/icons/rainbow.svg?react'
 import SearchIcon from '../assets/icons/search.svg?react'
 import SettingsIcon from '../assets/icons/settings.svg?react'
+import SunIcon from '../assets/icons/sun.svg?react'
 import TrophyIcon from '../assets/icons/trophy.svg?react'
 import UserIcon from '../assets/icons/user.svg?react'
 
@@ -26,9 +30,13 @@ export const icons = {
   language: LanguageIcon,
   logout: LogoutIcon,
   menu: MenuIcon,
+  moon: MoonIcon,
+  night: NightIcon,
   plus: PlusIcon,
+  rainbow: RainbowIcon,
   search: SearchIcon,
   settings: SettingsIcon,
+  sun: SunIcon,
   trophy: TrophyIcon,
   user: UserIcon,
 }

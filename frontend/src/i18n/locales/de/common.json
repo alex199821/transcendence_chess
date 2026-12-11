@@ -19,6 +19,14 @@
     "label": "Sprache",
     "current": "Sprache: {{name}}"
   },
+  "theme": {
+    "label": "Farbschema",
+    "current": "Farbschema: {{name}}",
+    "light": "Hell",
+    "dark": "Dunkel",
+    "pitch": "Finster",
+    "rainbow": "Regenbogen"
+  },
   "actions": {
     "accept": "Annehmen",
     "decline": "Ablehnen",
