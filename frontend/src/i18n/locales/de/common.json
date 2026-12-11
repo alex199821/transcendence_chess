@@ -24,7 +24,7 @@
     "current": "Farbschema: {{name}}",
     "light": "Hell",
     "dark": "Dunkel",
-    "pitch": "Finster",
+    "black": "Finster",
     "rainbow": "Regenbogen"
   },
   "actions": {

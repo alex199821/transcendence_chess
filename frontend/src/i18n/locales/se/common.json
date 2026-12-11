@@ -24,7 +24,7 @@
     "current": "Färgtema: {{name}}",
     "light": "Ljust läge",
     "dark": "Mörkt läge",
-    "pitch": "Kolsvart läge",
+    "black": "Svart läge",
     "rainbow": "Regnbågsläge"
   },
   "actions": {

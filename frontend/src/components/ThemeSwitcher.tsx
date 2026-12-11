@@ -5,9 +5,9 @@ import { icons, type IconName } from './icons'
 import { useDismiss } from './useDismiss'
 
 // The icon for each theme.
-const THEME_ICONS: Record<Theme, IconName> = { light: 'sun', dark: 'moon', pitch: 'night', rainbow: 'rainbow' }
+const THEME_ICONS: Record<Theme, IconName> = { light: 'sun', dark: 'moon', black: 'night', rainbow: 'rainbow' }
 
-// The color theme menu in the header: light, dark, pitch black or rainbow mode. Built like the language
+// The color theme menu in the header: light, dark, black or rainbow mode. Built like the language
 // menu next to it (LanguageSwitcher.tsx). The theme itself is applied by src/theme.ts.
 export function ThemeSwitcher() {
   const { t } = useTranslation()

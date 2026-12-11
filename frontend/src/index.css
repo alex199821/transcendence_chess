@@ -48,10 +48,10 @@
 }
 
 /* ------------------------------------------------------------------------------------------
-   PITCH BLACK MODE ("finster"): like dark mode, but the background and windows are black
+   BLACK MODE ("finster"): like dark mode, but the background and windows are black
    and the lines and text are gray.
    ------------------------------------------------------------------------------------------ */
-:root[data-theme='pitch'] {
+:root[data-theme='black'] {
   color-scheme: dark;
   --color-white: #000000;
   --color-black: #9a9a9a;
@@ -122,7 +122,15 @@
   text-shadow: none;
 }
 
-/* Footer links: yellow on the (now light) footer is hard to read, so a darker yellow. */
-:root:not([data-theme='light']) .hover\:text-yellow-400:hover {
-  color: #a37f00;
+/* The bar at the bottom (Privacy Policy, Terms) stays dark in dark and black mode, with a line
+   on top so it stands out from the page. (Without this it would turn light: it uses bg-black.) */
+:root[data-theme='dark'] footer {
+  background-color: #111113;
+  color: #f1f1f1;
+  border-top: 3px solid #f1f1f1;
+}
+:root[data-theme='black'] footer {
+  background-color: #000000;
+  color: #9a9a9a;
+  border-top: 3px solid #9a9a9a;
 }

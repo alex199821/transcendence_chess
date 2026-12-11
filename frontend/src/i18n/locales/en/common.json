@@ -24,7 +24,7 @@
     "current": "Color theme: {{name}}",
     "light": "Light mode",
     "dark": "Dark mode",
-    "pitch": "Pitch black mode",
+    "black": "Black mode",
     "rainbow": "Rainbow mode"
   },
   "actions": {
