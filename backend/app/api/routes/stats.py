@@ -1,14 +1,14 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api import fake
 from app.api.helpers import to_user_public
 from app.db import get_session
-from app.models import Game, User
-from app.schemas import Achievement, GameSummary, LeaderboardEntry, UserStats
+from app.models import Game, RatingPoint as RatingPointModel, User
+from app.schemas import Achievement, GameSummary, LeaderboardEntry, RatingPoint, UserStats
 
 router = APIRouter(prefix="/api", tags=["stats"])
 
@@ -61,10 +61,49 @@ async def match_history(
 
 # A player's wins, losses, draws, rating and rating history.
 @router.get("/users/{user_id}/stats")
-async def user_stats(user_id: int) -> UserStats:
-    check_user_exists(user_id)
-    # STUB: real version counts this player's games in the database
-    return fake.STATS
+async def user_stats(
+    user_id: int,
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> UserStats:
+    user = await session.get(User, user_id)
+    if user is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "user_not_found")
+    win_cond = or_(
+        (Game.result == "1-0") & (Game.white_id == user_id),
+        (Game.result == "0-1") & (Game.black_id == user_id),
+    )
+    loss_cond = or_(
+        (Game.result == "0-1") & (Game.white_id == user_id),
+        (Game.result == "1-0") & (Game.black_id == user_id),
+    )
+    draw_cond = Game.result == "1/2-1/2"
+    wins, losses, draws = (
+        await session.execute(
+            select(
+                func.count().filter(win_cond),
+                func.count().filter(loss_cond),
+                func.count().filter(draw_cond),
+            )
+            .select_from(Game)
+            .where(
+                or_(Game.white_id == user_id, Game.black_id == user_id),
+                Game.result.is_not(None),
+                Game.termination.is_not(None),
+                Game.ended_at.is_not(None),
+            )
+        )
+    ).one()
+    history = [
+        RatingPoint(date=row.date, elo=row.elo)
+        for row in (
+            await session.scalars(
+                select(RatingPointModel)
+                .where(RatingPointModel.user_id == user_id)
+                .order_by(RatingPointModel.date.asc())
+            )
+        ).all()
+    ]
+    return UserStats(wins=wins, losses=losses, draws=draws, elo=user.elo, rating_history=history)
 
 
 # All achievements, with the date each one was unlocked (None = still locked).
