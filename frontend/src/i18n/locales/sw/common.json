@@ -1,0 +1,104 @@
+{
+  "nav": {
+    "label": "Hauptmenü",
+    "play": "Schbiela",
+    "leaderboard": "Bschdelischde",
+    "friends": "Kumbl",
+    "findPlayers": "Schbieler suacha",
+    "menu": "Menü",
+    "account": "Konto",
+    "profile": "Profil",
+    "settings": "Eistellunga",
+    "logout": "Abmelda"
+  },
+  "footer": {
+    "privacy": "Dadaschutz",
+    "terms": "Nutzungsbedingunga"
+  },
+  "language": {
+    "label": "Schbroch",
+    "current": "Schbroch: {{name}}"
+  },
+  "theme": {
+    "label": "Farba",
+    "current": "Farba: {{name}}",
+    "light": "Hell",
+    "dark": "Donkl",
+    "black": "Finschter",
+    "rainbow": "Regaboga"
+  },
+  "actions": {
+    "accept": "Nemma",
+    "decline": "Noi danke",
+    "challenge": "Rausfordra",
+    "watch": "Zuagucka",
+    "cancel": "Lass bleiba",
+    "findGame": "Schbiel suacha",
+    "resign": "Aufgäba"
+  },
+  "status": {
+    "online": "Do",
+    "offline": "Ned do",
+    "in-game": "Am Schbiela"
+  },
+  "result": {
+    "win": "Gwonna",
+    "loss": "Verlora",
+    "draw": "Remis",
+    "live": "Live"
+  },
+  "errors": {
+    "generic": "Do isch ebbes schiefganga. Probier's no amol.",
+    "reload": "Do isch ebbes schiefganga. Lad d' Seit no amol.",
+    "network": "Dr Server isch ned z'erreicha."
+  },
+  "pieces": {
+    "white": {
+      "pawn": "Weißr Bauer",
+      "knight": "Weißr Schbringr",
+      "bishop": "Weißr Läufr",
+      "rook": "Weißr Turm",
+      "queen": "Weiße Dame",
+      "king": "Weißr Keenig"
+    },
+    "black": {
+      "pawn": "Schwarzr Bauer",
+      "knight": "Schwarzr Schbringr",
+      "bishop": "Schwarzr Läufr",
+      "rook": "Schwarzr Turm",
+      "queen": "Schwarze Dame",
+      "king": "Schwarzr Keenig"
+    }
+  },
+  "side": {
+    "white": "Weiß",
+    "black": "Schwarz"
+  },
+  "player": {
+    "elo": "Elo {{elo}}",
+    "toMove": "Du bisch dra"
+  },
+  "games": {
+    "versus": "{{white}} gega {{black}}",
+    "against": "gega {{name}}",
+    "progress_one": "Zug {{move}}, {{count}} guckt zua",
+    "progress_other": "Zug {{move}}, {{count}} gucket zua"
+  },
+  "friends": {
+    "online": "Kumbl, wo do sen",
+    "noneOnline": "Grad isch koiner vo deine Kumbl do."
+  },
+  "liveGames": {
+    "title": "Schbiel, wo grad laufet",
+    "none": "Grad lauft koi Schbiel."
+  },
+  "game": {
+    "opponent": "Gegnr",
+    "infoWindow": "Blatzhalder-Fenschter",
+    "foldableWindow": "Blatzhalder-Fenschter zum Eiklappe"
+  }
+}
+
+
+
+

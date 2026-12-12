@@ -1,0 +1,20 @@
+{
+  "title": "Inställningar",
+  "subtitle": "Ändra hur andra spelare ser dig.",
+  "profile": "Profil",
+  "upload": "Ladda upp bild",
+  "uploadHint": "PNG eller JPG, högst 2 MB. Kvadratiska bilder ser bäst ut.",
+  "uploaded": "Din nya bild är sparad.",
+  "displayName": "Visningsnamn",
+  "displayNameHint": "3–20 tecken: bokstäver, siffror, _ eller -",
+  "save": "Spara ändringar",
+  "saved": "Dina ändringar är sparade.",
+  "account": "Konto",
+  "email": "E-post",
+  "emailHint": "Din e-post kan inte ändras.",
+  "memberSince": "Medlem sedan {{date}}",
+  "errors": {
+    "tooLarge": "Bilden är större än 2 MB.",
+    "wrongType": "Använd en PNG- eller JPG-bild."
+  }
+}

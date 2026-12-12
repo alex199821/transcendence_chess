@@ -1,0 +1,24 @@
+{
+  "title": "Rangliste",
+  "subtitle": "Spieler nach Elo sortiert. Deine Wertung ändert sich nach jedem Spiel.",
+  "top_one": "Top {{count}} Spieler",
+  "top_other": "Top {{count}} Spieler",
+  "empty": "Noch keine Spieler in der Rangliste.",
+  "you": "Du",
+  "columns": {
+    "rank": "Platz",
+    "player": "Spieler",
+    "elo": "Elo",
+    "wins": "Siege",
+    "losses": "Niederlagen",
+    "draws": "Remis"
+  },
+  "record": {
+    "wins_one": "{{count}} Sieg",
+    "wins_other": "{{count}} Siege",
+    "losses_one": "{{count}} Niederlage",
+    "losses_other": "{{count}} Niederlagen",
+    "draws_one": "{{count}} Remis",
+    "draws_other": "{{count}} Remis"
+  }
+}

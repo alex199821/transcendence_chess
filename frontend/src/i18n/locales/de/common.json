@@ -1,0 +1,129 @@
+{
+  "nav": {
+    "label": "Hauptmenü",
+    "play": "Spielen",
+    "leaderboard": "Rangliste",
+    "friends": "Freunde",
+    "findPlayers": "Spieler finden",
+    "menu": "Menü",
+    "account": "Konto",
+    "profile": "Profil",
+    "settings": "Einstellungen",
+    "logout": "Abmelden"
+  },
+  "footer": {
+    "privacy": "Datenschutzerklärung",
+    "terms": "Nutzungsbedingungen"
+  },
+  "language": {
+    "label": "Sprache",
+    "current": "Sprache: {{name}}"
+  },
+  "theme": {
+    "label": "Farbschema",
+    "current": "Farbschema: {{name}}",
+    "light": "Hell",
+    "dark": "Dunkel",
+    "black": "Finster",
+    "rainbow": "Regenbogen"
+  },
+  "actions": {
+    "accept": "Annehmen",
+    "decline": "Ablehnen",
+    "challenge": "Herausfordern",
+    "watch": "Zuschauen",
+    "cancel": "Abbrechen",
+    "findGame": "Spiel suchen",
+    "resign": "Aufgeben"
+  },
+  "status": {
+    "online": "Online",
+    "offline": "Offline",
+    "in-game": "Im Spiel"
+  },
+  "result": {
+    "win": "Sieg",
+    "loss": "Niederlage",
+    "draw": "Remis",
+    "live": "Live"
+  },
+  "errors": {
+    "generic": "Etwas ist schiefgelaufen. Bitte versuche es noch einmal.",
+    "reload": "Etwas ist schiefgelaufen. Bitte lade die Seite neu.",
+    "network": "Der Server ist nicht erreichbar."
+  },
+  "pieces": {
+    "white": {
+      "pawn": "Weißer Bauer",
+      "knight": "Weißer Springer",
+      "bishop": "Weißer Läufer",
+      "rook": "Weißer Turm",
+      "queen": "Weiße Dame",
+      "king": "Weißer König"
+    },
+    "black": {
+      "pawn": "Schwarzer Bauer",
+      "knight": "Schwarzer Springer",
+      "bishop": "Schwarzer Läufer",
+      "rook": "Schwarzer Turm",
+      "queen": "Schwarze Dame",
+      "king": "Schwarzer König"
+    }
+  },
+  "side": {
+    "white": "Weiß",
+    "black": "Schwarz"
+  },
+  "player": {
+    "elo": "Elo {{elo}}",
+    "toMove": "Am Zug",
+    "statusElo": "{{status}}, Elo {{elo}}"
+  },
+  "games": {
+    "versus": "{{white}} gegen {{black}}",
+    "against": "gegen {{name}}",
+    "progress_one": "Zug {{move}}, {{count}} schaut zu",
+    "progress_other": "Zug {{move}}, {{count}} schauen zu"
+  },
+  "friends": {
+    "online": "Freunde online",
+    "noneOnline": "Gerade ist niemand von deinen Freunden online."
+  },
+  "liveGames": {
+    "title": "Laufende Spiele",
+    "none": "Gerade läuft kein Spiel."
+  },
+  "game": {
+    "opponent": "Gegner",
+    "infoWindow": "Platzhalter-Fenster",
+    "foldableWindow": "Platzhalter-Fenster zum Einklappen",
+    "loading": "Spiel wird geladen…",
+    "notInGame": "Du spielst gerade kein Spiel. Such dir eins in der Lobby.",
+    "backToLobby": "Zurück zur Lobby",
+    "yourTurn": "Du bist am Zug",
+    "theirTurn": "Dein Gegner überlegt…",
+    "resignConfirm": "Willst du wirklich aufgeben?",
+    "won": "Du hast gewonnen!",
+    "lost": "Du hast verloren.",
+    "draw": "Remis.",
+    "opponentLeft": "Dein Gegner hat das Spiel verlassen. Er hat {{seconds}} s, um zurückzukommen.",
+    "opponentBack": "Dein Gegner ist zurück.",
+    "rejected": {
+      "not_in_game": "Dieses Spiel ist vorbei.",
+      "not_your_turn": "Du bist nicht am Zug.",
+      "illegal_move": "Dieser Zug ist nicht erlaubt."
+    },
+    "termination": {
+      "checkmate": "Schachmatt",
+      "stalemate": "Patt",
+      "insufficient_material": "Zu wenig Figuren für ein Matt",
+      "seventyfive_moves": "75-Züge-Regel",
+      "fivefold_repetition": "Fünfmal dieselbe Stellung",
+      "fifty_moves": "50-Züge-Regel",
+      "threefold_repetition": "Dreimal dieselbe Stellung",
+      "resignation": "Durch Aufgabe",
+      "abandoned": "Ein Spieler hat das Spiel verlassen",
+      "other": "Spiel vorbei"
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "updated": "Last updated {{date}}",
+  "privacy": {
+    "title": "Privacy Policy",
+    "sections": [
+      {
+        "title": "What we store",
+        "paragraphs": [
+          "When you register, we store your email, your display name and your password. The password is stored as a hash, so nobody can read it, not even us.",
+          "When you play, we store your games: every move, the result, how the game ended and when it was played. From your games we work out your Elo rating, your wins, losses and draws, and your achievements.",
+          "We also store your profile picture, your friends and friend requests, and whether you are online right now."
+        ]
+      },
+      {
+        "title": "Why we store it",
+        "paragraphs": ["To log you in, to run your games, to pair you with other players, and to show profiles, rankings and match history."]
+      },
+      {
+        "title": "Who can see what",
+        "paragraphs": [
+          "Other players can see your display name, profile picture, Elo, online status, match history, stats and achievements. Anyone can watch a game while it is being played.",
+          "Your email is only shown to you."
+        ]
+      },
+      {
+        "title": "Cookies",
+        "paragraphs": ["We use one cookie to keep you logged in. It is deleted when you log out. We don’t use cookies for ads or tracking."]
+      },
+      {
+        "title": "How long we keep it",
+        "paragraphs": ["We keep your data for as long as your account exists."]
+      },
+      {
+        "title": "Your rights",
+        "paragraphs": ["You can change your display name and profile picture in Settings at any time. To get a copy of your data, or to have your account and data deleted, contact the team."]
+      }
+    ]
+  },
+  "terms": {
+    "title": "Terms of Service",
+    "sections": [
+      {
+        "title": "Using Pixel Chess",
+        "paragraphs": ["Pixel Chess is a student project made for ft_transcendence. You need an account to play. Use one account per person."]
+      },
+      {
+        "title": "Fair play",
+        "paragraphs": [
+          "Play your own moves. Don’t use chess engines or other help during a game.",
+          "Be respectful to other players. Display names must not be offensive or pretend to be someone else."
+        ]
+      },
+      {
+        "title": "Games and rating",
+        "paragraphs": [
+          "If you leave a game and don’t come back within 60 seconds, you lose that game.",
+          "Results and Elo changes are final once a game has ended."
+        ]
+      },
+      {
+        "title": "Your account",
+        "paragraphs": [
+          "Keep your password to yourself. You are responsible for what happens on your account.",
+          "We may remove accounts that break these rules."
+        ]
+      },
+      {
+        "title": "No guarantees",
+        "paragraphs": ["We provide Pixel Chess as it is. The site may be offline at times, and data may be reset while the project is in development."]
+      },
+      {
+        "title": "Changes",
+        "paragraphs": ["We may update these terms. The date at the top shows when they last changed."]
+      }
+    ]
+  }
+}

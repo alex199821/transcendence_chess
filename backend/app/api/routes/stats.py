@@ -14,8 +14,9 @@ router = APIRouter(prefix="/api", tags=["stats"])
 
 
 # Stop with 404 if there's no user with this id (used by the endpoints below).
-def check_user_exists(user_id: int) -> None:
-    if not any(u.id == user_id for u in fake.USERS):
+# Checks the real database: the data below is still fake, but the players are real.
+async def check_user_exists(user_id: int, session: AsyncSession) -> None:
+    if await session.get(User, user_id) is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "User not found")
 
 
@@ -108,8 +109,10 @@ async def user_stats(
 
 # All achievements, with the date each one was unlocked (None = still locked).
 @router.get("/users/{user_id}/achievements")
-async def user_achievements(user_id: int) -> list[Achievement]:
-    check_user_exists(user_id)
+async def user_achievements(
+    user_id: int, session: Annotated[AsyncSession, Depends(get_session)]
+) -> list[Achievement]:
+    await check_user_exists(user_id, session)
     # STUB: real version loads this player's unlocked achievements from the database
     return fake.ACHIEVEMENTS
 

@@ -1,0 +1,12 @@
+{
+  "playNow": "Spela nu",
+  "searching": "Söker_",
+  "playText": "Vi matchar dig med nästa spelare som letar efter ett parti. Partierna har ingen tidsgräns.",
+  "searchingText": "Väntar på en motståndare. Du kan fortsätta surfa; partiet öppnas så fort någon ansluter.",
+  "playOffline": "Spela offline",
+  "offlineText": "Spela på den här enheten: två personer vid samma bräde, eller mot datorn.",
+  "local": "Lokalt",
+  "versusBot": "Mot bot",
+  "inGameText": "Du spelar ett parti just nu.",
+  "backToGame": "Tillbaka till partiet"
+}

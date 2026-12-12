@@ -1,0 +1,77 @@
+{
+  "updated": "Zuletzt geändert am {{date}}",
+  "privacy": {
+    "title": "Datenschutzerklärung",
+    "sections": [
+      {
+        "title": "Was wir speichern",
+        "paragraphs": [
+          "Wenn du dich registrierst, speichern wir deine E-Mail, deinen Anzeigenamen und dein Passwort. Das Passwort wird als Hash gespeichert, sodass niemand es lesen kann, nicht einmal wir.",
+          "Wenn du spielst, speichern wir deine Partien: jeden Zug, das Ergebnis, wie die Partie endete und wann sie gespielt wurde. Daraus berechnen wir deine Elo-Zahl, deine Siege, Niederlagen und Remis sowie deine Erfolge.",
+          "Außerdem speichern wir dein Profilbild, deine Freunde und Freundschaftsanfragen und ob du gerade online bist."
+        ]
+      },
+      {
+        "title": "Warum wir es speichern",
+        "paragraphs": ["Um dich anzumelden, deine Partien zu führen, dir Gegner zu finden und Profile, Ranglisten und Partien anzuzeigen."]
+      },
+      {
+        "title": "Wer was sehen kann",
+        "paragraphs": [
+          "Andere Spieler sehen deinen Anzeigenamen, dein Profilbild, deine Elo, deinen Online-Status, deine Partien, Statistiken und Erfolge. Laufende Partien kann jeder zuschauen.",
+          "Deine E-Mail siehst nur du."
+        ]
+      },
+      {
+        "title": "Cookies",
+        "paragraphs": ["Wir verwenden ein Cookie, damit du angemeldet bleibst. Es wird gelöscht, wenn du dich abmeldest. Wir verwenden keine Cookies für Werbung oder Tracking."]
+      },
+      {
+        "title": "Wie lange wir es speichern",
+        "paragraphs": ["Wir speichern deine Daten, solange dein Konto besteht."]
+      },
+      {
+        "title": "Deine Rechte",
+        "paragraphs": ["Anzeigenamen und Profilbild kannst du jederzeit in den Einstellungen ändern. Für eine Kopie deiner Daten oder um dein Konto und deine Daten löschen zu lassen, wende dich an das Team."]
+      }
+    ]
+  },
+  "terms": {
+    "title": "Nutzungsbedingungen",
+    "sections": [
+      {
+        "title": "Pixel Chess nutzen",
+        "paragraphs": ["Pixel Chess ist ein Studentenprojekt für ft_transcendence. Zum Spielen brauchst du ein Konto. Ein Konto pro Person."]
+      },
+      {
+        "title": "Fair Play",
+        "paragraphs": [
+          "Spiele deine eigenen Züge. Benutze während einer Partie keine Schach-Engines oder andere Hilfe.",
+          "Sei respektvoll zu anderen Spielern. Anzeigenamen dürfen nicht beleidigend sein oder sich als jemand anderes ausgeben."
+        ]
+      },
+      {
+        "title": "Partien und Wertung",
+        "paragraphs": [
+          "Wenn du eine Partie verlässt und nicht innerhalb von 60 Sekunden zurückkommst, verlierst du sie.",
+          "Ergebnisse und Elo-Änderungen sind endgültig, sobald eine Partie beendet ist."
+        ]
+      },
+      {
+        "title": "Dein Konto",
+        "paragraphs": [
+          "Behalte dein Passwort für dich. Du bist verantwortlich für alles, was mit deinem Konto passiert.",
+          "Wir können Konten entfernen, die gegen diese Regeln verstoßen."
+        ]
+      },
+      {
+        "title": "Keine Garantie",
+        "paragraphs": ["Wir stellen Pixel Chess so bereit, wie es ist. Die Seite kann zeitweise offline sein, und Daten können während der Entwicklung zurückgesetzt werden."]
+      },
+      {
+        "title": "Änderungen",
+        "paragraphs": ["Wir können diese Bedingungen ändern. Das Datum oben zeigt, wann sie zuletzt geändert wurden."]
+      }
+    ]
+  }
+}

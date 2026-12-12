@@ -1,0 +1,11 @@
+{
+  "notFound": "Den Spieler gibt's ned.",
+  "stats": {
+    "wins": "Gwonne",
+    "losses": "Verlore"
+  },
+  "noRating": "No koine gwertete Partie.",
+  "locked": "No zua",
+  "noGames": "No koi Partie fertig.",
+  "showOlder": "Ältere Partie zoige"
+}

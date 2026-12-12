@@ -1,0 +1,23 @@
+{
+  "notFound": "Diesen Spieler gibt es nicht.",
+  "elo": "Elo",
+  "stats": {
+    "wins": "Siege",
+    "losses": "Niederlagen",
+    "draws": "Remis"
+  },
+  "eloOverTime": "Elo-Verlauf",
+  "chart": "Die Elo ging von {{from}} auf {{to}}, zwischen {{start}} und {{end}}.",
+  "noRating": "Noch keine gewerteten Partien.",
+  "achievements": "Erfolge",
+  "locked": "Gesperrt",
+  "badges": {
+    "first_game": { "name": "Erste Partie", "description": "Beende deine erste Partie." },
+    "first_win": { "name": "Erster Sieg", "description": "Gewinne eine Partie." },
+    "checkmate": { "name": "Schachmatt!", "description": "Gewinne eine Partie durch Schachmatt." },
+    "ten_games": { "name": "Stammspieler", "description": "Beende 10 Partien." }
+  },
+  "matchHistory": "Partien",
+  "noGames": "Noch keine beendeten Partien.",
+  "showOlder": "Ältere Partien zeigen"
+}

@@ -1,0 +1,12 @@
+{
+  "playNow": "Play now",
+  "searching": "Searching_",
+  "playText": "We pair you with the next player who is looking for a game. Games have no time limit.",
+  "searchingText": "Waiting for an opponent. You can keep browsing; the game opens as soon as someone joins.",
+  "playOffline": "Play offline",
+  "offlineText": "Play on this device: two people at one board, or against the computer.",
+  "local": "Local",
+  "versusBot": "Versus Bot",
+  "inGameText": "You are playing a game right now.",
+  "backToGame": "Back to the game"
+}

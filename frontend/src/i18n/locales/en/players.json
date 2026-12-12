@@ -1,0 +1,13 @@
+{
+  "title": "Find players",
+  "subtitle": "Search by display name, then send a friend request.",
+  "searchLabel": "Display name",
+  "searchHint": "Results show as you type.",
+  "found_one": "{{count}} player found",
+  "found_other": "{{count}} players found",
+  "noneFound": "No player has this name.",
+  "addFriend": "Add friend",
+  "isFriend": "Friends",
+  "requestSent": "Request sent",
+  "requestReceived": "Wants to be your friend"
+}

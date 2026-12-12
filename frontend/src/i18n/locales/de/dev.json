@@ -1,0 +1,10 @@
+{
+  "title": "Frontend läuft",
+  "backend": "Backend: {{status}}",
+  "checking": "wird geprüft…",
+  "notReachable": "nicht erreichbar",
+  "noFriendsHint": "Gerade ist niemand von deinen Freunden online. Finde Spieler, um Freunde hinzuzufügen.",
+  "drawOffer": "Dein Gegner bietet Remis an.",
+  "opponentLeft": "Dein Gegner hat das Spiel verlassen und hat {{seconds}} s, um zurückzukommen.",
+  "wonByCheckmate": "Du hast durch Schachmatt gewonnen."
+}
