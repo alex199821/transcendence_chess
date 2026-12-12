@@ -13,7 +13,7 @@ from app.schemas import (
     UserStats,
 )
 
-DEFAULT_AVATAR = "/avatars/default.png"
+DEFAULT_AVATAR = "/avatars/default.jpg"
 
 ME = UserMe(
     id=1,

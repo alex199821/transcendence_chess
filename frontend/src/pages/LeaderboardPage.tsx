@@ -43,7 +43,7 @@ export function LeaderboardPage() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <Header username={me?.display_name} />
+      <Header username={me?.display_name} picture={me?.avatar_url} />
 
       <main className="flex w-full flex-1 flex-col gap-6 px-4 py-6 md:gap-8 md:px-16 md:py-12">
         <PageHead title={t('title')} subtitle={t('subtitle')} />
@@ -106,7 +106,7 @@ function Row({ entry, isMe }: { entry: LeaderboardEntry; isMe: boolean }) {
         {entry.rank === 1 && <Trophy className="hidden md:block" aria-hidden />}
       </td>
       <td className="flex min-w-0 flex-1 items-center gap-3">
-        <Avatar username={entry.user.display_name} size="s" />
+        <Avatar username={entry.user.display_name} src={entry.user.avatar_url} size="s" />
         <div className="min-w-0">
           <p className="flex items-baseline gap-2">
             <span className="truncate font-medium">{entry.user.display_name}</span>
