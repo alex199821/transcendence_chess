@@ -214,7 +214,7 @@ export function GamePage() {
     // Phone and tablet: the page scrolls normally, everything in one column.
     // PC (lg and wider): the page is exactly one screen high (h-dvh), so nothing scrolls.
     <div className="flex min-h-screen flex-col lg:h-dvh lg:min-h-0">
-      <Header username={me?.display_name} />
+      <Header username={me?.display_name} picture={me?.avatar_url} />
 
       {/* [container-type:size] lets the grid below measure this box: 100cqh = its height. */}
       <main className="mx-auto w-full max-w-7xl flex-1 p-4 lg:flex lg:min-h-0 lg:items-center lg:p-8 lg:[container-type:size]">
