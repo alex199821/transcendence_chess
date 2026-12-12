@@ -42,6 +42,14 @@ class Friendship(Base):
     accepted: Mapped[bool] = mapped_column(server_default=false())
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
+class RatingPoint(Base):
+    __tablename__ = "rating_points"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    game_id: Mapped[int] = mapped_column(ForeignKey("games.id"), index=True)
+    elo: Mapped[int] = mapped_column()
+    date: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 # One row per pair of users, whoever asked: (3, 7) and (7, 3) both count as (3, 7).
 Index(

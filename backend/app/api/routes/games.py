@@ -4,7 +4,6 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api import fake
 from app.api.helpers import to_user_public
 from app.db import get_session
 from app.live_games import running_games
@@ -37,9 +36,21 @@ async def live_games(session: Annotated[AsyncSession, Depends(get_session)]) -> 
 
 # One finished game with all its moves. 404 if there's no game with this id.
 @router.get("/{game_id}")
-async def get_game(game_id: int) -> GameDetail:
-    # STUB: real version loads the game from the database
-    for game in fake.FINISHED_GAMES:
-        if game.id == game_id:
-            return game
-    raise HTTPException(status.HTTP_404_NOT_FOUND, "Game not found")
+async def get_game(
+    game_id: int, session: Annotated[AsyncSession, Depends(get_session)]
+) -> GameDetail:
+    row = await session.get(Game, game_id)
+    if row is None or row.result is None or row.termination is None or row.ended_at is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "game_not_found")
+    white = await session.get(User, row.white_id)
+    black = await session.get(User, row.black_id)
+    return GameDetail(
+        id=row.id,
+        white=to_user_public(white),
+        black=to_user_public(black),
+        result=row.result,
+        termination=row.termination,
+        ended_at=row.ended_at,
+        started_at=row.started_at,
+        pgn=row.pgn,
+    )

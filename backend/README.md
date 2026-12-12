@@ -20,7 +20,6 @@ echo "JWT_SECRET=$(openssl rand -hex 32)" >> .env
 Then open:
 - https://localhost:8443/api/health: should say `"status":"ok"`
 - https://localhost:8443/api/docs: a list of every endpoint, where you can click "Try it out" to test them
-- https://127.0.0.1:8443/api/dev/testing-ui: test page for the engine in development
 
 Chrome will warn about the certificate. That's normal: we make our own certificate for localhost. Click "Advanced", then "Proceed".
 
@@ -51,21 +50,26 @@ backend/
     db.py              connection to the database
     models.py          database tables, written as Python classes
     schemas.py         the shape of data going in and out (and the rules, e.g. password length)
+    security.py        hashing passwords, signing and reading login tokens
+    live_games.py      the games being played right now, and the chess helpers (whose turn, legal moves, endings)
+    sockets.py         live game events over Socket.IO: matchmaking, moves, resign, reconnecting, spectators
     api/
-      helpers.py       get_current_user(): "who is logged in?"
+      helpers.py       get_current_user(): "who is logged in?"; to_user_public, to_user_me
       fake.py          made-up test data (see "Fake endpoints" below)
-      routes/          the endpoints, one file per topic: auth, users, friends
-    game/
-      engine/          board behavior and move validation
-        game.py        game logic
-      
+      routes/          the endpoints, one file per topic: auth, users, friends, games, stats
 ```
 
 ## Why we did it this way
 
-- **FastAPI**: the subject gives points for using a backend framework. FastAPI also checks all input for us and builds the `/api/docs` page automatically.
+- **FastAPI**: the subject gives points for using a backend framework. FastAPI also checks all input for us and builds the /api/docs page automatically.
 - **async (`async def` and `await`)**: the whole backend is one program. While one request waits for the database, it handles other requests. Never put slow blocking code (like `time.sleep`) in an `async def`, because it freezes everyone.
-- **Only one worker (one process)**: live chess games will be kept in memory. Two processes would each have their own separate copy of the games.
+- **Only one worker (one process)**: live chess games are kept in memory. Two processes would each have their own separate copy of the games.
+- **Live games in memory, finished games in the database**: the board of a game being played lives in live_games.py; only once a game ends is it written to games. In-memory boards can be read and updated with every move without a database round trip.
+- **The server checks every move**: sockets are not just notifications. When a move arrives, sockets.py verifies it is the sender's turn and that the move is legal before pushing it to the board. A client cannot cheat by sending a move it is not allowed to make.
+- **Reconnecting is part of the game**: if a player closes the tab, the opponent is told (opponent_left) and a timer starts. If the player comes back in time (rejoin_game), they get the current board (game_resumed). If not, the game ends as abandoned in the opponent's favour.
+- **Ratings are updated in the same transaction that ends the game**: finish_game writes the result, the PGN, both players' new elos, and one rating_points row per player, then commits. A game cannot end without its rating history being written.
+- **FIDE ELO**: K=40 for a player's first 30 finished games, K=20 after. Ratings move fast while a player's true strength is still being estimated, then settle.
+- **Match history and stats are queries, not stored summaries**: the games table already stores players, result, termination, PGN and timestamps, so match history and a game's detail are SELECTs over games joined with users. rating_points is the only extra table stats needs; without it, plotting rating over time would not be possible.
 - **SQLAlchemy and Alembic**: see the next section.
 
 ## SQLAlchemy and Alembic (how we use the database)
@@ -143,7 +147,7 @@ Login is already real. Register or log in first; otherwise endpoints that need a
 2. Run `make` so the container gets your new code.
 3. Create a change file (a "migration") inside the container:
    ```bash
-   docker compose exec backend alembic revision --autogenerate -m "describe your change"
+   docker compose exec -u root backend alembic revision --autogenerate -m "describe your change"
    ```
 4. Copy the new file from the container into your folder:
    ```bash
