@@ -55,7 +55,6 @@ backend/
     sockets.py         live game events over Socket.IO: matchmaking, moves, resign, reconnecting, spectators
     api/
       helpers.py       get_current_user(): "who is logged in?"; to_user_public, to_user_me
-      fake.py          made-up test data (see "Fake endpoints" below)
       routes/          the endpoints, one file per topic: auth, users, friends, games, stats
 ```
 
@@ -74,7 +73,7 @@ backend/
 
 ## SQLAlchemy and Alembic (how we use the database)
 
-Our data (users, games, friends) lives in **PostgreSQL**. PostgreSQL only understands SQL. These two tools let us work with it from Python, and keep everyone's database the same.
+Our data lives in **PostgreSQL**, in four tables: `users`, `games`, `friendships` (friend requests and accepted friendships) and `rating_points` (one row per player per finished game, used for the Elo history chart). PostgreSQL only understands SQL. These two tools let us work with it from Python, and keep everyone's database the same.
 
 In one sentence each:
 - **SQLAlchemy** is how our code **reads and writes data** (add a user, find a user, ...).
@@ -127,20 +126,6 @@ Files: `alembic/env.py` (tells Alembic where the database is and where our table
 
 To change a table, follow "Changing the database tables" below.
 
-## Fake endpoints (important)
-
-Most endpoints are **fake for now**. They have the correct URLs and data shapes, but they return made-up data from `app/api/fake.py`, and nothing is saved. This lets the frontend build its pages before the real code exists.
-
-Every fake part is marked with a `# STUB` comment. To make an endpoint real, replace its body with real database code. To see what's still fake:
-
-```bash
-grep -rn "STUB" backend/app
-```
-
-Nothing marked `STUB` may be left when the project is evaluated.
-
-Login is already real. Register or log in first; otherwise endpoints that need a user answer 401.
-
 ## Changing the database tables
 
 1. Edit the classes in `app/models.py`.
@@ -161,7 +146,7 @@ Login is already real. Register or log in first; otherwise endpoints that need a
 
 | What | Command |
 |---|---|
-| Start / rebuild everything (run it after every code change) | `make` |
+| Start / rebuild everything (run it after every code change) | `make`/`make re` |
 | Stop everything | `make down` |
 | Delete everything, including the database data | `make clean` |
 | Restart only the backend (doesn't load code changes, use `make` for that) | `docker compose restart backend` |
@@ -171,17 +156,38 @@ Login is already real. Register or log in first; otherwise endpoints that need a
 
 **The website shows "502 Bad Gateway"?** The backend crashed. Run the logs command above: the last line says why, usually a typo or a wrong import.
 
-## What's done and what's next
+## Backend status
 
-Done:
-- Docker setup, HTTPS through nginx, database connection
-- `users` table + automatic database updates (Alembic)
-- Fake endpoints for users, friends, games, stats
-- Real register/login/logout (hashed passwords, login cookie) + automatic tests
+The backend is complete for the mandatory scope of the project. The four tables (`users`, `games`, `friendships`, `rating_points`) are in place, every endpoint below is backed by real database queries, the Socket.IO layer handles live games end to end (matchmaking, moves, endings, spectators, reconnection), and the pytest suite runs clean.
 
-Next:
-- Fake live game over WebSockets (Socket.IO)
-- The real chess game (moves checked on the server, reconnecting)
+Planned and bonus modules (AI opponent, tournament system, spectator frontend, OAuth via Google) are not implemented. They are listed as planned modules in the project root `README.md` and are not required for the 14-point minimum.
+
+## HTTP endpoints
+
+Every endpoint below is under `/api`. Login is only needed where marked; the rest work for anyone. A full interactive reference with request and response schemas is served by FastAPI at `/api/docs` while the app is running.
+
+| Method | Path | Login needed | What it does |
+|---|---|---|---|
+| GET | `/api/health` | no | Server and database are up |
+| POST | `/api/auth/register` | no | Create an account. Logs in and sets the login cookie |
+| POST | `/api/auth/login` | no | Log in with email and password. Sets the login cookie |
+| POST | `/api/auth/logout` | no | Delete the login cookie |
+| GET | `/api/auth/me` | yes | Who is logged in |
+| GET | `/api/users?search=` | no | Search users by display name (20 results, sorted by name) |
+| GET | `/api/users/{id}` | no | One user's public profile |
+| PATCH | `/api/users/me` | yes | Change your display name |
+| POST | `/api/users/me/avatar` | yes | Upload a PNG or JPEG avatar (2 MB) |
+| GET | `/api/friends` | yes | My friends, incoming requests, outgoing requests |
+| POST | `/api/friends/requests` | yes | Ask someone to be friends |
+| POST | `/api/friends/requests/{id}/accept` | yes | Accept a request I received |
+| DELETE | `/api/friends/requests/{id}` | yes | Decline a request I received, or cancel one I sent |
+| DELETE | `/api/friends/{id}` | yes | Remove a friend |
+| GET | `/api/games/live` | no | Games being played right now |
+| GET | `/api/games/{id}` | no | One finished game with its PGN (for replay) |
+| GET | `/api/users/{id}/games?page=N` | no | A player's finished games, newest first, 20 per page |
+| GET | `/api/users/{id}/stats` | no | Wins, losses, draws, current Elo, rating history |
+| GET | `/api/users/{id}/achievements` | no | All achievements, locked and unlocked |
+| GET | `/api/leaderboard` | no | Top 20 players by Elo (tied on wins, then id) |
 
 ## Tests
 
@@ -190,8 +196,11 @@ The automatic tests are in `tests/`:
   - `test_auth.py`: register, login, logout, bad tokens
   - `test_users.py`: searching users, one user's public profile, online status, changing your display name, avatar upload
   - `test_friends.py`: friend requests (send, accept, decline, cancel), removing friends, friends' online status
-  - `test_sockets.py`: connecting, online status, matchmaking, moves
-  - `test_live_games.py`: chess helpers (whose turn, legal moves, game endings)
+  - `test_sockets.py`: connecting, online status, matchmaking, moves, game endings, reconnection, spectators, lobby updates
+  - `test_live_games.py`: chess helpers (whose turn, legal moves, game endings, PGN)
+  - `test_elo.py`: expected score, K-factor, draw between unequal ratings
+  - `test_stats.py`: match history, user stats, achievements
+  - `test_leaderboard.py`: leaderboard ordering, tie-break, pagination
   - `test_health.py`: the server and database are up
 - `configuration_tests.py` is the shared setup: the test database and the `client` fake browser. `pytest.ini` tells pytest to load it.
 
@@ -250,7 +259,8 @@ The backend never sends error sentences, only short fixed codes. The frontend sh
 | `not_your_turn` | `move_rejected` | It's your opponent's move |
 | `illegal_move` | `move_rejected` | That move isn't allowed |
 | `game_not_live` | `watch_rejected` | That game has ended or doesn't exist |
-| `user_not_found` | 404, `GET /api/users/{id}`, `POST /api/friends/requests` | No user with this id |
+| `game_not_found` | 404, `GET /api/games/{id}` | No game with this id, or the game is still being played |
+| `user_not_found` | 404, `GET /api/users/{id}`, `GET /api/users/{id}/games`, `GET /api/users/{id}/stats`, `GET /api/users/{id}/achievements`, `POST /api/friends/requests` | No user with this id |
 | `cannot_add_yourself` | 400, `POST /api/friends/requests` | You sent a friend request to yourself |
 | `friend_request_exists` | 409, `POST /api/friends/requests` | One of you already asked the other. If they asked you, accept their request instead |
 | `already_friends` | 409, `POST /api/friends/requests` | You two are already friends |
@@ -260,5 +270,3 @@ The backend never sends error sentences, only short fixed codes. The frontend sh
 | `avatar_wrong_type` | 415, `POST /api/users/me/avatar` | The file isn't a PNG or JPEG (checked from its content, not its name) |
 
 Form errors (422) come from FastAPI's checks and already have a code and the field name: `{"detail": [{"type": "string_pattern_mismatch", "loc": ["body", "display_name"], ...}]}`. The frontend checks the same rules before sending, so users normally never see them.
-
-The fake endpoints (see "Fake endpoints" above) still send English sentences until they're made real.
