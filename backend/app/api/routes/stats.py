@@ -110,11 +110,51 @@ async def user_stats(
 # All achievements, with the date each one was unlocked (None = still locked).
 @router.get("/users/{user_id}/achievements")
 async def user_achievements(
-    user_id: int, session: Annotated[AsyncSession, Depends(get_session)]
+    user_id: int,
+    session: Annotated[AsyncSession, Depends(get_session)],
 ) -> list[Achievement]:
-    await check_user_exists(user_id, session)
-    # STUB: real version loads this player's unlocked achievements from the database
-    return fake.ACHIEVEMENTS
+    if await session.get(User, user_id) is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "user_not_found")
+    rows = (
+        await session.scalars(
+            select(Game)
+            .where(
+                or_(Game.white_id == user_id, Game.black_id == user_id),
+                Game.result.is_not(None),
+                Game.termination.is_not(None),
+                Game.ended_at.is_not(None),
+            )
+            .order_by(Game.ended_at.asc())
+        )
+    ).all()
+
+    def won(game: Game) -> bool:
+        return (game.white_id == user_id and game.result == "1-0") or (
+            game.black_id == user_id and game.result == "0-1"
+        )
+
+    first_game_at = rows[0].ended_at if rows else None
+    first_win_at = next((g.ended_at for g in rows if won(g)), None)
+    checkmate_at = next((g.ended_at for g in rows if won(g) and g.termination == "checkmate"), None)
+    ten_games_at = rows[9].ended_at if len(rows) >= 10 else None
+    three_in_a_row_at = None
+    streak = 0
+    for g in rows:
+        if won(g):
+            streak += 1
+            if streak == 3:
+                three_in_a_row_at = g.ended_at
+                break
+        else:
+            streak = 0
+
+    return [
+        Achievement(code="first_game", name="First game", description="Finish your first game", unlocked_at=first_game_at),
+        Achievement(code="first_win", name="First win", description="Win a game", unlocked_at=first_win_at),
+        Achievement(code="checkmate", name="Checkmate!", description="Win a game by checkmate", unlocked_at=checkmate_at),
+        Achievement(code="ten_games", name="Regular", description="Finish 10 games", unlocked_at=ten_games_at),
+        Achievement(code="three_in_a_row", name="Hat trick", description="Win 3 games in a row", unlocked_at=three_in_a_row_at),
+    ]
 
 
 # The best players, highest rating first.
