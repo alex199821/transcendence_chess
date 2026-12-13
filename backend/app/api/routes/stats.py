@@ -1,10 +1,9 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, or_, select, union_all
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api import fake
 from app.api.helpers import to_user_public
 from app.db import get_session
 from app.models import Game, RatingPoint as RatingPointModel, User
@@ -12,15 +11,9 @@ from app.schemas import Achievement, GameSummary, LeaderboardEntry, RatingPoint,
 
 router = APIRouter(prefix="/api", tags=["stats"])
 
-
-# Stop with 404 if there's no user with this id (used by the endpoints below).
-# Checks the real database: the data below is still fake, but the players are real.
-async def check_user_exists(user_id: int, session: AsyncSession) -> None:
-    if await session.get(User, user_id) is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "User not found")
+LEADERBOARD_SIZE = 20
 
 
-# A player's finished games, newest first, 20 per page: /api/users/1/games?page=2
 @router.get("/users/{user_id}/games")
 async def match_history(
     user_id: int,
@@ -60,7 +53,6 @@ async def match_history(
     ]
 
 
-# A player's wins, losses, draws, rating and rating history.
 @router.get("/users/{user_id}/stats")
 async def user_stats(
     user_id: int,
@@ -107,7 +99,6 @@ async def user_stats(
     return UserStats(wins=wins, losses=losses, draws=draws, elo=user.elo, rating_history=history)
 
 
-# All achievements, with the date each one was unlocked (None = still locked).
 @router.get("/users/{user_id}/achievements")
 async def user_achievements(
     user_id: int,
@@ -157,8 +148,53 @@ async def user_achievements(
     ]
 
 
-# The best players, highest rating first.
 @router.get("/leaderboard")
-async def leaderboard() -> list[LeaderboardEntry]:
-    # STUB: real version sorts all players by rating
-    return fake.LEADERBOARD
+async def leaderboard(
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> list[LeaderboardEntry]:
+    finished = (
+        Game.result.is_not(None),
+        Game.termination.is_not(None),
+        Game.ended_at.is_not(None),
+    )
+    white_side = select(
+        Game.white_id.label("user_id"),
+        (Game.result == "1-0").label("win"),
+        (Game.result == "0-1").label("loss"),
+        (Game.result == "1/2-1/2").label("draw"),
+    ).where(*finished)
+    black_side = select(
+        Game.black_id.label("user_id"),
+        (Game.result == "0-1").label("win"),
+        (Game.result == "1-0").label("loss"),
+        (Game.result == "1/2-1/2").label("draw"),
+    ).where(*finished)
+    sides = union_all(white_side, black_side).subquery()
+    record = (
+        select(
+            sides.c.user_id,
+            func.count().filter(sides.c.win).label("wins"),
+            func.count().filter(sides.c.loss).label("losses"),
+            func.count().filter(sides.c.draw).label("draws"),
+        )
+        .group_by(sides.c.user_id)
+        .subquery()
+    )
+    rows = (
+        await session.execute(
+            select(User, record.c.wins, record.c.losses, record.c.draws)
+            .join(record, record.c.user_id == User.id)
+            .order_by(User.elo.desc(), record.c.wins.desc(), User.id.asc())
+            .limit(LEADERBOARD_SIZE)
+        )
+    ).all()
+    return [
+        LeaderboardEntry(
+            rank=index,
+            user=to_user_public(user),
+            wins=wins,
+            losses=losses,
+            draws=draws,
+        )
+        for index, (user, wins, losses, draws) in enumerate(rows, start=1)
+    ]
