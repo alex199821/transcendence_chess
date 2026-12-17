@@ -218,10 +218,10 @@ Each feature lists who implemented it. Attribution is derived from the repositor
 | i18n system | opetrovs | i18next, four locales (en/de/se/sw) with fallback chain, typed keys, language switcher |
 | Design tokens and theming | mpoplow | Light/dark/black/rainbow themes, theme switcher, global CSS variables |
 | Chess board (UI) | mpoplow | `Board.tsx`, `Square.tsx`, FEN parsing, piece rendering, click-to-move, drag-and-drop, legal-move highlighting via `chess.js` |
-| Live game page | mpoplow | `GamePage.tsx` — consumes all Socket.IO events, resign, stopwatch, result display |
+| Live game page | mpoplow | `GamePage.tsx` — consumes all Socket.IO events, resign, result display |
 | Local two-player page | mpoplow | `GamePageLocal.tsx` — offline two-player board with the flip-on-turn animation |
 | Chess piece artwork | mpoplow | All piece images: `.pixil` sources and `.png` exports, plus the default avatar |
-| Component library | kmummadi | Button, Input, Panel, Alert, Avatar, ListRow, PlayerCard, ResultTag, PageHead, Footer, Header, LanguageSwitcher, Stopwatch |
+| Component library | kmummadi | Button, Input, Panel, Alert, Avatar, ListRow, PlayerCard, ResultTag, PageHead, Footer, Header, LanguageSwitcher |
 | Login and registration pages | kmummadi | Tabs, client-side validation mirroring backend rules, error surfacing by code |
 | Icons | kmummadi | SVG icon set (`check`, `close`, `draw`, `flag`, `trophy`, etc.) |
 | Header and account menu | opetrovs | Responsive header, phone menu, account dropdown |
@@ -260,7 +260,7 @@ Brief justification for each:
 1. **Frameworks (2).** React (Vite, TypeScript) for the frontend, FastAPI for the backend. Both are named in the subject's list of accepted frameworks. Every endpoint, route, and page is built on top of them, not around them.
 2. **WebSockets (2).** Live games, matchmaking, spectators, and lobby notifications all run over Socket.IO. Every player joins a `user:{id}` room; viewers join `game:{id}`; the lobby is a broadcast room. Disconnects are handled explicitly (`opponent_left`, `opponent_back`, timed loss).
 3. **ORM (1).** SQLAlchemy 2.x async models for all four tables. Every query is either a typed `select()` or an explicit `text()` when raw SQL is clearer (`/api/health`). No hand-written SQL strings for reads or writes in application code.
-4. **Design system (1).** ≥ 10 reusable components used across the site: Button, Input, Panel, Alert, Avatar, ListRow, PlayerCard, ResultTag, PageHead, Footer, Header, LanguageSwitcher, Stopwatch, Square, Board. Consistent colour palette via Tailwind tokens plus CSS variables for the four themes (light/dark/black/rainbow); custom pixel fonts; custom SVG icon set. Pages are assembled from these components; no page reinvents a button or a list row.
+4. **Design system (1).** ≥ 10 reusable components used across the site: Button, Input, Panel, Alert, Avatar, ListRow, PlayerCard, ResultTag, PageHead, Footer, Header, LanguageSwitcher, Square, Board. Consistent colour palette via Tailwind tokens plus CSS variables for the four themes (light/dark/black/rainbow); custom pixel fonts; custom SVG icon set. Pages are assembled from these components; no page reinvents a button or a list row.
 5. **i18n (1).** English, German, Swedish, and Swabian (with German fallback for dialect gaps). All user-facing text lives in JSON locale files; no text is hard-coded in components. Switcher in the header, choice persisted in `localStorage`. Language-aware date and number formatting via `Intl`.
 6. **User management (2).** Registration, login, logout, session persistence via HttpOnly JWT cookie, password hashing with argon2, avatar upload (PNG/JPEG detected by file content, 2 MB cap), display-name editing with uniqueness check, user search, per-user profile pages.
 7. **Game statistics (1).** `GET /api/users/{id}/stats` returns wins, losses, draws, current Elo, and full rating history. `/api/users/{id}/games` returns paginated match history. `/api/users/{id}/achievements` returns five achievement rows with unlock timestamps. Frontend renders them on the profile page.

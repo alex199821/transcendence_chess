@@ -95,8 +95,7 @@
   },
   "game": {
     "opponent": "Opponent",
-    "infoWindow": "Placeholder window",
-    "foldableWindow": "Placeholder foldable window",
+    "controls": "Game",
     "loading": "Loading the game…",
     "notInGame": "You are not in a game right now. Find one in the lobby.",
     "backToLobby": "Back to the lobby",

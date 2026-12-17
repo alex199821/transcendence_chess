@@ -95,8 +95,7 @@
   },
   "game": {
     "opponent": "Motståndare",
-    "infoWindow": "Platshållarfönster",
-    "foldableWindow": "Hopfällbart platshållarfönster",
+    "controls": "Parti",
     "loading": "Laddar partiet…",
     "notInGame": "Du spelar inget parti just nu. Hitta ett i lobbyn.",
     "backToLobby": "Tillbaka till lobbyn",
