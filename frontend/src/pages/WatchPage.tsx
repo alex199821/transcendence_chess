@@ -124,21 +124,21 @@ export function WatchPage() {
       <Header username={me?.display_name} picture={me?.avatar_url} />
 
       {/* Phone: one column. PC (lg and wider): the board on the left, the info box on the right. */}
-      <main className="mx-auto grid w-full max-w-6xl flex-1 content-start gap-6 p-4 lg:grid-cols-[minmax(0,560px)_1fr] lg:p-8">
+      <main className="mx-auto grid w-full max-w-6xl flex-1 grid-cols-[minmax(0,1fr)] content-start gap-6 p-4 lg:grid-cols-[minmax(0,560px)_1fr] lg:p-8">
         {/* The board with a player above and below it. White is always at the bottom. */}
         <div className="flex flex-col gap-4">
-          <div className="w-fit">
+          <div className="w-fit max-w-full">
             <PlayerBar name={players?.black.display_name ?? t('side.black')} elo={players?.black.elo} side="black" />
           </div>
           <Board fen={fen} myColor="white" orientation="white" disabled onMove={() => {}} />
-          <div className="w-fit">
+          <div className="w-fit max-w-full">
             <PlayerBar name={players?.white.display_name ?? t('side.white')} elo={players?.white.elo} side="white" />
           </div>
         </div>
 
         <div>
           <Panel title={t('watch.title')}>
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-4 wrap-anywhere">
               {networkError && <Alert type="warning" message={t('errors.network')} />}
 
               {status === 'loading' && <p>{t('game.loading')}</p>}

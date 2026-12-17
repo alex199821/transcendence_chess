@@ -206,7 +206,7 @@ export function GamePage() {
           share the rest equally, so the board stays exactly in the middle.
         */}
         <div
-          className="grid w-full gap-6 [grid-template-areas:'opponent''board''you''friends''fold']
+          className="grid w-full grid-cols-[minmax(0,1fr)] gap-6 [grid-template-areas:'opponent''board''you''friends''fold']
             lg:h-[min(560px,100cqh)] lg:grid-cols-[minmax(0,1fr)_min(560px,100cqh)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]
             lg:[grid-template-areas:'left_board_right']"
         >
@@ -216,7 +216,7 @@ export function GamePage() {
           <div className="contents lg:flex lg:min-h-0 lg:flex-col lg:justify-between lg:gap-6 lg:[grid-area:left]">
             {/* The player windows only take the space they need. lg:ml-auto pushes them to the
                 right, next to the board. */}
-            <div className="w-fit [grid-area:opponent] lg:ml-auto">
+            <div className="w-fit max-w-full [grid-area:opponent] lg:ml-auto">
               <PlayerBar
                 name={opponent?.display_name ?? t('game.opponent')}
                 elo={opponent?.elo}
@@ -224,7 +224,7 @@ export function GamePage() {
               />
             </div>
 
-            <div className="w-fit [grid-area:you] lg:ml-auto">
+            <div className="w-fit max-w-full [grid-area:you] lg:ml-auto">
               <PlayerBar
                 name={myPlayer?.display_name ?? me?.display_name ?? ''}
                 elo={myPlayer?.elo ?? me?.elo}

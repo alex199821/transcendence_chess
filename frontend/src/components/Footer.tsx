@@ -7,7 +7,7 @@ export function Footer() {
 
   return (
     <footer className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 bg-black px-4 py-4 font-pixel text-white md:px-6">
-      <nav className="flex gap-4 font-medium">
+      <nav className="flex flex-wrap gap-x-4 gap-y-1 font-medium">
         <Link to="/privacy" className="underline hover:text-yellow-400">{t('footer.privacy')}</Link>
         <Link to="/terms" className="underline hover:text-yellow-400">{t('footer.terms')}</Link>
       </nav>

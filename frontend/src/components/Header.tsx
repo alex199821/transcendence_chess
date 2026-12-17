@@ -30,8 +30,8 @@ type HeaderProps = {
   picture?: string // my avatar_url
 }
 
-// Top of every page. PC: logo, tabs, language, avatar menu.
-// Phone: logo, language, and a menu button that opens the tabs and account links.
+// Top of every page. PC (lg and wider): logo, tabs, theme, language, avatar menu.
+// Phone and tablet: logo, theme, language, and a menu button that opens the tabs and account links.
 export function Header(props: HeaderProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -42,14 +42,15 @@ export function Header(props: HeaderProps) {
   }
 
   return (
-    <header className="relative flex items-center gap-3 border-b-3 border-black bg-white px-4 py-3 md:gap-6 md:px-6">
+    <header className="relative flex items-center gap-1.5 border-b-3 border-black bg-white px-4 py-3 md:gap-6 md:px-6">
       <Link to={props.username ? '/lobby' : '/'} className="flex shrink-0 items-center gap-2">
         <img src={pieceImage('white', 'king')} alt="" className="size-9 [image-rendering:pixelated]" />
-        <span className="font-pixel text-xl/7 font-semibold md:font-heading md:text-2xl/8 md:font-bold">Pixel Chess</span>
+        {/* Very small phones (under 360px): only the king; screen readers still read the name. */}
+        <span className="font-pixel max-[359px]:sr-only text-xl/7 font-semibold md:font-heading md:text-2xl/8 md:font-bold">Pixel Chess</span>
       </Link>
 
       {props.username && (
-        <nav aria-label={t('nav.label')} className="hidden gap-2 font-pixel md:flex">
+        <nav aria-label={t('nav.label')} className="hidden gap-2 font-pixel lg:flex">
           {tabs.map((tab) => (
             <NavLink
               key={tab.to}
@@ -84,7 +85,7 @@ function AccountMenu(props: { username: string; picture?: string; onLogOut: () =
   useDismiss(open, useCallback(() => setOpen(false), []), root)
 
   return (
-    <div ref={root} className="relative hidden md:block">
+    <div ref={root} className="relative hidden lg:block">
       <button
         type="button"
         aria-expanded={open}
@@ -108,7 +109,7 @@ function AccountMenu(props: { username: string; picture?: string; onLogOut: () =
 }
 
 // ---------------------------------------------------------------------------
-// Phone: the menu button. It opens every tab, then Profile, Settings and Log out.
+// Phone and tablet: the menu button. It opens every tab, then Profile, Settings and Log out.
 // ---------------------------------------------------------------------------
 function PhoneMenu({ onLogOut }: { onLogOut: () => void }) {
   const { t } = useTranslation()
@@ -118,7 +119,7 @@ function PhoneMenu({ onLogOut }: { onLogOut: () => void }) {
   useDismiss(open, useCallback(() => setOpen(false), []), root)
 
   return (
-    <div ref={root} className="md:hidden">
+    <div ref={root} className="lg:hidden">
       <button
         type="button"
         aria-expanded={open}
