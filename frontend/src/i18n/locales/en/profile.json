@@ -15,7 +15,8 @@
     "first_game": { "name": "First game", "description": "Finish your first game." },
     "first_win": { "name": "First win", "description": "Win a game." },
     "checkmate": { "name": "Checkmate!", "description": "Win a game by checkmate." },
-    "ten_games": { "name": "Regular", "description": "Finish 10 games." }
+    "ten_games": { "name": "Regular", "description": "Finish 10 games." },
+    "three_in_a_row": { "name": "Hat trick", "description": "Win 3 games in a row." }
   },
   "matchHistory": "Match history",
   "noGames": "No finished games yet.",
