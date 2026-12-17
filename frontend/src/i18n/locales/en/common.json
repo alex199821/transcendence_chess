@@ -125,5 +125,11 @@
       "abandoned": "A player left the game",
       "other": "Game over"
     }
+  },
+  "watch": {
+    "title": "Watching",
+    "toMove": "{{name}} to move",
+    "wins": "{{name}} wins!",
+    "notLive": "This game is not running any more."
   }
 }

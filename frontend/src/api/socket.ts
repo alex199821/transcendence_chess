@@ -33,6 +33,10 @@ export type GameOver = GameState & { result: string; termination: string; winner
 
 export type MoveRejected = { reason: 'not_in_game' | 'not_your_turn' | 'illegal_move' }
 
+// Watching someone else's game: the whole game now (same shape as GameResumed).
+export type Watching = GameResumed
+export type WatchRejected = { reason: 'game_not_live' }
+
 type ServerEvents = {
   game_started: (data: GameStarted) => void
   game_resumed: (data: GameResumed) => void
@@ -41,6 +45,9 @@ type ServerEvents = {
   move_rejected: (data: MoveRejected) => void
   opponent_left: (data: { seconds: number }) => void
   opponent_back: () => void
+  watching: (data: Watching) => void // answer to watch_game: we now follow this game
+  watch_rejected: (data: WatchRejected) => void // answer to watch_game: the game is not running
+  live_games_changed: () => void // a game started or ended (only sent to sockets in the lobby room)
 }
 
 // --- What we send ---
@@ -50,6 +57,10 @@ type ClientEvents = {
   rejoin_game: (done: () => void) => void // "am I in a game?" The answer comes as game_resumed (or nothing)
   move: (uci: string) => void // e.g. "e2e4", "e7e8q" (pawn becomes a queen)
   resign: () => void
+  watch_game: (gameId: number) => void // follow a running game: answer is watching or watch_rejected
+  stop_watching: (gameId: number) => void
+  join_lobby: () => void // from now on, send us live_games_changed
+  leave_lobby: () => void
 }
 
 export const socket: Socket<ServerEvents, ClientEvents> = io({ autoConnect: false })
