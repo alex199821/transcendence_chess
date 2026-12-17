@@ -229,16 +229,15 @@ function PlayBox() {
 
 // ---------------------------------------------------------------------------
 // The "Play offline" box, same look as the Play box: a game on this device,
-// either two people at one board ("Local") or against the computer ("Versus Bot").
+// two people at one board.
 // ---------------------------------------------------------------------------
 function OfflineBox() {
   const { t } = useTranslation('lobby')
-    const navigate = useNavigate()
+  const navigate = useNavigate()
 
   function playLocal() {
     navigate('/local-game')
   }
-  function playBot() {}
 
   return (
     <section className="flex flex-col gap-4 border-3 border-black bg-yellow-100 p-6">
@@ -250,12 +249,9 @@ function OfflineBox() {
         </div>
       </div>
       <p className="text-sm">{t('offlineText')}</p>
-      <div className="flex flex-wrap gap-4">
+      <div>
         <Button variant="primary" icon="friends" onClick={playLocal}>
           {t('local')}
-        </Button>
-        <Button variant="secondary" onClick={playBot}>
-          {t('versusBot')}
         </Button>
       </div>
     </section>
