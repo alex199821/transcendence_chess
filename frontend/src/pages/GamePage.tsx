@@ -22,6 +22,7 @@ import { Panel } from '../components/Panel'
 import { PlayerBar } from '../components/PlayerBar'
 import { Stopwatch } from '../components/Stopwatch'
 import { START_FEN, movePiece, type PieceColor } from '../chess/fen'
+import { terminationKey } from '../chess/termination'
 
 // Where the game is at:
 //   loading = asking the server "am I in a game?"
@@ -37,21 +38,6 @@ type Notice =
   | { kind: 'opponentLeft'; seconds: number }
   | { kind: 'opponentBack' }
   | { kind: 'network' }
-
-// The ways a game can end that have their own text. Anything else shows "Game over".
-const TERMINATIONS = [
-  'checkmate',
-  'stalemate',
-  'insufficient_material',
-  'seventyfive_moves',
-  'fivefold_repetition',
-  'fifty_moves',
-  'threefold_repetition',
-  'resignation',
-  'abandoned',
-] as const
-type Termination = (typeof TERMINATIONS)[number]
-const isTermination = (value: string): value is Termination => (TERMINATIONS as readonly string[]).includes(value)
 
 // The online game. Everything comes from the game server (backend/app/sockets.py):
 // who plays which color, the position after every move, and the end of the game.
@@ -336,7 +322,7 @@ export function GamePage() {
                     <div aria-live="polite">
                       <p className="font-pixel text-xl font-semibold">{resultText(over)}</p>
                       <p className="text-sm">
-                        {t(`game.termination.${isTermination(over.termination) ? over.termination : 'other'}`)}
+                        {t(terminationKey(over.termination))}
                       </p>
                     </div>
                     <div>

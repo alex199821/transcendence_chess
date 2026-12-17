@@ -10,6 +10,7 @@ import { LobbyPage } from './pages/LobbyPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { SettingsPage } from './pages/SettingsPage'
 import { LoginPage } from './pages/LoginPage'
+import { WatchPage } from './pages/WatchPage'
 
 // Which page to show for which address in the browser.
 export default function App() {
@@ -20,6 +21,7 @@ export default function App() {
         <Route path="/lobby" element={<LobbyPage />} />
         <Route path="/game" element={<GamePage />} />
         <Route path="/local-game" element={<GamePageLocal />} />
+        <Route path="/watch/:gameId" element={<WatchPage />} />
         <Route path="/leaderboard" element={<LeaderboardPage />} />
         <Route path="/friends" element={<FriendsPage />} />
         <Route path="/players" element={<FindPlayersPage />} />

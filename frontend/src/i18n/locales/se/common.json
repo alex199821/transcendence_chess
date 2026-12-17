@@ -125,5 +125,11 @@
       "abandoned": "En spelare lämnade partiet",
       "other": "Partiet är slut"
     }
+  },
+  "watch": {
+    "title": "Tittar på",
+    "toMove": "{{name}} är vid draget",
+    "wins": "{{name}} vinner!",
+    "notLive": "Det här partiet pågår inte längre."
   }
 }
