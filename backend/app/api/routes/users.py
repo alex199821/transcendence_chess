@@ -1,5 +1,6 @@
 from typing import Annotated
 import secrets
+import re
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, status
@@ -30,6 +31,8 @@ async def search_users(
     session: Annotated[AsyncSession, Depends(get_session)],
     search: Annotated[str, Query(max_length=20)] = "",
 ) -> list[UserPublic]:
+    if not re.compile(r"[A-Za-z0-9_-]*").fullmatch(search):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "invalid_search")
     users = await session.scalars(
         select(User)
         .where(User.display_name.icontains(search, autoescape=True))
@@ -83,6 +86,8 @@ async def upload_avatar(
 async def get_user(
     user_id: int, session: Annotated[AsyncSession, Depends(get_session)]
 ) -> UserPublic:
+    if not (1 <= user_id <= 2_147_483_647):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "user_not_found")
     user = await session.get(User, user_id)
     if user is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "user_not_found")

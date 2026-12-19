@@ -38,7 +38,9 @@ async def live_games(session: Annotated[AsyncSession, Depends(get_session)]) -> 
 @router.get("/{game_id}")
 async def get_game(
     game_id: int, session: Annotated[AsyncSession, Depends(get_session)]
-) -> GameDetail:
+) -> GameDetail:    
+    if not (1 <= game_id <= 2_147_483_647):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "game_not_found")
     row = await session.get(Game, game_id)
     if row is None or row.result is None or row.termination is None or row.ended_at is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "game_not_found")

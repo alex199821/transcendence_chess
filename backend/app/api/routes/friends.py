@@ -61,6 +61,8 @@ async def send_friend_request(
     me: Annotated[UserMe, Depends(get_current_user)],
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> FriendRequest:
+    if not (1 <= body.user_id <= 2_147_483_647):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "user_not_found")
     if body.user_id == me.id:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "cannot_add_yourself")
     target = await session.get(User, body.user_id)
@@ -88,6 +90,8 @@ async def accept_friend_request(
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> UserPublic:
     """Accept a request someone sent you. Returns your new friend."""
+    if not (1 <= request_id <= 2_147_483_647):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "friend_request_not_found")
     row = await session.get(Friendship, request_id)
     if row is None or row.to_id != me.id or row.accepted:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "friend_request_not_found")
@@ -103,6 +107,8 @@ async def delete_friend_request(
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> None:
     """Decline a request you got, or cancel one you sent."""
+    if not (1 <= request_id <= 2_147_483_647):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "friend_request_not_found")
     row = await session.get(Friendship, request_id)
     if row is None or me.id not in (row.from_id, row.to_id) or row.accepted:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "friend_request_not_found")
@@ -116,6 +122,8 @@ async def remove_friend(
     me: Annotated[UserMe, Depends(get_current_user)],
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> None:
+    if not (1 <= user_id <= 2_147_483_647):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "user_not_found")
     row = await session.scalar(select(Friendship).where(between(me.id, user_id), Friendship.accepted))
     if row is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "not_friends")

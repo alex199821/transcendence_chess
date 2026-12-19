@@ -20,6 +20,10 @@ async def match_history(
     session: Annotated[AsyncSession, Depends(get_session)],
     page: Annotated[int, Query(ge=1)] = 1,
 ) -> list[GameSummary]:
+    if not (1 <= user_id <= 2_147_483_647):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "user_not_found")
+    if page > 1_000:
+        return []
     if await session.get(User, user_id) is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "user_not_found")
     rows = (
@@ -58,6 +62,8 @@ async def user_stats(
     user_id: int,
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> UserStats:
+    if not (1 <= user_id <= 2_147_483_647):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "user_not_found")
     user = await session.get(User, user_id)
     if user is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "user_not_found")
@@ -104,6 +110,8 @@ async def user_achievements(
     user_id: int,
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> list[Achievement]:
+    if not (1 <= user_id <= 2_147_483_647):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "user_not_found")
     if await session.get(User, user_id) is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "user_not_found")
     rows = (
