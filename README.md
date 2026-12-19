@@ -69,13 +69,14 @@ The HTTPS certificate is self-signed for `localhost`. Browsers will warn once. C
 
 | Command | Effect |
 |---|---|
-| `make` / `make re` | Rebuild and restart the whole stack |
+| `make` | Apply code changes and restart the stack; keeps the database. |
+| `make re` | Wipe containers, local images, and database data, then rebuild from scratch. |
 | `make down` | Stop the stack (data survives) |
 | `make clean` | Stop and delete all containers and volumes (database data lost) |
 | `docker compose restart backend` | Restart the backend (does not reload code; use `make` for that) |
 | `docker compose logs backend --tail 20` | Show recent backend logs |
 | `docker compose exec db psql -U $POSTGRES_USER` | Open a psql shell against the running database |
-| `docker compose exec backend pytest -v` | Run the backend test suite |
+| `make test` | Run the backend test suite |
 
 ### Tests
 
@@ -290,11 +291,11 @@ Five members. Roles were assigned retroactively at evaluation time to reflect wh
 
 | Login | Git handle(s) | Role(s) | Responsibilities |
 |---|---|---|---|
-| mring | mring | Product Owner, Project Manager, Developer | Administrative lead for evaluation and coordination. Project scope and feature prioritisation. Backend: initial chess engine prototype, ELO rating system, match history, user statistics, achievements, leaderboard, and all related tests |
+| mring | maxrmax | Product Owner, Project Manager, Developer | Administrative lead for evaluation and coordination. Project scope and feature prioritisation. Backend: initial chess engine prototype, ELO rating system, match history, user statistics, achievements, leaderboard, and all related tests |
 | auplisas | auplisas, alex199821 | Technical Lead / Architect, Project Manager, Developer | Stack decisions and project structure. Docker, nginx, and Make orchestration. Backend: authentication, user management, friends, socket layer, matchmaking, move validation, game endings, reconnection, spectators. Frontend base (Vite + React scaffold) |
-| mpoplow | mpoplow | Developer, Artist | Frontend: chess board and live game page, drag-and-drop, legal-move highlighting, theming system, local two-player page. All chess piece artwork (`.pixil` sources and `.png` exports) and the default avatar |
-| kmummadi | kmummadi | Developer | Frontend: component library, login and registration forms, SVG icon set, initial lobby page |
-| opetrovs | opetrovs | Developer | Frontend: i18n infrastructure and four language packs, header and account menu, profile, settings, friends, find-players, leaderboard, privacy and terms pages. DeepL translation tooling |
+| mpoplow | Horrjiy | Developer, Artist | Frontend: chess board and live game page, drag-and-drop, legal-move highlighting, theming system, local two-player page. All chess piece artwork (`.pixil` sources and `.png` exports) and the default avatar |
+| kmummadi | Neko-Bytes | Developer | Frontend: component library, login and registration forms, SVG icon set, initial lobby page |
+| opetrovs | sashapetrovskyidev | Developer | Frontend: i18n infrastructure and four language packs, header and account menu, profile, settings, friends, find-players, leaderboard, privacy and terms pages. DeepL translation tooling |
 
 All members are also Developers: every person wrote code that is in production.
 

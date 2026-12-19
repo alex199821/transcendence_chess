@@ -1,7 +1,7 @@
-// Log out on the server (it deletes the login cookie). Never fails: even if the server
-
 import { socket } from "./socket"
 
+
+// Log out on the server (it deletes the login cookie). Never fails: even if the server
 // is not reachable, the caller should leave the logged-in pages afterwards.
 export async function signOut(): Promise<void> {
   try {

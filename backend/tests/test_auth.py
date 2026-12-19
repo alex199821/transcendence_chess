@@ -1,7 +1,7 @@
 import asyncio
 from datetime import UTC, datetime, timedelta
 
-import httpx
+import httpx2
 import jwt
 import pytest
 from sqlalchemy import select
@@ -106,8 +106,8 @@ def test_two_sign_ups_at_the_same_moment(client, second, code):
     The database's unique rule must stop the second one: 409 with the right code, not 500."""
 
     async def send_both():
-        transport = httpx.ASGITransport(app=app)
-        async with httpx.AsyncClient(transport=transport, base_url="https://testserver") as browser:
+        transport = httpx2.ASGITransport(app=app)
+        async with httpx2.AsyncClient(transport=transport, base_url="https://testserver") as browser:
             return await asyncio.gather(
                 browser.post("/api/auth/register", json=NEW_USER),
                 browser.post("/api/auth/register", json={**NEW_USER, **second}),

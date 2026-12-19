@@ -1,4 +1,4 @@
-.PHONY: all up down logs ps clean re
+.PHONY: all up down logs ps clean re test
 
 all: up
 
@@ -20,4 +20,7 @@ ps:
 clean:
 	docker compose down -v --rmi local
 
+test:
+	docker compose exec backend pytest -v
+	
 re: clean up
