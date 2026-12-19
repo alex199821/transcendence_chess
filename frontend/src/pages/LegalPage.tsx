@@ -5,8 +5,8 @@ import { Header } from '../components/Header'
 import { PageHead } from '../components/PageHead'
 import { useLocale } from '../i18n/useLocale'
 
-// When the texts last changed. Update it together with locales/*/legal.json.
-const LAST_UPDATED = '2026-12-01'
+// When each text last changed. Update it together with locales/*/legal.json.
+const LAST_UPDATED = { privacy: '2026-12-17', terms: '2026-12-01' }
 
 type LegalPageProps = {
   document: 'privacy' | 'terms' // which text from locales/*/legal.json
@@ -21,7 +21,7 @@ export function LegalPage({ document }: LegalPageProps) {
   const locale = useLocale()
   const me = useMe({ optional: true }) // logged in: show the tabs; logged out: just the logo
   const sections = t(`${document}.sections`, { returnObjects: true })
-  const date = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(LAST_UPDATED))
+  const date = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(LAST_UPDATED[document]))
 
   return (
     <div className="flex min-h-screen flex-col">

@@ -20,8 +20,8 @@ import { Header } from '../components/Header'
 import { ListRow } from '../components/ListRow'
 import { Panel } from '../components/Panel'
 import { PlayerBar } from '../components/PlayerBar'
-import { Stopwatch } from '../components/Stopwatch'
 import { START_FEN, movePiece, type PieceColor } from '../chess/fen'
+import { terminationKey } from '../chess/termination'
 
 // Where the game is at:
 //   loading = asking the server "am I in a game?"
@@ -38,21 +38,6 @@ type Notice =
   | { kind: 'opponentBack' }
   | { kind: 'network' }
 
-// The ways a game can end that have their own text. Anything else shows "Game over".
-const TERMINATIONS = [
-  'checkmate',
-  'stalemate',
-  'insufficient_material',
-  'seventyfive_moves',
-  'fivefold_repetition',
-  'fifty_moves',
-  'threefold_repetition',
-  'resignation',
-  'abandoned',
-] as const
-type Termination = (typeof TERMINATIONS)[number]
-const isTermination = (value: string): value is Termination => (TERMINATIONS as readonly string[]).includes(value)
-
 // The online game. Everything comes from the game server (backend/app/sockets.py):
 // who plays which color, the position after every move, and the end of the game.
 // We only send our moves; the server checks the rules.
@@ -68,8 +53,6 @@ export function GamePage() {
   const [turn, setTurn] = useState<PieceColor>('white') // whose move it is
   const [over, setOver] = useState<GameOver | null>(null) // how the game ended
   const [notice, setNotice] = useState<Notice | null>(null)
-  const [startedAt, setStartedAt] = useState<number | null>(null) // time of the first move
-  const [stoppedAt, setStoppedAt] = useState<number | null>(null) // time the game ended
   // The last position the server sent. If the server refuses a move, the board goes back to it.
   const serverFen = useRef(START_FEN)
 
@@ -99,12 +82,11 @@ export function GamePage() {
 
   // Listen to the game server while this page is open.
   useEffect(() => {
-    // A new position: draw it. The first move starts the stopwatch.
+    // A new position: draw it.
     function showState(state: GameState) {
       serverFen.current = state.fen
       setFen(state.fen)
       setTurn(state.turn)
-      if (state.last_move !== null) setStartedAt((s) => s ?? Date.now())
     }
 
     // Back in a running game (we asked with rejoin_game): players + position.
@@ -120,8 +102,6 @@ export function GamePage() {
       showState({ game_id: data.game_id, fen: START_FEN, turn: 'white', last_move: null })
       setOver(null)
       setNotice(null)
-      setStartedAt(null)
-      setStoppedAt(null)
       setStatus('playing')
     }
 
@@ -135,7 +115,6 @@ export function GamePage() {
       showState(data)
       setOver(data)
       setStatus('over')
-      setStoppedAt(Date.now())
       setNotice(null)
     }
 
@@ -220,24 +199,24 @@ export function GamePage() {
       <main className="mx-auto w-full max-w-7xl flex-1 p-4 lg:flex lg:min-h-0 lg:items-center lg:p-8 lg:[container-type:size]">
         {/*
           The layout, by area name:
-            Phone:  opponent / board / you / info / friends / fold   (one column, top to bottom)
+            Phone:  opponent / board / you / friends / fold   (one column, top to bottom)
             PC:     left | board | right   (one row)
           On PC the grid is exactly as tall as the board: min(560px, the height of <main>).
           The middle column is just as wide, so the board is a square, and the two side columns
           share the rest equally, so the board stays exactly in the middle.
         */}
         <div
-          className="grid w-full gap-6 [grid-template-areas:'opponent''board''you''info''friends''fold']
+          className="grid w-full grid-cols-[minmax(0,1fr)] gap-6 [grid-template-areas:'opponent''board''you''friends''fold']
             lg:h-[min(560px,100cqh)] lg:grid-cols-[minmax(0,1fr)_min(560px,100cqh)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]
             lg:[grid-template-areas:'left_board_right']"
         >
           {/* LEFT column. `contents` on phones: its children become rows of the grid above
               (so the opponent can be above the board). On PC it's one column: opponent on top,
-              me at the bottom (lined up with the board's top and bottom edge), info box between. */}
-          <div className="contents lg:flex lg:min-h-0 lg:flex-col lg:gap-6 lg:[grid-area:left]">
+              me at the bottom (lined up with the board's top and bottom edge). */}
+          <div className="contents lg:flex lg:min-h-0 lg:flex-col lg:justify-between lg:gap-6 lg:[grid-area:left]">
             {/* The player windows only take the space they need. lg:ml-auto pushes them to the
                 right, next to the board. */}
-            <div className="w-fit [grid-area:opponent] lg:ml-auto">
+            <div className="w-fit max-w-full [grid-area:opponent] lg:ml-auto">
               <PlayerBar
                 name={opponent?.display_name ?? t('game.opponent')}
                 elo={opponent?.elo}
@@ -245,17 +224,7 @@ export function GamePage() {
               />
             </div>
 
-            {/* relative: the stopwatch inside is placed relative to this window. */}
-            <section className="relative h-40 border-3 border-black bg-white p-4 text-sm [grid-area:info] lg:h-auto lg:min-h-0 lg:flex-1">
-              {t('game.infoWindow')}
-              {/* Stopwatch, exactly in the vertical middle of the window, on the right side:
-                  top-1/2 puts its top edge at the middle, -translate-y-1/2 moves it up by half its own height. */}
-              <div className="absolute top-1/2 right-4 -translate-y-1/2">
-                <Stopwatch startedAt={startedAt} stoppedAt={stoppedAt} />
-              </div>
-            </section>
-
-            <div className="w-fit [grid-area:you] lg:ml-auto">
+            <div className="w-fit max-w-full [grid-area:you] lg:ml-auto">
               <PlayerBar
                 name={myPlayer?.display_name ?? me?.display_name ?? ''}
                 elo={myPlayer?.elo ?? me?.elo}
@@ -292,7 +261,7 @@ export function GamePage() {
                 <span aria-hidden className="inline-block transition-transform group-open:rotate-90">
                   ▶
                 </span>
-                {t('game.foldableWindow')}
+                {t('game.controls')}
               </summary>
 
               {/* The game controls: whose turn, Resign, the result. */}
@@ -336,7 +305,7 @@ export function GamePage() {
                     <div aria-live="polite">
                       <p className="font-pixel text-xl font-semibold">{resultText(over)}</p>
                       <p className="text-sm">
-                        {t(`game.termination.${isTermination(over.termination) ? over.termination : 'other'}`)}
+                        {t(terminationKey(over.termination))}
                       </p>
                     </div>
                     <div>

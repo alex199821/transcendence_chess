@@ -15,7 +15,8 @@
     "first_game": { "name": "Första partiet", "description": "Spela klart ditt första parti." },
     "first_win": { "name": "Första vinsten", "description": "Vinn ett parti." },
     "checkmate": { "name": "Schack matt!", "description": "Vinn ett parti med schack matt." },
-    "ten_games": { "name": "Stamgäst", "description": "Spela klart 10 partier." }
+    "ten_games": { "name": "Stamgäst", "description": "Spela klart 10 partier." },
+    "three_in_a_row": { "name": "Hattrick", "description": "Vinn 3 partier i rad." }
   },
   "matchHistory": "Partihistorik",
   "noGames": "Inga avslutade partier än.",

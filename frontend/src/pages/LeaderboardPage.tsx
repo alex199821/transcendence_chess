@@ -55,7 +55,8 @@ export function LeaderboardPage() {
             {entries.length === 0 ? (
               <p className="p-4">{t('empty')}</p>
             ) : (
-              <table className="w-full font-pixel">
+              // table-fixed: never wider than the page, so long names are cut off with "…".
+              <table className="w-full table-fixed font-pixel">
                 <thead>
                   <tr className="flex items-center gap-4 border-b-2 border-black px-4 py-2.5 text-sm text-gray-600">
                     <th className={`${RANK} text-left font-normal`}>

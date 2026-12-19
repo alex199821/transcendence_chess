@@ -24,7 +24,7 @@ export function LobbyPage() {
   const [error, setError] = useState<'' | 'errors.reload' | 'errors.network'>('')
   const navigate = useNavigate()
 
-  // 2. Load the data from the backend once, when the page opens.
+  // 2. Load who I am and my friends once, when the page opens.
   useEffect(() => {
     async function load() {
       try {
@@ -35,27 +35,65 @@ export function LobbyPage() {
         }
         connectSocket() // logged in: now the game server accepts our live connection
         const friendsResponse = await fetch('/api/friends')
-        const gamesResponse = await fetch('/api/games/live')
-        if (!meResponse.ok || !friendsResponse.ok || !gamesResponse.ok) {
+        if (!meResponse.ok || !friendsResponse.ok) {
           setError('errors.reload')
           return
         }
         setMe(await meResponse.json())
         const overview: FriendsOverview = await friendsResponse.json()
         setFriends(overview.friends)
-        setLiveGames(await gamesResponse.json())
       } catch {
         setError('errors.network')
       }
     }
     load()
-    // TODO (later): refresh the live games when the server sends the socket
-    // event "live_games_changed" (needs socket.io-client, see backend/app/sockets.py).
   }, [navigate])
+
+  // 3. The live games list: load it now, and again every time the server says it changed.
+  useEffect(() => {
+    let active = true // false once we left the page: then late answers are ignored
+    let latest = 0 // number of the newest request: an older answer that comes late is ignored
+
+    async function loadLiveGames() {
+      const request = ++latest
+      try {
+        const response = await fetch('/api/games/live')
+        if (!active || request !== latest) return
+        if (!response.ok) {
+          setError('errors.reload')
+          return
+        }
+        const games: LiveGame[] = await response.json()
+        if (active && request === latest) setLiveGames(games)
+      } catch {
+        if (active) setError('errors.network')
+      }
+    }
+
+    // Join the lobby room on every (re)connect: when the connection drops, the server
+    // forgets the room, and we may have missed changes meanwhile, so load the list again too.
+    function onConnect() {
+      socket.emit('join_lobby')
+      loadLiveGames()
+    }
+
+    socket.on('connect', onConnect)
+    socket.on('live_games_changed', loadLiveGames)
+    if (socket.connected) onConnect() // already connected (came from another page)
+    else loadLiveGames() // not connected yet: show the list now, onConnect joins the room later
+
+    // Leaving the page: stop the updates.
+    return () => {
+      active = false
+      socket.off('connect', onConnect)
+      socket.off('live_games_changed', loadLiveGames)
+      if (socket.connected) socket.emit('leave_lobby')
+    }
+  }, [])
 
   const onlineFriends = friends.filter((friend) => friend.online)
 
-  // 3. What it shows.
+  // 4. What it shows.
   return (
     <div className="flex min-h-screen flex-col">
       <Header username={me?.display_name} picture={me?.avatar_url} />
@@ -86,10 +124,18 @@ export function LobbyPage() {
 
         <Panel title={t('liveGames.title')}>
           {liveGames.length === 0 && <p>{t('liveGames.none')}</p>}
-          {/* TODO (Game page teammate): pass onAction to show the Watch button and open the game. */}
-          {liveGames.map((game) => (
-            <ListRow key={game.id} type="live-game" data={game} />
-          ))}
+          {liveGames.map((game) => {
+            // My own game: I play it, so the button takes me back to it instead of watching.
+            const mine = me !== null && (game.white.id === me.id || game.black.id === me.id)
+            return (
+              <ListRow
+                key={game.id}
+                type="live-game"
+                data={game}
+                onAction={() => navigate(mine ? '/game' : `/watch/${game.id}`)}
+              />
+            )
+          })}
         </Panel>
       </main>
 
@@ -183,16 +229,15 @@ function PlayBox() {
 
 // ---------------------------------------------------------------------------
 // The "Play offline" box, same look as the Play box: a game on this device,
-// either two people at one board ("Local") or against the computer ("Versus Bot").
+// two people at one board.
 // ---------------------------------------------------------------------------
 function OfflineBox() {
   const { t } = useTranslation('lobby')
-    const navigate = useNavigate()
+  const navigate = useNavigate()
 
   function playLocal() {
     navigate('/local-game')
   }
-  function playBot() {}
 
   return (
     <section className="flex flex-col gap-4 border-3 border-black bg-yellow-100 p-6">
@@ -204,12 +249,9 @@ function OfflineBox() {
         </div>
       </div>
       <p className="text-sm">{t('offlineText')}</p>
-      <div className="flex flex-wrap gap-4">
+      <div>
         <Button variant="primary" icon="friends" onClick={playLocal}>
           {t('local')}
-        </Button>
-        <Button variant="secondary" onClick={playBot}>
-          {t('versusBot')}
         </Button>
       </div>
     </section>

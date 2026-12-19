@@ -40,7 +40,7 @@ export function ListRow(props: ListRowProps) {
     return (
       <div className="flex flex-wrap items-center gap-3 border-b-2 border-black px-3 py-2 last:border-b-0">
         <Avatar username={props.data.display_name} src={props.data.avatar_url} size="s" />
-        <div className="flex min-w-50 flex-1 flex-col gap-1">
+        <div className="flex min-w-48 flex-1 flex-col gap-1 wrap-anywhere">
           <p className="font-pixel font-medium">{props.data.display_name}</p>
           <p className="flex items-center gap-1 font-pixel text-sm text-gray-600">
             <StatusDot status={status} />
@@ -79,11 +79,11 @@ export function ListRow(props: ListRowProps) {
   }
 
   return (
-    <div className="flex items-center gap-3 border-b-2 border-black py-2">
+    <div className="flex flex-wrap items-center gap-3 border-b-2 border-black py-2">
       {props.type === 'friend' && (
         <>
           <Avatar username={props.data.display_name} src={props.data.avatar_url} size="s" status={props.data.online ? 'online' : 'offline'} />
-          <div className="flex-1">
+          <div className="min-w-0 flex-1 wrap-anywhere">
             <p className="font-pixel font-semibold">{props.data.display_name}</p>
             <p className="text-sm text-gray-600">{t(props.data.online ? 'status.online' : 'status.offline')}</p>
           </div>
@@ -98,7 +98,8 @@ export function ListRow(props: ListRowProps) {
       {props.type === 'live-game' && (
         <>
           <ResultTag result="live" />
-          <div className="flex-1">
+          {/* min-w-36: when less room is left (phones), the Watch button goes on its own line. */}
+          <div className="min-w-36 flex-1 wrap-anywhere">
             <p className="font-pixel font-semibold">
               {t('games.versus', { white: props.data.white.display_name, black: props.data.black.display_name })}
             </p>

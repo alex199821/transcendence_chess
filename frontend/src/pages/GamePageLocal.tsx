@@ -8,7 +8,6 @@ import { Header } from '../components/Header'
 import { ListRow } from '../components/ListRow'
 import { Panel } from '../components/Panel'
 import { PlayerBar } from '../components/PlayerBar'
-import { Stopwatch } from '../components/Stopwatch'
 import { START_FEN, movePiece, type PieceColor } from '../chess/fen'
 
 // How long the flip takes: half to turn the board on its edge, half to turn it back flat.
@@ -28,7 +27,6 @@ export function GamePageLocal() {
   const [me, setMe] = useState<UserPublic | null>(null) // null = not loaded yet
   const [friends, setFriends] = useState<UserPublic[]>([])
   const [fen, setFen] = useState(START_FEN)
-  const [startedAt, setStartedAt] = useState<number | null>(null) // time of the first move, null = no move yet
   const [turn, setTurn] = useState<PieceColor>('white') // whose move it is = whose side is at the bottom
   const [flipping, setFlipping] = useState(false) // true during the flip: no clicking then
   const boardRef = useRef<HTMLDivElement>(null)
@@ -60,7 +58,6 @@ export function GamePageLocal() {
 
   async function handleMove(uci: string) {
     setFen(movePiece(fen, uci))
-    if (startedAt === null) setStartedAt(Date.now()) // the first move starts the stopwatch
 
     const next = turn === 'white' ? 'black' : 'white'
     setFlipping(true)
@@ -102,38 +99,28 @@ export function GamePageLocal() {
       <main className="mx-auto w-full max-w-7xl flex-1 p-4 lg:flex lg:min-h-0 lg:items-center lg:p-8 lg:[container-type:size]">
         {/*
           The layout, by area name:
-            Phone:  opponent / board / you / info / friends / fold   (one column, top to bottom)
+            Phone:  opponent / board / you / friends   (one column, top to bottom)
             PC:     left | board | right   (one row)
           On PC the grid is exactly as tall as the board: min(560px, the height of <main>).
           The middle column is just as wide, so the board is a square, and the two side columns
           share the rest equally, so the board stays exactly in the middle.
         */}
         <div
-          className="grid w-full gap-6 [grid-template-areas:'opponent''board''you''info''friends''fold']
+          className="grid w-full grid-cols-[minmax(0,1fr)] gap-6 [grid-template-areas:'opponent''board''you''friends']
             lg:h-[min(560px,100cqh)] lg:grid-cols-[minmax(0,1fr)_min(560px,100cqh)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]
             lg:[grid-template-areas:'left_board_right']"
         >
           {/* LEFT column. `contents` on phones: its children become rows of the grid above
               (so the opponent can be above the board). On PC it's one column: opponent on top,
-              me at the bottom (lined up with the board's top and bottom edge), info box between. */}
-          <div className="contents lg:flex lg:min-h-0 lg:flex-col lg:gap-6 lg:[grid-area:left]">
+              me at the bottom (lined up with the board's top and bottom edge). */}
+          <div className="contents lg:flex lg:min-h-0 lg:flex-col lg:justify-between lg:gap-6 lg:[grid-area:left]">
             {/* The player windows only take the space they need. lg:ml-auto pushes them to the
                 right, next to the board. */}
-            <div className="w-fit [grid-area:opponent] lg:ml-auto">
+            <div className="w-fit max-w-full [grid-area:opponent] lg:ml-auto">
               {topPlayer}
             </div>
 
-            {/* relative: the stopwatch inside is placed relative to this window. */}
-            <section className="relative h-40 border-3 border-black bg-white p-4 text-sm [grid-area:info] lg:h-auto lg:min-h-0 lg:flex-1">
-              {t('game.infoWindow')}
-              {/* Stopwatch, exactly in the vertical middle of the window, on the right side:
-                  top-1/2 puts its top edge at the middle, -translate-y-1/2 moves it up by half its own height. */}
-              <div className="absolute top-1/2 right-4 -translate-y-1/2">
-                <Stopwatch startedAt={startedAt} />
-              </div>
-            </section>
-
-            <div className="w-fit [grid-area:you] lg:ml-auto">
+            <div className="w-fit max-w-full [grid-area:you] lg:ml-auto">
               {bottomPlayer}
             </div>
           </div>
@@ -147,10 +134,10 @@ export function GamePageLocal() {
             <Board fen={fen} myColor={turn} orientation={turn} onMove={handleMove} />
           </div>
 
-          {/* RIGHT column: friends on top, the foldable window fills the rest down to the board's bottom edge. */}
+          {/* RIGHT column: online friends. */}
           <div className="contents lg:flex lg:min-h-0 lg:flex-col lg:gap-6 lg:[grid-area:right]">
             {/* A long friends list scrolls inside its box instead of the page. */}
-            <div className="[grid-area:friends] lg:max-h-1/2 lg:shrink-0 lg:overflow-y-auto">
+            <div className="[grid-area:friends] lg:max-h-full lg:overflow-y-auto">
               <Panel title={t('friends.online')}>
                 {onlineFriends.length === 0 && <p>{t('friends.noneOnline')}</p>}
                 {/* TODO (later): pass onAction to show the Challenge button, once the backend can send challenges. */}
@@ -159,20 +146,6 @@ export function GamePageLocal() {
                 ))}
               </Panel>
             </div>
-
-            {/* <details> is the browser's own fold-out box: click the title to open or close it. */}
-            <details
-              open
-              className="group flex flex-col border-3 border-black bg-white [grid-area:fold] lg:min-h-0 lg:open:flex-1"
-            >
-              <summary className="flex cursor-pointer list-none items-center gap-3 bg-black px-4 py-2 font-pixel text-xl/7 font-semibold text-white [&::-webkit-details-marker]:hidden">
-                <span aria-hidden className="inline-block transition-transform group-open:rotate-90">
-                  ▶
-                </span>
-                {t('game.foldableWindow')}
-              </summary>
-              <div className="h-40 p-4 lg:h-auto">{/* content comes later */}</div>
-            </details>
           </div>
         </div>
       </main>

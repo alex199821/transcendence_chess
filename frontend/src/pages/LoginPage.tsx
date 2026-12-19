@@ -6,6 +6,7 @@ import { Footer } from '../components/Footer'
 import { Header } from '../components/Header'
 import { Input } from '../components/Input'
 import { useNavigate } from 'react-router'
+import { setLoggedInFlag } from '../api/loggedInFlag'
 import Board from '../components/Board'
 import { START_FEN, movePiece } from '../chess/fen'
 
@@ -90,6 +91,7 @@ function LoginForm() {
       })
       if (response.ok) {
         // Logged in: the server has set a cookie. Go to the Lobby page.
+        setLoggedInFlag(true)
         navigate('/lobby')
       } else if (response.status === 401) {
         setError('errors.wrongCredentials')
@@ -174,6 +176,7 @@ function RegisterForm() {
       })
       if (response.ok) {
         // Registered and logged in (the server sets the cookie). Go to the Lobby.
+        setLoggedInFlag(true)
         navigate('/lobby')
       } else if (response.status === 409) {
         // 409 = taken. The backend says which: {"detail": "email_taken"} or "display_name_taken".

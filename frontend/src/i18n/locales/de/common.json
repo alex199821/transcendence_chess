@@ -95,8 +95,7 @@
   },
   "game": {
     "opponent": "Gegner",
-    "infoWindow": "Platzhalter-Fenster",
-    "foldableWindow": "Platzhalter-Fenster zum Einklappen",
+    "controls": "Partie",
     "loading": "Spiel wird geladen…",
     "notInGame": "Du spielst gerade kein Spiel. Such dir eins in der Lobby.",
     "backToLobby": "Zurück zur Lobby",
@@ -125,5 +124,11 @@
       "abandoned": "Ein Spieler hat das Spiel verlassen",
       "other": "Spiel vorbei"
     }
+  },
+  "watch": {
+    "title": "Zuschauen",
+    "toMove": "{{name}} ist am Zug",
+    "wins": "{{name}} gewinnt!",
+    "notLive": "Dieses Spiel läuft nicht mehr."
   }
 }

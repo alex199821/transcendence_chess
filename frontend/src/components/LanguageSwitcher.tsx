@@ -37,12 +37,15 @@ export function LanguageSwitcher() {
         aria-label={t('language.current', { name: LANGUAGES[current].name })}
         onClick={() => setOpen(!open)}
         // Open: yellow, like the chosen language in the list. Closed: white, black on hover (like the buttons).
-        className={`${open ? 'bg-yellow-400' : 'bg-white hover:bg-black hover:text-white'} flex items-center gap-2 border-3 border-black px-2 py-1 font-pixel font-medium shadow-pixel-sm
+        className={`${open ? 'bg-yellow-400' : 'bg-white hover:bg-black hover:text-white'} flex items-center gap-1 border-3 md:gap-2 border-black px-2 py-1 font-pixel font-medium shadow-pixel-sm
           focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-400`}
       >
         <LanguageIcon code={current} />
         {current.toUpperCase()}
-        <GlobeIcon />
+        {/* No globe on phones: the header has no room for it. */}
+        <span className="hidden md:block">
+          <GlobeIcon />
+        </span>
       </button>
       {open && (
         <ul aria-label={t('language.label')} className="absolute right-0 z-10 mt-1 w-44 border-2 border-black bg-white font-pixel">
