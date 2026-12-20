@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
-import type { FriendsOverview, UserPublic } from '../api/types'
+import type { ChessMoveResult, FriendsOverview, UserPublic } from '../api/types'
+import { Alert } from '../components/Alert'
 import Board from '../components/Board'
 import { Footer } from '../components/Footer'
 import { Header } from '../components/Header'
 import { ListRow } from '../components/ListRow'
 import { Panel } from '../components/Panel'
 import { PlayerBar } from '../components/PlayerBar'
-import { START_FEN, movePiece, type PieceColor } from '../chess/fen'
+import { START_FEN, type PieceColor } from '../chess/fen'
 
 const FLIP_HALF_MS = 300
 const PAUSE_BEFORE_FLIP_MS = 250
@@ -24,6 +25,7 @@ export function GamePageLocal() {
   const [fen, setFen] = useState(START_FEN)
   const [turn, setTurn] = useState<PieceColor>('white')
   const [flipping, setFlipping] = useState(false)
+  const [notice, setNotice] = useState<string | null>(null)
   const boardRef = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
 
@@ -50,13 +52,31 @@ export function GamePageLocal() {
   const onlineFriends = friends.filter((friend) => friend.online)
 
   async function handleMove(uci: string) {
-    setFen(movePiece(fen, uci))
-
-    const next = turn === 'white' ? 'black' : 'white'
     setFlipping(true)
-    await wait(PAUSE_BEFORE_FLIP_MS)
-    await flipBoard(() => setTurn(next))
-    setFlipping(false)
+    setNotice(null)
+    try {
+      const response = await fetch('/api/chess/move', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fen, uci }),
+      })
+      if (response.status === 422) {
+        setNotice(t('game.rejected.illegal_move'))
+        return
+      }
+      if (!response.ok) {
+        setNotice(t('errors.network'))
+        return
+      }
+      const data: ChessMoveResult = await response.json()
+      setFen(data.fen)
+      await wait(PAUSE_BEFORE_FLIP_MS)
+      await flipBoard(() => setTurn(data.turn))
+    } catch {
+      setNotice(t('errors.network'))
+    } finally {
+      setFlipping(false)
+    }
   }
 
   async function flipBoard(swap: () => void) {
@@ -80,6 +100,12 @@ export function GamePageLocal() {
     <div className="flex min-h-screen flex-col lg:h-dvh lg:min-h-0">
       <Header username={me?.display_name} picture={me?.avatar_url} />
 
+      {notice && (
+        <div className="fixed top-4 left-1/2 z-50 -translate-x-1/2">
+          <Alert type="warning" message={notice} />
+        </div>
+      )}
+
       <main className="mx-auto w-full max-w-7xl flex-1 p-4 lg:flex lg:min-h-0 lg:items-center lg:p-8 lg:[container-type:size]">
         <div
           className="grid w-full grid-cols-[minmax(0,1fr)] gap-6 [grid-template-areas:'opponent''board''you''friends']
@@ -100,7 +126,7 @@ export function GamePageLocal() {
             ref={boardRef}
             className={`mx-auto w-full max-w-[560px] [grid-area:board] lg:size-full ${flipping ? 'pointer-events-none' : ''}`}
           >
-            <Board fen={fen} myColor={turn} orientation={turn} onMove={handleMove} ruleless />
+            <Board fen={fen} myColor={turn} orientation={turn} onMove={handleMove} />
           </div>
 
           <div className="contents lg:flex lg:min-h-0 lg:flex-col lg:gap-6 lg:[grid-area:right]">

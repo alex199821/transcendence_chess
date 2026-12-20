@@ -229,7 +229,7 @@ function PlayBox() {
 
 // ---------------------------------------------------------------------------
 // The "Play offline" box, same look as the Play box: a game on this device,
-// two people at one board. No move validation
+// two people at one board.
 // ---------------------------------------------------------------------------
 function OfflineBox() {
   const { t } = useTranslation('lobby')

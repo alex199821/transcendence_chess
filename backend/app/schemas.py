@@ -147,3 +147,14 @@ class LeaderboardEntry(BaseModel):
     wins: int
     losses: int
     draws: int
+
+# -------- local move validaiton --------
+class ChessMoveRequest(RequestBody):
+    fen: str = Field(max_length=200)
+    uci: str = Field(max_length=5)
+
+
+class ChessMoveResponse(BaseModel):
+    fen: str
+    turn: str
+    check: bool
