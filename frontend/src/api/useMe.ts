@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { mayBeLoggedIn, setLoggedInFlag } from './loggedInFlag'
+import { connectSocket } from './socket'
 import type { UserMe } from './types'
 
 // Who is logged in, for pages that need it (header avatar, "You" in lists).
@@ -21,6 +22,7 @@ export function useMe({ optional = false } = {}): UserMe | null {
           if (!optional) navigate('/')
         } else if (response.ok) {
           setLoggedInFlag(true)
+          connectSocket() // logged in: open the live connection, so friends see me online on every page
           if (active) setMe(await response.json())
         }
       })

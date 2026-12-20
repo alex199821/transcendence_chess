@@ -39,6 +39,9 @@ leave_timers: dict[int, asyncio.Task] = {}
 def is_online(user_id: int) -> bool:
     return user_id in connections
 
+async def tell_everyone(user_id: int) -> None:
+    """Tell every connected user whether this user is online now, so their pages update without a reload."""
+    await sio.emit("player_status", {"user_id": user_id, "online": is_online(user_id)})
 
 def player_info(user: User) -> dict:
     return {"id": user.id, "display_name": user.display_name, "elo": user.elo}
@@ -75,7 +78,10 @@ async def connect(sid, environ, auth):
 
     await sio.save_session(sid, {"user_id": user_id})
     await sio.enter_room(sid, f"user:{user_id}")
+    first_tab = user_id not in connections
     connections.setdefault(user_id, set()).add(sid)
+    if first_tab:
+        await tell_everyone(user_id)
     if stop_leave_timer(user_id):  # was gone from a game and came back in time
         game = game_of(user_id)
         await sio.emit("opponent_back", {}, room=f"user:{other_player(game, user_id)}")
@@ -86,6 +92,7 @@ async def disconnect(sid):
     connections[user_id].discard(sid)
     if not connections[user_id]:
         del connections[user_id]
+        await tell_everyone(user_id)
         if user_id in queue:
             queue.remove(user_id)
         game = game_of(user_id)

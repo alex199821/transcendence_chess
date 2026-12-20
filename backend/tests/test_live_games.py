@@ -39,6 +39,7 @@ def test_state_of_a_new_game():
         "fen": chess.STARTING_FEN,
         "turn": "white",
         "last_move": None,
+        "check": False,
     }
 
 

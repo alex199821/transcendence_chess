@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
+import { usePlayerStatus, withStatus } from '../api/playerStatus'
 import {
   connectSocket,
   socket,
@@ -45,6 +46,7 @@ export function GamePage() {
   const { t } = useTranslation()
   const [me, setMe] = useState<UserPublic | null>(null) // null = not loaded yet
   const [friends, setFriends] = useState<UserPublic[]>([])
+  usePlayerStatus((status) => setFriends((list) => withStatus(list, status)))
   const navigate = useNavigate()
 
   const [status, setStatus] = useState<Status>('loading')

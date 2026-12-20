@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
+import { usePlayerStatus } from '../api/playerStatus'
 import { connectionWith, sendFriendRequest } from '../api/friends'
 import type { Achievement, FriendsOverview, GameSummary, UserPublic, UserStats } from '../api/types'
 import { useMe } from '../api/useMe'
@@ -61,6 +62,7 @@ function Profile() {
   const [error, setError] = useState<PageError>('') // a translation key, '' = no error
   const [busy, setBusy] = useState(false) // true while a button's request is running
   const [version, setVersion] = useState(0) // +1 = load my friends again
+  usePlayerStatus((status) => setUser((u) => (u && u.id === status.user_id ? { ...u, online: status.online } : u)))
 
   // Everything about the player, at once.
   useEffect(() => {
@@ -121,7 +123,7 @@ function Profile() {
     }
   }
 
-  // The server counts a player online only while a game connection is open; I am here, so I am online.
+  // My own connection may not be open yet when the profile loads, but I am here, so I am online.
   const status = isMe || user?.online ? 'online' : 'offline'
   const count = new Intl.NumberFormat(locale)
 

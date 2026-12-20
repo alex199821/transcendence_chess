@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { usePlayerStatus, withStatus } from '../api/playerStatus'
 import type { FriendsOverview } from '../api/types'
 import { useMe } from '../api/useMe'
 import { Alert } from '../components/Alert'
@@ -21,6 +22,7 @@ export function FriendsPage() {
   const [error, setError] = useState<FormError>('') // a translation key, '' = no error
   const [busy, setBusy] = useState(false) // true while a button's request is running
   const [version, setVersion] = useState(0) // +1 = load the lists again
+  usePlayerStatus((status) => setOverview((o) => o && { ...o, friends: withStatus(o.friends, status) }))
 
   useEffect(() => {
     async function load() {

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { usePlayerStatus, withStatus } from '../api/playerStatus'
 import { connectionWith, sendFriendRequest } from '../api/friends'
 import type { FriendsOverview, UserPublic } from '../api/types'
 import { useMe } from '../api/useMe'
@@ -25,6 +26,7 @@ export function FindPlayersPage() {
   const [error, setError] = useState<PageError>('') // a translation key, '' = no error
   const [busy, setBusy] = useState(false) // true while "Add friend" is being sent
   const [version, setVersion] = useState(0) // +1 = load the friends again
+  usePlayerStatus((status) => setPlayers((list) => list && withStatus(list, status)))
 
   // Search as you type: wait until the user stops typing for a moment, then ask the server.
   useEffect(() => {

@@ -38,6 +38,9 @@ export type MoveRejected = { reason: 'not_in_game' | 'not_your_turn' | 'illegal_
 export type Watching = GameResumed
 export type WatchRejected = { reason: 'game_not_live' }
 
+// A player came online or went offline (opened their first tab / closed their last one).
+export type PlayerStatus = { user_id: number; online: boolean }
+
 type ServerEvents = {
   game_started: (data: GameStarted) => void
   game_resumed: (data: GameResumed) => void
@@ -49,6 +52,7 @@ type ServerEvents = {
   watching: (data: Watching) => void // answer to watch_game: we now follow this game
   watch_rejected: (data: WatchRejected) => void // answer to watch_game: the game is not running
   live_games_changed: () => void // a game started or ended (only sent to sockets in the lobby room)
+  player_status: (data: PlayerStatus) => void // sent to everyone when a player comes online or goes offline
 }
 
 // --- What we send ---
@@ -66,6 +70,8 @@ type ClientEvents = {
 
 export const socket: Socket<ServerEvents, ClientEvents> = io({ autoConnect: false })
 
+// active = connected, or still connecting. Checking only `connected` is not enough: a second
+// connect() while the first is still connecting sends the server a second handshake.
 export function connectSocket() {
-  if (!socket.connected) socket.connect()
+  if (!socket.active) socket.connect()
 }

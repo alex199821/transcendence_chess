@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
+import { usePlayerStatus, withStatus } from '../api/playerStatus'
 import { connectSocket, socket } from '../api/socket'
 import type { FriendsOverview, LiveGame, UserPublic } from '../api/types'
 import { pieceImage } from '../chess/pieceImages'
@@ -19,6 +20,7 @@ export function LobbyPage() {
   // 1. The page's memory. It starts empty and is filled by load() below.
   const [me, setMe] = useState<UserPublic | null>(null) // null = not loaded yet
   const [friends, setFriends] = useState<UserPublic[]>([])
+  usePlayerStatus((status) => setFriends((list) => withStatus(list, status)))
   const [liveGames, setLiveGames] = useState<LiveGame[]>([])
   // A translation key, so the message follows the language ('' = no error).
   const [error, setError] = useState<'' | 'errors.reload' | 'errors.network'>('')

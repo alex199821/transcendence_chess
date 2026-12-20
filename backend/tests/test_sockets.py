@@ -29,7 +29,16 @@ class Tab:
         sid = json.loads(client.get(SOCKET_URL, headers=self.headers).text[1:])["sid"]
         self.url = f"{SOCKET_URL}&sid={sid}"
         self.send("40")
-        self.answer = self.read()
+        # One reply can hold several messages, separated by \x1e, and "player_status" news can come
+        # before the answer to "40". Keep everything that is not the answer for receive().
+        self.inbox = []
+        while True:
+            packets = self.read().split("\x1e")
+            answers = [p for p in packets if p.startswith(("40", "44"))]  # connected / refused
+            self.inbox += [p for p in packets if p not in answers]
+            if answers:
+                self.answer = answers[0]
+                break
 
     def send(self, packet):
         self.client.post(self.url, content=packet, headers=self.headers)
@@ -41,10 +50,19 @@ class Tab:
     def emit(self, event, *data):
         self.send("42" + json.dumps([event, *data]))
 
-    def receive(self):
-        """Wait for the next event. Returns (name, data)."""
-        message = json.loads(self.read()[2:])  # ["event"] or ["event", data]
-        return message[0], (message[1] if len(message) > 1 else None)
+    def receive(self, wanted=lambda event: event[0] != "player_status"):
+        """Wait for the next event we want. Returns (name, data).
+
+        By default it skips "player_status" (someone came online or left): everyone gets those,
+        and most tests are about something else.
+        """
+        while True:
+            if not self.inbox:
+                self.inbox = self.read().split("\x1e")
+            message = json.loads(self.inbox.pop(0)[2:])  # ["event"] or ["event", data]
+            event = message[0], (message[1] if len(message) > 1 else None)
+            if wanted(event):
+                return event
 
     def close(self):
         self.send("41")
@@ -110,6 +128,35 @@ def test_online_until_the_last_tab_closes(client):
     assert sockets.is_online(tab1.user_id)
     tab2.close()
     assert wait_until(lambda: not sockets.is_online(tab1.user_id))
+
+
+# ---------- everyone sees who is online ----------
+
+def news_about(listener, user_tab):
+    """The next "player_status" that `listener` gets about `user_tab`'s user."""
+    _, data = listener.receive(lambda event: event[0] == "player_status" and event[1]["user_id"] == user_tab.user_id)
+    return data["online"]
+
+
+def test_everyone_sees_you_come_online_and_leave(client):
+    ann = Tab(client, new_user(client, "ann"))
+    bob = Tab(client, new_user(client, "bob"))  # not ann's friend: ann still hears it
+    assert news_about(ann, bob) is True
+    bob.close()  # logging out closes the socket too
+    assert news_about(ann, bob) is False
+
+
+def test_only_the_first_and_last_tab_count(client):
+    ann = Tab(client, new_user(client, "ann"))
+    bob_token = new_user(client, "bob")
+    bob1 = Tab(client, bob_token)
+    assert news_about(ann, bob1) is True
+    bob2 = Tab(client, bob_token)  # a second tab: nothing new for ann
+    bob1.close()  # one tab left: bob is still online
+    assert wait_until(lambda: len(sockets.connections[bob1.user_id]) == 1)
+    bob2.close()
+    # had the second tab or the first close sent something, ann would get that "True" first
+    assert news_about(ann, bob1) is False
 
 
 # ---------- matchmaking ----------
