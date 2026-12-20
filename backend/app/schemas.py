@@ -158,3 +158,5 @@ class ChessMoveResponse(BaseModel):
     fen: str
     turn: str
     check: bool
+    result: str | None = None
+    termination: str | None = None

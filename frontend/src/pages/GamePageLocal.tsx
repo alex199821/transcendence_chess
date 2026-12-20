@@ -10,6 +10,7 @@ import { ListRow } from '../components/ListRow'
 import { Panel } from '../components/Panel'
 import { PlayerBar } from '../components/PlayerBar'
 import { START_FEN, type PieceColor } from '../chess/fen'
+import { terminationKey } from '../chess/termination'
 
 const FLIP_HALF_MS = 300
 const PAUSE_BEFORE_FLIP_MS = 250
@@ -25,6 +26,7 @@ export function GamePageLocal() {
   const [fen, setFen] = useState(START_FEN)
   const [turn, setTurn] = useState<PieceColor>('white')
   const [check, setCheck] = useState(false)
+  const [over, setOver] = useState<{ result: string; termination: string } | null>(null)
   const [flipping, setFlipping] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const boardRef = useRef<HTMLDivElement>(null)
@@ -72,6 +74,11 @@ export function GamePageLocal() {
       const data: ChessMoveResult = await response.json()
       setFen(data.fen)
       setCheck(data.check)
+      if (data.result !== null && data.termination !== null) {
+        setTurn(data.turn)
+        setOver({ result: data.result, termination: data.termination })
+        return
+      }
       await wait(PAUSE_BEFORE_FLIP_MS)
       await flipBoard(() => setTurn(data.turn))
     } catch {
@@ -126,9 +133,17 @@ export function GamePageLocal() {
 
           <div className="relative mx-auto w-full max-w-[560px] [grid-area:board] lg:size-full">
             <div ref={boardRef} className={flipping ? 'pointer-events-none' : ''}>
-              <Board fen={fen} myColor={turn} orientation={turn} onMove={handleMove} />
+              <Board fen={fen} myColor={turn} orientation={turn} disabled={over !== null} onMove={handleMove} />
             </div>
-            {check && (
+            {over && (
+              <p
+                aria-live="polite"
+                className="pointer-events-none absolute top-2 left-1/2 z-10 -translate-x-1/2 rounded bg-black/80 px-3 py-1 font-pixel text-white"
+              >
+                {t(terminationKey(over.termination))}
+              </p>
+            )}
+            {check && over === null && (
               <p
                 aria-live="polite"
                 className="pointer-events-none absolute top-2 left-1/2 z-10 -translate-x-1/2 rounded bg-black/80 px-3 py-1 font-pixel text-white"

@@ -41,4 +41,10 @@ export type UserStats = { wins: number; losses: number; draws: number; elo: numb
 // unlocked_at: null = not unlocked yet. `code` is fixed (e.g. "first_win"); name and description are English.
 export type Achievement = { code: string; name: string; description: string; unlocked_at: string | null }
 
-export type ChessMoveResult = { fen: string; turn: 'white' | 'black'; check: boolean }
+export type ChessMoveResult = {
+  fen: string
+  turn: 'white' | 'black'
+  check: boolean
+  result: '1-0' | '0-1' | '1/2-1/2' | null
+  termination: string | null
+}
