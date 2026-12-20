@@ -79,6 +79,13 @@ function toPlacement(position: (Piece | null)[][]): string {
   return rows.join('/')
 }
 
+const PROMO_TYPES: Record<string, PieceType> = {
+  q: 'queen',
+  r: 'rook',
+  b: 'bishop',
+  n: 'knight',
+}
+
 // TEMPORARY, for testing without the server: moves a piece and returns the new FEN.
 // No chess rules! Later the server does the move and sends us the new FEN.
 export function movePiece(fen: string, uci: string): string {
@@ -88,7 +95,7 @@ export function movePiece(fen: string, uci: string): string {
 
   let piece = position[fromRow][fromCol]
   if (piece !== null && uci.length === 5) {
-    piece = { color: piece.color, type: 'queen' } // promotion: the pawn becomes a queen
+    piece = { color: piece.color, type: PROMO_TYPES[uci[4]] ?? 'queen' }
   }
   position[toRow][toCol] = piece // whatever stood there is replaced (= captured)
   position[fromRow][fromCol] = null

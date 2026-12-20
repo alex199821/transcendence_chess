@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import {
@@ -20,7 +20,7 @@ import { Header } from '../components/Header'
 import { ListRow } from '../components/ListRow'
 import { Panel } from '../components/Panel'
 import { PlayerBar } from '../components/PlayerBar'
-import { START_FEN, movePiece, type PieceColor } from '../chess/fen'
+import { START_FEN, type PieceColor } from '../chess/fen'
 import { terminationKey } from '../chess/termination'
 
 // Where the game is at:
@@ -53,8 +53,6 @@ export function GamePage() {
   const [turn, setTurn] = useState<PieceColor>('white') // whose move it is
   const [over, setOver] = useState<GameOver | null>(null) // how the game ended
   const [notice, setNotice] = useState<Notice | null>(null)
-  // The last position the server sent. If the server refuses a move, the board goes back to it.
-  const serverFen = useRef(START_FEN)
 
   // Load who is logged in, once, when the page opens.
   useEffect(() => {
@@ -84,7 +82,6 @@ export function GamePage() {
   useEffect(() => {
     // A new position: draw it.
     function showState(state: GameState) {
-      serverFen.current = state.fen
       setFen(state.fen)
       setTurn(state.turn)
     }
@@ -118,9 +115,9 @@ export function GamePage() {
       setNotice(null)
     }
 
-    // The server refused our move: put the piece back.
+    // The server refused our move: show the reason. The board never moved (moves are sent
+    // only), so there is nothing to undo.
     function onMoveRejected(data: MoveRejected) {
-      setFen(serverFen.current)
       setNotice({ kind: 'rejected', reason: data.reason })
     }
 
@@ -165,10 +162,7 @@ export function GamePage() {
   const opponent = players?.[myColor === 'white' ? 'black' : 'white']
   const myTurn = status === 'playing' && turn === myColor
 
-  // Our move: show it right away, and send it to the server. The server answers with the
-  // new position for both players (or move_rejected, then the piece goes back).
   function handleMove(uci: string) {
-    setFen(movePiece(fen, uci))
     socket.emit('move', uci)
   }
 
