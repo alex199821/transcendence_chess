@@ -81,9 +81,7 @@
   },
   "games": {
     "versus": "{{white}} vs {{black}}",
-    "against": "vs {{name}}",
-    "progress_one": "Move {{move}}, {{count}} watching",
-    "progress_other": "Move {{move}}, {{count}} watching"
+    "against": "vs {{name}}"
   },
   "friends": {
     "online": "Online friends",

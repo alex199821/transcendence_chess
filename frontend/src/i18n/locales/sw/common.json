@@ -80,9 +80,7 @@
   },
   "games": {
     "versus": "{{white}} gega {{black}}",
-    "against": "gega {{name}}",
-    "progress_one": "Zug {{move}}, {{count}} guckt zua",
-    "progress_other": "Zug {{move}}, {{count}} gucket zua"
+    "against": "gega {{name}}"
   },
   "friends": {
     "online": "Kumbl, wo do sen",

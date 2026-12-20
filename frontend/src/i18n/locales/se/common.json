@@ -81,9 +81,7 @@
   },
   "games": {
     "versus": "{{white}} mot {{black}}",
-    "against": "mot {{name}}",
-    "progress_one": "Drag {{move}}, {{count}} tittar",
-    "progress_other": "Drag {{move}}, {{count}} tittar"
+    "against": "mot {{name}}"
   },
   "friends": {
     "online": "Vänner online",

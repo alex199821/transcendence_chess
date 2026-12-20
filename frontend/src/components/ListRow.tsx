@@ -103,9 +103,6 @@ export function ListRow(props: ListRowProps) {
             <p className="font-pixel font-semibold">
               {t('games.versus', { white: props.data.white.display_name, black: props.data.black.display_name })}
             </p>
-            <p className="text-sm text-gray-600">
-              {t('games.progress', { move: props.data.move_count, count: props.data.spectators })}
-            </p>
           </div>
           {props.onAction && (
             <Button variant="secondary" icon="eye" onClick={props.onAction}>

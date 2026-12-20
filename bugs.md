@@ -2,9 +2,7 @@
 Ranked by severity, most severe first.
 
 1. When you're logged in, you can still open the Log in page and log in again, even as a different user. The page should send you to the lobby instead.
-2. When a friend logs out, they still look online until you reload the page. -----> Sasha (auplisas)
 3. If your opponent leaves, you see "Your opponent left the game. They have 60 s to come back." If you then leave too and come back, the page says "Your opponent is thinking…", although they are still gone. Then you suddenly win. After you come back, the page should still show that the opponent left and how many seconds they have left.
-4. In the lobby's "Live games" list, the move number and the "watching" count don't update - Remove the move count -----> Sasha (auplisas)
 5. Oppononent is counted "left game" only when he leaves website, not when he is outside of the game.
 
 ## Maybe
@@ -17,3 +15,5 @@ Ranked by severity, most severe first.
 1. The console showed "Failed to load resource: 401" on the Privacy and Terms pages.
 2. The game clock didn't work; it was removed.
 3. Promotion is always queen; now properly select the piece you need - online match only - local and login are gimmick "no rules" and no backend validation (funny)
+4. When a friend logs out, they still look online until you reload the page. -----> Sasha (auplisas)
+5. In the lobby's "Live games" list, the move number and the "watching" count don't update - Remove the move count -----> Sasha (auplisas)
