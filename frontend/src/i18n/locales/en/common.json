@@ -101,6 +101,7 @@
     "backToLobby": "Back to the lobby",
     "yourTurn": "Your move",
     "theirTurn": "Your opponent is thinking…",
+    "check": "You are in check!",
     "resignConfirm": "Do you really want to resign?",
     "won": "You won!",
     "lost": "You lost.",

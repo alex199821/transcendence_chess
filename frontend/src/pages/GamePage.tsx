@@ -51,6 +51,7 @@ export function GamePage() {
   const [players, setPlayers] = useState<{ white: GamePlayer; black: GamePlayer } | null>(null)
   const [fen, setFen] = useState(START_FEN)
   const [turn, setTurn] = useState<PieceColor>('white') // whose move it is
+  const [check, setCheck] = useState(false) // the side to move is in check
   const [over, setOver] = useState<GameOver | null>(null) // how the game ended
   const [notice, setNotice] = useState<Notice | null>(null)
 
@@ -84,6 +85,7 @@ export function GamePage() {
     function showState(state: GameState) {
       setFen(state.fen)
       setTurn(state.turn)
+      setCheck(state.check)
     }
 
     // Back in a running game (we asked with rejoin_game): players + position.
@@ -96,7 +98,7 @@ export function GamePage() {
     // A new game started while this page is open (e.g. searching in another tab).
     function onGameStarted(data: GameStarted) {
       setPlayers({ white: data.white, black: data.black })
-      showState({ game_id: data.game_id, fen: START_FEN, turn: 'white', last_move: null })
+      showState({ game_id: data.game_id, fen: START_FEN, turn: 'white', last_move: null, check: false })
       setOver(null)
       setNotice(null)
       setStatus('playing')
@@ -286,6 +288,11 @@ export function GamePage() {
                     <p aria-live="polite" className="font-pixel text-xl font-semibold">
                       {myTurn ? t('game.yourTurn') : t('game.theirTurn')}
                     </p>
+                    {myTurn && check && (
+                      <p aria-live="polite" className="font-pixel text-xl font-semibold text-red-600">
+                        {t('game.check')}
+                      </p>
+                    )}
                     <div>
                       <Button variant="danger" icon="flag" onClick={resign}>
                         {t('actions.resign')}

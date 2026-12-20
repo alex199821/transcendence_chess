@@ -50,6 +50,7 @@ def state_of(game: RunningGame) -> dict:
         "fen": board.fen(),
         "turn": "white" if board.turn == chess.WHITE else "black",
         "last_move": board.peek().uci() if board.move_stack else None,
+        "check": board.is_check(),
     }
 
 

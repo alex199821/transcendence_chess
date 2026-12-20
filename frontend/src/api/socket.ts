@@ -19,6 +19,7 @@ export type GameState = {
   fen: string
   turn: PieceColor // whose move it is
   last_move: string | null // e.g. "e2e4", null before the first move
+  check: boolean // the side to move is in check
 }
 
 // A game starts: who plays which color.

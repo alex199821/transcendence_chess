@@ -24,6 +24,7 @@ export function GamePageLocal() {
   const [friends, setFriends] = useState<UserPublic[]>([])
   const [fen, setFen] = useState(START_FEN)
   const [turn, setTurn] = useState<PieceColor>('white')
+  const [check, setCheck] = useState(false)
   const [flipping, setFlipping] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const boardRef = useRef<HTMLDivElement>(null)
@@ -70,6 +71,7 @@ export function GamePageLocal() {
       }
       const data: ChessMoveResult = await response.json()
       setFen(data.fen)
+      setCheck(data.check)
       await wait(PAUSE_BEFORE_FLIP_MS)
       await flipBoard(() => setTurn(data.turn))
     } catch {
@@ -122,11 +124,18 @@ export function GamePageLocal() {
             </div>
           </div>
 
-          <div
-            ref={boardRef}
-            className={`mx-auto w-full max-w-[560px] [grid-area:board] lg:size-full ${flipping ? 'pointer-events-none' : ''}`}
-          >
-            <Board fen={fen} myColor={turn} orientation={turn} onMove={handleMove} />
+          <div className="relative mx-auto w-full max-w-[560px] [grid-area:board] lg:size-full">
+            <div ref={boardRef} className={flipping ? 'pointer-events-none' : ''}>
+              <Board fen={fen} myColor={turn} orientation={turn} onMove={handleMove} />
+            </div>
+            {check && (
+              <p
+                aria-live="polite"
+                className="pointer-events-none absolute top-2 left-1/2 z-10 -translate-x-1/2 rounded bg-black/80 px-3 py-1 font-pixel text-white"
+              >
+                {t('game.check')}
+              </p>
+            )}
           </div>
 
           <div className="contents lg:flex lg:min-h-0 lg:flex-col lg:gap-6 lg:[grid-area:right]">
