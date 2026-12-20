@@ -17,3 +17,5 @@ dist/
 
 docker-compose.override.yml
 backend_tasks.txt
+# e2e tests (local only)
+e2e/
