@@ -10,35 +10,29 @@ import { Panel } from '../components/Panel'
 import { PlayerBar } from '../components/PlayerBar'
 import { START_FEN, movePiece, type PieceColor } from '../chess/fen'
 
-// How long the flip takes: half to turn the board on its edge, half to turn it back flat.
 const FLIP_HALF_MS = 300
-// A short pause after a move before the board flips, so you see where the piece went.
 const PAUSE_BEFORE_FLIP_MS = 250
 
-// The 3D turn of the board. perspective = how far away the "camera" is (smaller = stronger 3D).
 const tilt = (degrees: number) => ({ transform: `perspective(1000px) rotateX(${degrees}deg)` })
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
-// The offline game: two people take turns at one board. After every move the board flips
-// over (along the x axis), so the player whose turn it is always has their pieces at the bottom.
 export function GamePageLocal() {
   const { t } = useTranslation()
-  const [me, setMe] = useState<UserPublic | null>(null) // null = not loaded yet
+  const [me, setMe] = useState<UserPublic | null>(null)
   const [friends, setFriends] = useState<UserPublic[]>([])
   const [fen, setFen] = useState(START_FEN)
-  const [turn, setTurn] = useState<PieceColor>('white') // whose move it is = whose side is at the bottom
-  const [flipping, setFlipping] = useState(false) // true during the flip: no clicking then
+  const [turn, setTurn] = useState<PieceColor>('white')
+  const [flipping, setFlipping] = useState(false)
   const boardRef = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
 
-  // Load who is logged in, once, when the page opens (for the avatar in the header).
   useEffect(() => {
     async function loadMe() {
       try {
         const response = await fetch('/api/auth/me')
         if (response.status === 401) {
-          navigate('/') // not logged in: back to the Login page
+          navigate('/')
           return
         }
         if (response.ok) setMe(await response.json())
@@ -48,7 +42,6 @@ export function GamePageLocal() {
           setFriends(overview.friends)
         }
       } catch {
-        // Server not reachable: the header just shows no avatar.
       }
     }
     loadMe()
@@ -66,56 +59,34 @@ export function GamePageLocal() {
     setFlipping(false)
   }
 
-  // Turns the board on its edge, runs `swap` while nobody can see the board's face,
-  // then turns it back flat: it looks like the board flipped over.
   async function flipBoard(swap: () => void) {
     const board = boardRef.current
-    // People who turned off animations in their system settings get the switch without it.
     if (board === null || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       swap()
       return
     }
-    // fill: 'forwards' = stay on the edge after the first half, until the second half starts.
     await board.animate([tilt(0), tilt(90)], { duration: FLIP_HALF_MS, easing: 'ease-in', fill: 'forwards' }).finished
-    swap() // now black/white is at the bottom and the names change places
+    swap()
     await board.animate([tilt(-90), tilt(0)], { duration: FLIP_HALF_MS, easing: 'ease-out', fill: 'forwards' }).finished
-    board.getAnimations().forEach((animation) => animation.cancel()) // back to normal, no leftover transform
+    board.getAnimations().forEach((animation) => animation.cancel())
   }
 
-  // The two players: me as white, the other person at this device as black.
   const whitePlayer = <PlayerBar name={me?.display_name ?? ''} elo={me?.elo} avatar={me?.avatar_url} side="white" />
   const blackPlayer = <PlayerBar name={t('game.opponent')} side="black" />
-  // The player whose turn it is sits at the bottom, next to their own pieces.
   const topPlayer = turn === 'white' ? blackPlayer : whitePlayer
   const bottomPlayer = turn === 'white' ? whitePlayer : blackPlayer
 
   return (
-    // Phone and tablet: the page scrolls normally, everything in one column.
-    // PC (lg and wider): the page is exactly one screen high (h-dvh), so nothing scrolls.
     <div className="flex min-h-screen flex-col lg:h-dvh lg:min-h-0">
       <Header username={me?.display_name} picture={me?.avatar_url} />
 
-      {/* [container-type:size] lets the grid below measure this box: 100cqh = its height. */}
       <main className="mx-auto w-full max-w-7xl flex-1 p-4 lg:flex lg:min-h-0 lg:items-center lg:p-8 lg:[container-type:size]">
-        {/*
-          The layout, by area name:
-            Phone:  opponent / board / you / friends   (one column, top to bottom)
-            PC:     left | board | right   (one row)
-          On PC the grid is exactly as tall as the board: min(560px, the height of <main>).
-          The middle column is just as wide, so the board is a square, and the two side columns
-          share the rest equally, so the board stays exactly in the middle.
-        */}
         <div
           className="grid w-full grid-cols-[minmax(0,1fr)] gap-6 [grid-template-areas:'opponent''board''you''friends']
             lg:h-[min(560px,100cqh)] lg:grid-cols-[minmax(0,1fr)_min(560px,100cqh)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]
             lg:[grid-template-areas:'left_board_right']"
         >
-          {/* LEFT column. `contents` on phones: its children become rows of the grid above
-              (so the opponent can be above the board). On PC it's one column: opponent on top,
-              me at the bottom (lined up with the board's top and bottom edge). */}
           <div className="contents lg:flex lg:min-h-0 lg:flex-col lg:justify-between lg:gap-6 lg:[grid-area:left]">
-            {/* The player windows only take the space they need. lg:ml-auto pushes them to the
-                right, next to the board. */}
             <div className="w-fit max-w-full [grid-area:opponent] lg:ml-auto">
               {topPlayer}
             </div>
@@ -125,22 +96,17 @@ export function GamePageLocal() {
             </div>
           </div>
 
-          {/* MIDDLE: the board, as big as its square area (at most 560px).
-              Only the player whose turn it is can move, and nobody while it flips. */}
           <div
             ref={boardRef}
             className={`mx-auto w-full max-w-[560px] [grid-area:board] lg:size-full ${flipping ? 'pointer-events-none' : ''}`}
           >
-            <Board fen={fen} myColor={turn} orientation={turn} onMove={handleMove} />
+            <Board fen={fen} myColor={turn} orientation={turn} onMove={handleMove} ruleless />
           </div>
 
-          {/* RIGHT column: online friends. */}
           <div className="contents lg:flex lg:min-h-0 lg:flex-col lg:gap-6 lg:[grid-area:right]">
-            {/* A long friends list scrolls inside its box instead of the page. */}
             <div className="[grid-area:friends] lg:max-h-full lg:overflow-y-auto">
               <Panel title={t('friends.online')}>
                 {onlineFriends.length === 0 && <p>{t('friends.noneOnline')}</p>}
-                {/* TODO (later): pass onAction to show the Challenge button, once the backend can send challenges. */}
                 {onlineFriends.map((friend) => (
                   <ListRow key={friend.id} type="friend" data={friend} />
                 ))}
