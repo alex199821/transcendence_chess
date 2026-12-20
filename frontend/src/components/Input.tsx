@@ -3,6 +3,7 @@ type InputProps = {
   value: string
   onChange: (value: string) => void
   type?: 'text' | 'email' | 'password'
+  autoComplete?: string // tells the browser and password managers what to fill in
   hint?: string
   error?: string
   disabled?: boolean
@@ -14,6 +15,7 @@ export function Input(props: InputProps) {
       <span className={`${props.disabled ? 'text-gray-600' : ''} font-pixel font-medium`}>{props.label}</span>
       <input
         type={props.type ?? 'text'}
+        autoComplete={props.autoComplete}
         value={props.value}
         disabled={props.disabled}
         onChange={(event) => props.onChange(event.target.value)}

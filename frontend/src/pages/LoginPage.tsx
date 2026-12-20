@@ -108,8 +108,14 @@ function LoginForm() {
   // 3. What it shows.
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <Input label={t('fields.email')} type="email" value={email} onChange={setEmail} />
-      <Input label={t('fields.password')} type="password" value={password} onChange={setPassword} />
+      <Input label={t('fields.email')} type="email" autoComplete="email" value={email} onChange={setEmail} />
+      <Input
+        label={t('fields.password')}
+        type="password"
+        autoComplete="current-password"
+        value={password}
+        onChange={setPassword}
+      />
       {error && <Alert type="warning" message={t(error)} />}
       <Button variant="primary" type="submit" fullWidth disabled={loading}>
         {loading ? t('submit.loggingIn') : t('submit.login')}
@@ -201,12 +207,14 @@ function RegisterForm() {
       <Input
         label={t('fields.email')}
         type="email"
+        autoComplete="email"
         value={email}
         onChange={setEmail}
         error={errors.email && t(errors.email)}
       />
       <Input
         label={t('fields.displayName')}
+        autoComplete="username"
         value={displayName}
         onChange={setDisplayName}
         hint={t('hints.displayName')}
@@ -215,6 +223,7 @@ function RegisterForm() {
       <Input
         label={t('fields.password')}
         type="password"
+        autoComplete="new-password"
         value={password}
         onChange={setPassword}
         hint={t('hints.password')}
