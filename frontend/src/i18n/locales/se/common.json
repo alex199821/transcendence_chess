@@ -105,6 +105,7 @@
     "lost": "Du förlorade.",
     "draw": "Remi.",
     "opponentLeft": "Din motståndare lämnade partiet. Hen har {{seconds}} s på sig att komma tillbaka.",
+    "opponentAway": "Din motståndare lämnade partiet.",
     "opponentBack": "Din motståndare är tillbaka.",
     "rejected": {
       "not_in_game": "Det här partiet är slut.",

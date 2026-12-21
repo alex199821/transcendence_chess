@@ -14,6 +14,7 @@ import { Header } from '../components/Header'
 import { icons } from '../components/icons'
 import { ListRow } from '../components/ListRow'
 import { Panel } from '../components/Panel'
+import { RainbowText } from '../components/RainbowText'
 import profileEn from '../i18n/locales/en/profile.json'
 import { useLocale } from '../i18n/useLocale'
 
@@ -142,7 +143,7 @@ function Profile() {
               <div className="flex min-w-0 flex-1 items-center gap-4 md:gap-6">
                 <Avatar username={user.display_name} src={user.avatar_url} size="head" status={status} />
                 <div className="flex min-w-0 flex-col gap-2">
-                  <h1 className="truncate font-heading text-2xl/8 md:text-[40px]/12">{user.display_name}</h1>
+                  <h1 className="truncate font-heading text-2xl/8 md:text-[40px]/12"><RainbowText text={user.display_name} /></h1>
                   <p className="flex items-center gap-2 font-pixel font-medium text-gray-600">
                     <StatusDot status={status} />
                     {t(`common:status.${status}`)}

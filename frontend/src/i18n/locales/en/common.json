@@ -105,6 +105,7 @@
     "lost": "You lost.",
     "draw": "Draw.",
     "opponentLeft": "Your opponent left the game. They have {{seconds}} s to come back.",
+    "opponentAway": "Your opponent left the game.",
     "opponentBack": "Your opponent is back.",
     "rejected": {
       "not_in_game": "This game is over.",

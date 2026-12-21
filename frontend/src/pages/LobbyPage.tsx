@@ -11,6 +11,7 @@ import { Footer } from '../components/Footer'
 import { Header } from '../components/Header'
 import { ListRow } from '../components/ListRow'
 import { Panel } from '../components/Panel'
+import { RainbowText } from '../components/RainbowText'
 
 // ---------------------------------------------------------------------------
 // The whole page: header, Play box, online friends, live games, footer.
@@ -191,7 +192,7 @@ function PlayBox() {
   if (inGame) {
     return (
       <section className="flex flex-col gap-4 border-3 border-black bg-yellow-100 p-6">
-        <h1 className="font-heading text-3xl">{t('playNow')}</h1>
+        <h1 className="font-heading text-3xl"><RainbowText text={t('playNow')} /></h1>
         <p className="text-sm">{t('inGameText')}</p>
         <div>
           <Button variant="primary" onClick={() => navigate('/game')}>
@@ -205,7 +206,7 @@ function PlayBox() {
   return (
     <section className="flex flex-col gap-4 border-3 border-black bg-yellow-100 p-6">
       <div className="flex items-start justify-between gap-4">
-        <h1 className="font-heading text-3xl">{searching ? t('searching') : t('playNow')}</h1>
+        <h1 className="font-heading text-3xl"><RainbowText text={searching ? t('searching') : t('playNow')} /></h1>
         <div className="flex shrink-0 gap-1">
           <img src={pieceImage('white', 'king')} alt="" className="size-8" />
           <img src={pieceImage('black', 'king')} alt="" className="size-8" />
@@ -244,7 +245,7 @@ function OfflineBox() {
   return (
     <section className="flex flex-col gap-4 border-3 border-black bg-yellow-100 p-6">
       <div className="flex items-start justify-between gap-4">
-        <h2 className="font-heading text-3xl">{t('playOffline')}</h2>
+        <h2 className="font-heading text-3xl"><RainbowText text={t('playOffline')} /></h2>
         <div className="flex shrink-0 gap-1">
           <img src={pieceImage('white', 'king')} alt="" className="size-8" />
           <img src={pieceImage('black', 'king')} alt="" className="size-8" />

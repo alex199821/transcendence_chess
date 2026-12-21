@@ -6,6 +6,7 @@ import { pieceImage } from '../chess/pieceImages'
 import { Avatar } from './Avatar'
 import { icons } from './icons'
 import { LanguageSwitcher } from './LanguageSwitcher'
+import { RainbowText } from './RainbowText'
 import { ThemeSwitcher } from './ThemeSwitcher'
 import { useDismiss } from './useDismiss'
 
@@ -46,7 +47,7 @@ export function Header(props: HeaderProps) {
       <Link to={props.username ? '/lobby' : '/'} className="flex shrink-0 items-center gap-2">
         <img src={pieceImage('white', 'king')} alt="" className="size-9 [image-rendering:pixelated]" />
         {/* Very small phones (under 360px): only the king; screen readers still read the name. */}
-        <span className="font-pixel max-[359px]:sr-only text-xl/7 font-semibold md:font-heading md:text-2xl/8 md:font-bold">Pixel Chess</span>
+        <span className="font-pixel max-[359px]:sr-only text-xl/7 font-semibold md:font-heading md:text-2xl/8 md:font-bold"><RainbowText text="Pixel Chess" /></span>
       </Link>
 
       {props.username && (

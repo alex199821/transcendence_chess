@@ -76,7 +76,8 @@
   },
   "player": {
     "elo": "Elo {{elo}}",
-    "toMove": "Du bisch dra"
+    "toMove": "Du bisch dra",
+    "statusElo": "{{status}}, Elo {{elo}}"
   },
   "games": {
     "versus": "{{white}} gega {{black}}",
@@ -91,7 +92,44 @@
     "none": "Grad lauft koi Schbiel."
   },
   "game": {
-    "opponent": "Gegnr"
+    "opponent": "Gegnr",
+    "controls": "S' Schbiel",
+    "loading": "S' Schbiel wird glada…",
+    "notInGame": "Du schbielsch grad koi Schbiel. Such dr oins in dr Lobby.",
+    "backToLobby": "Zrück zur Lobby",
+    "yourTurn": "Du bisch dra",
+    "theirTurn": "Dei Gegnr studiert no…",
+    "check": "Du stohsch em Schach!",
+    "resignConfirm": "Willsch wirklich aufgäba?",
+    "won": "Du hosch gwonna!",
+    "lost": "Du hosch verlora.",
+    "draw": "Remis.",
+    "opponentLeft": "Dei Gegnr isch abghaua. Er hot {{seconds}} s, om zrückzkomma.",
+    "opponentAway": "Dei Gegnr isch abghaua.",
+    "opponentBack": "Dei Gegnr isch wiedr do.",
+    "rejected": {
+      "not_in_game": "Des Schbiel isch vorbei.",
+      "not_your_turn": "Du bisch net dra.",
+      "illegal_move": "Där Zug goht net."
+    },
+    "termination": {
+      "checkmate": "Schachmatt",
+      "stalemate": "Patt",
+      "insufficient_material": "Z'wenig Figura fir a Matt",
+      "seventyfive_moves": "75-Zieg-Regl",
+      "fivefold_repetition": "Fimfmol dr gleiche Schdand",
+      "fifty_moves": "50-Zieg-Regl",
+      "threefold_repetition": "Dreimol dr gleiche Schdand",
+      "resignation": "Weil oiner aufgäba hot",
+      "abandoned": "Oiner isch abghaua",
+      "other": "Schbiel vorbei"
+    }
+  },
+  "watch": {
+    "title": "Zuagucka",
+    "toMove": "{{name}} isch dra",
+    "wins": "{{name}} gwinnt!",
+    "notLive": "Des Schbiel lauft nemme."
   }
 }
 
