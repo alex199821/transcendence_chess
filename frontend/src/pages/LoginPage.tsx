@@ -5,14 +5,19 @@ import { Button } from '../components/Button'
 import { Footer } from '../components/Footer'
 import { Header } from '../components/Header'
 import { Input } from '../components/Input'
-import { useNavigate } from 'react-router'
+import { Navigate, useNavigate } from 'react-router'
 import Board from '../components/Board'
 import { START_FEN, movePiece } from '../chess/fen'
+import { useMe } from '../api/useMe'
 
 export function LoginPage() {
   const { t } = useTranslation('auth')
   const [tab, setTab] = useState<'login' | 'register'>('login')
   const [fen, setFen] = useState(START_FEN)
+  // Already logged in: nothing to do here, go to the lobby.
+  const me = useMe({ optional: true })
+
+  if (me) return <Navigate to="/lobby" replace />
 
   return (
     <div className="flex min-h-screen flex-col">
