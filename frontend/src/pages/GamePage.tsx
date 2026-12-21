@@ -22,6 +22,7 @@ import { ListRow } from '../components/ListRow'
 import { Panel } from '../components/Panel'
 import { PlayerBar } from '../components/PlayerBar'
 import { START_FEN, type PieceColor } from '../chess/fen'
+import { useLockPieceSet, usePieceSet, type PieceSet } from '../chess/pieceSet'
 import { terminationKey } from '../chess/termination'
 
 // Where the game is at:
@@ -80,6 +81,7 @@ export function GamePage() {
   const navigate = useNavigate()
 
   const [status, setStatus] = useState<Status>('loading')
+  useLockPieceSet(status === 'playing') // no switching the piece set while a game runs
   const [players, setPlayers] = useState<{ white: GamePlayer; black: GamePlayer } | null>(null)
   const [fen, setFen] = useState(START_FEN)
   const [turn, setTurn] = useState<PieceColor>('white') // whose move it is
@@ -209,6 +211,12 @@ export function GamePage() {
   const myColor: PieceColor = players !== null && me !== null && players.black.id === me.id ? 'black' : 'white'
   const myPlayer = players?.[myColor]
   const opponent = players?.[myColor === 'white' ? 'black' : 'white']
+  // Piece designs: my pieces in the set I chose (pawn button), the opponent's in the set they
+  // chose (sent by the server as piece_set; classic as long as it doesn't send one).
+  const mySet = usePieceSet()
+  const opponentSet: PieceSet = opponent?.piece_set === 'heavenHell' ? 'heavenHell' : 'classic'
+  const pieceSets: Record<PieceColor, PieceSet> =
+    myColor === 'white' ? { white: mySet, black: opponentSet } : { white: opponentSet, black: mySet }
   const myTurn = status === 'playing' && turn === myColor
   const opponentId = me !== null ? (opponent?.id ?? null) : null // only once we know which side is mine
 
@@ -322,7 +330,14 @@ export function GamePage() {
 
           {/* MIDDLE: the board from my side (my pieces at the bottom). I can only move on my turn. */}
           <div className="mx-auto w-full max-w-[560px] [grid-area:board] lg:size-full">
-            <Board fen={fen} myColor={myColor} orientation={myColor} disabled={!myTurn} onMove={handleMove} />
+            <Board
+              fen={fen}
+              myColor={myColor}
+              orientation={myColor}
+              disabled={!myTurn}
+              onMove={handleMove}
+              pieceSets={pieceSets}
+            />
           </div>
 
           {/* RIGHT column: friends on top, the foldable window fills the rest down to the board's bottom edge. */}

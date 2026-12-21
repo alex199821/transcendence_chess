@@ -27,6 +27,13 @@
     "black": "Finschter",
     "rainbow": "Regaboga"
   },
+  "pieceSet": {
+    "label": "Figura",
+    "current": "Figura: {{name}}",
+    "classic": "Wie emmr",
+    "heavenHell": "Himml & Hell",
+    "notDuringGame": "Des kasch während em Schbiel net ändra."
+  },
   "actions": {
     "accept": "Nemma",
     "decline": "Noi danke",

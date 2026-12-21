@@ -27,6 +27,13 @@
     "black": "Black mode",
     "rainbow": "Rainbow mode"
   },
+  "pieceSet": {
+    "label": "Piece style",
+    "current": "Piece style: {{name}}",
+    "classic": "Classic",
+    "heavenHell": "Heaven & Hell",
+    "notDuringGame": "You can't change this during a game."
+  },
   "actions": {
     "accept": "Accept",
     "decline": "Decline",

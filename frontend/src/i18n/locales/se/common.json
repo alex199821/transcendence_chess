@@ -27,6 +27,13 @@
     "black": "Svart läge",
     "rainbow": "Regnbågsläge"
   },
+  "pieceSet": {
+    "label": "Pjässtil",
+    "current": "Pjässtil: {{name}}",
+    "classic": "Klassisk",
+    "heavenHell": "Himmel & helvete",
+    "notDuringGame": "Du kan inte ändra det här under ett parti."
+  },
   "actions": {
     "accept": "Acceptera",
     "decline": "Avböj",

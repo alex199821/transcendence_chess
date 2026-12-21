@@ -5,6 +5,7 @@ import { usePlayerStatus, withStatus } from '../api/playerStatus'
 import { connectSocket, socket } from '../api/socket'
 import type { FriendsOverview, LiveGame, UserPublic } from '../api/types'
 import { pieceImage } from '../chess/pieceImages'
+import { usePieceSet } from '../chess/pieceSet'
 import { Alert } from '../components/Alert'
 import { Button } from '../components/Button'
 import { Footer } from '../components/Footer'
@@ -152,6 +153,7 @@ export function LobbyPage() {
 // opponent, and "Back to the game" if we're already in a running game.
 // ---------------------------------------------------------------------------
 function PlayBox() {
+  usePieceSet() // the two kings follow the piece set (pawn button in the header)
   const { t } = useTranslation(['lobby', 'common'])
   const [searching, setSearching] = useState(false)
   const [inGame, setInGame] = useState(false) // already playing (e.g. after a reload or in another tab)
@@ -235,6 +237,7 @@ function PlayBox() {
 // two people at one board.
 // ---------------------------------------------------------------------------
 function OfflineBox() {
+  usePieceSet() // the two kings follow the piece set (pawn button in the header)
   const { t } = useTranslation('lobby')
   const navigate = useNavigate()
 
