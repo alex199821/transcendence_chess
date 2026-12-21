@@ -36,6 +36,15 @@ RECONNECT_SECONDS = 60
 # user id -> timer that makes this player lose if they don't come back in time
 leave_timers: dict[int, asyncio.Task] = {}
 
+# user id -> ids of that user's connections that show the game page right now.
+# A player who closes the game page (goes to the lobby, profile...) has left the game,
+# even if the site is still open: the 60 s timer starts.
+game_page_sids: dict[int, set[str]] = {}
+
+# Wait this long after the game page closed before we say "left": a reload, or React
+# opening the page twice in development, opens it again right away.
+GAME_PAGE_GRACE_SECONDS = 1
+
 def is_online(user_id: int) -> bool:
     return user_id in connections
 
@@ -82,9 +91,6 @@ async def connect(sid, environ, auth):
     connections.setdefault(user_id, set()).add(sid)
     if first_tab:
         await tell_everyone(user_id)
-    if stop_leave_timer(user_id):  # was gone from a game and came back in time
-        game = game_of(user_id)
-        await sio.emit("opponent_back", {}, room=f"user:{other_player(game, user_id)}")
 
 @sio.event
 async def disconnect(sid):
@@ -95,11 +101,8 @@ async def disconnect(sid):
         await tell_everyone(user_id)
         if user_id in queue:
             queue.remove(user_id)
-        game = game_of(user_id)
-        if game is not None:
-            leave_timers[user_id] = asyncio.create_task(lose_if_not_back(game, user_id))
-            opponent_room = f"user:{other_player(game, user_id)}"
-            await sio.emit("opponent_left", {"seconds": RECONNECT_SECONDS}, room=opponent_room)
+    forget_game_page(user_id, sid)
+    await start_leave_timer_if_gone(user_id)
 
 @sio.event
 async def find_game(sid):
@@ -237,6 +240,44 @@ async def rejoin_game(sid):
         black = await session.get(User, game.black_id)
     info = {**state_of(game), "white": player_info(white), "black": player_info(black)}
     await sio.emit("game_resumed", info, to=sid)
+
+
+@sio.event
+async def open_game_page(sid):
+    """This tab shows the game page now. If the player was gone from their game: they're back."""
+    user_id = (await sio.get_session(sid))["user_id"]
+    game_page_sids.setdefault(user_id, set()).add(sid)
+    if stop_leave_timer(user_id):  # was gone from a game and came back in time
+        game = game_of(user_id)
+        await sio.emit("opponent_back", {}, room=f"user:{other_player(game, user_id)}")
+
+
+@sio.event
+async def close_game_page(sid):
+    """This tab left the game page (but the site may still be open)."""
+    user_id = (await sio.get_session(sid))["user_id"]
+    forget_game_page(user_id, sid)
+    await asyncio.sleep(GAME_PAGE_GRACE_SECONDS)  # maybe the page opens again right away
+    await start_leave_timer_if_gone(user_id)
+
+
+def forget_game_page(user_id: int, sid: str) -> None:
+    sids = game_page_sids.get(user_id)
+    if sids is not None:
+        sids.discard(sid)
+        if not sids:
+            del game_page_sids[user_id]
+
+
+async def start_leave_timer_if_gone(user_id: int) -> None:
+    """A player in a game whose game page is open nowhere has left: tell the opponent and
+    start the "come back or lose" timer (once)."""
+    game = game_of(user_id)
+    if game is None or user_id in game_page_sids or user_id in leave_timers:
+        return
+    leave_timers[user_id] = asyncio.create_task(lose_if_not_back(game, user_id))
+    opponent_room = f"user:{other_player(game, user_id)}"
+    await sio.emit("opponent_left", {"seconds": RECONNECT_SECONDS}, room=opponent_room)
 
 
 async def lose_if_not_back(game: RunningGame, user_id: int) -> None:
