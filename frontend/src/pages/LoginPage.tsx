@@ -8,6 +8,7 @@ import { Input } from '../components/Input'
 import { Navigate, useNavigate } from 'react-router'
 import Board from '../components/Board'
 import { START_FEN, movePiece } from '../chess/fen'
+import { setLoggedInFlag } from '../api/loggedInFlag'
 import { useMe } from '../api/useMe'
 
 export function LoginPage() {
@@ -84,6 +85,7 @@ function LoginForm() {
         body: JSON.stringify({ email, password }),
       })
       if (response.ok) {
+        setLoggedInFlag(true)
         navigate('/lobby')
       } else if (response.status === 401) {
         setError('errors.wrongCredentials')
@@ -162,6 +164,7 @@ function RegisterForm() {
         body: JSON.stringify({ email, display_name: displayName, password }),
       })
       if (response.ok) {
+        setLoggedInFlag(true)
         navigate('/lobby')
       } else if (response.status === 409) {
         const body = await response.json()
