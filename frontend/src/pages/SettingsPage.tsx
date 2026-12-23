@@ -26,6 +26,14 @@ type NameError = '' | 'auth:errors.displayNameRule' | 'auth:errors.displayNameTa
 // Same rule as the backend (DisplayName in backend/app/schemas.py).
 const isValidName = (name: string) => /^[A-Za-z0-9_-]{3,20}$/.test(name)
 
+// Is this really a PNG or JPG? Every PNG and JPG file starts with the same bytes; the name can lie.
+// Same check as the backend (image_extension in backend/app/api/routes/users.py).
+async function isPicture(file: File): Promise<boolean> {
+  const start = new Uint8Array(await file.slice(0, 8).arrayBuffer())
+  const startsWith = (bytes: number[]) => bytes.every((byte, i) => start[i] === byte)
+  return startsWith([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]) || startsWith([0xff, 0xd8, 0xff])
+}
+
 // ---------------------------------------------------------------------------
 // My settings: picture and display name, then my account (email, since when, Log out).
 // ---------------------------------------------------------------------------
@@ -98,12 +106,18 @@ export function SettingsPage() {
     )
   }
 
-  function uploadPicture(event: ChangeEvent<HTMLInputElement>) {
+  async function uploadPicture(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
     event.target.value = '' // choosing the same file again should upload it again
     if (!file) return
     if (file.size > MAX_PICTURE_BYTES) {
       setMessage({ type: 'warning', key: 'errors.tooLarge' })
+      return
+    }
+    // Check here first: the server answers 415, and Chrome prints that as an error in the console.
+    // A file we can't read (e.g. deleted meanwhile) is no picture either.
+    if (!(await isPicture(file).catch(() => false))) {
+      setMessage({ type: 'warning', key: 'errors.wrongType' })
       return
     }
     const form = new FormData()
