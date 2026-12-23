@@ -65,19 +65,77 @@ export function LoginPage() {
   )
 }
 
-type FormError = '' | 'errors.wrongCredentials' | 'common:errors.generic' | 'common:errors.network'
+// ---------------------------------------------------------------------------
+// The checks before we send anything. Same rules as the backend (backend/app/schemas.py), so
+// a mistake is shown right away at its field and the server is not asked for nothing.
+// Each one returns '' (fine) or the text to show.
+// ---------------------------------------------------------------------------
+
+// An email is name@domain. Both are words with single dots between them, and the domain has at
+// least one dot: "max.muster" and "mail.example.com".
+const EMAIL_NAME = /^[\p{L}\d_!#$%&'*+/=?^`{|}~-]+(\.[\p{L}\d_!#$%&'*+/=?^`{|}~-]+)*$/u
+const EMAIL_DOMAIN = /^([\p{L}\d]([\p{L}\d-]{0,61}[\p{L}\d])?\.)+([\p{L}\d][\p{L}\d-]{0,61})?\p{L}$/u
+// Endings that no real address has. The backend refuses them too.
+const FAKE_ENDING = /\.(test|local|localhost|invalid|onion|arpa)$/i
+
+function checkEmail(email: string): '' | 'errors.emailMissing' | 'errors.invalidEmail' {
+  if (email === '') return 'errors.emailMissing'
+  const [name, domain = '', ...rest] = email.split('@')
+  const valid =
+    rest.length === 0 && // only one @
+    email.length <= 254 &&
+    EMAIL_NAME.test(name) &&
+    EMAIL_DOMAIN.test(domain) &&
+    !FAKE_ENDING.test(domain)
+  return valid ? '' : 'errors.invalidEmail'
+}
+
+function checkDisplayName(name: string): '' | 'errors.displayNameRule' {
+  if (!/^[A-Za-z0-9_-]{3,20}$/.test(name)) return 'errors.displayNameRule'
+  return ''
+}
+
+// Counts characters like the backend does. (.length counts an emoji as 2.)
+const countCharacters = (text: string) => [...text].length
+
+// A new password (Register).
+function checkPassword(
+  password: string,
+): '' | 'errors.passwordTooShort' | 'errors.passwordTooLong' | 'errors.passwordLetterAndDigit' {
+  if (countCharacters(password) < 8) return 'errors.passwordTooShort'
+  if (countCharacters(password) > 128) return 'errors.passwordTooLong'
+  if (!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) return 'errors.passwordLetterAndDigit'
+  return ''
+}
+
+// The password of an existing account (Log in): whether it's the right one, only the server knows.
+function checkOldPassword(password: string): '' | 'errors.passwordMissing' | 'errors.passwordTooLong' {
+  if (password === '') return 'errors.passwordMissing'
+  if (countCharacters(password) > 128) return 'errors.passwordTooLong'
+  return ''
+}
+
+type LoginErrors = {
+  email: ReturnType<typeof checkEmail>
+  password: ReturnType<typeof checkOldPassword>
+  form: '' | 'errors.wrongCredentials' | 'common:errors.generic' | 'common:errors.network'
+}
 
 function LoginForm() {
   const { t } = useTranslation(['auth', 'common'])
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState<FormError>('')
+  const [errors, setErrors] = useState<LoginErrors>({ email: '', password: '', form: '' })
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    setError('')
+
+    const found: LoginErrors = { email: checkEmail(email), password: checkOldPassword(password), form: '' }
+    setErrors(found)
+    if (found.email || found.password) return
+
     setLoading(true)
     try {
       const response = await fetch('/api/auth/login', {
@@ -89,28 +147,39 @@ function LoginForm() {
         setLoggedInFlag(true)
         navigate('/lobby')
       } else if (response.status === 401) {
-        setError('errors.wrongCredentials')
+        setErrors({ ...found, form: 'errors.wrongCredentials' })
+      } else if (response.status === 422) {
+        setErrors({ ...found, email: 'errors.invalidEmail' }) // a rare address only the server refuses
       } else {
-        setError('common:errors.generic')
+        setErrors({ ...found, form: 'common:errors.generic' })
       }
     } catch {
-      setError('common:errors.network')
+      setErrors({ ...found, form: 'common:errors.network' })
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <Input label={t('fields.email')} type="email" autoComplete="email" value={email} onChange={setEmail} />
+    // noValidate: we show our own messages. The browser's are in its language, not the site's.
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+      <Input
+        label={t('fields.email')}
+        type="email"
+        autoComplete="email"
+        value={email}
+        onChange={setEmail}
+        error={errors.email && t(errors.email)}
+      />
       <Input
         label={t('fields.password')}
         type="password"
         autoComplete="current-password"
         value={password}
         onChange={setPassword}
+        error={errors.password && t(errors.password)}
       />
-      {error && <Alert type="warning" message={t(error)} />}
+      {errors.form && <Alert type="warning" message={t(errors.form)} />}
       <Button variant="primary" type="submit" fullWidth disabled={loading}>
         {loading ? t('submit.loggingIn') : t('submit.login')}
       </Button>
@@ -118,19 +187,8 @@ function LoginForm() {
   )
 }
 
-function checkDisplayName(name: string): '' | 'errors.displayNameRule' {
-  if (!/^[A-Za-z0-9_-]{3,20}$/.test(name)) return 'errors.displayNameRule'
-  return ''
-}
-
-function checkPassword(password: string): '' | 'errors.passwordTooShort' | 'errors.passwordLetterAndDigit' {
-  if (password.length < 8) return 'errors.passwordTooShort'
-  if (!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) return 'errors.passwordLetterAndDigit'
-  return ''
-}
-
 type RegisterErrors = {
-  email: '' | 'errors.emailTaken' | 'errors.invalidEmail'
+  email: ReturnType<typeof checkEmail> | 'errors.emailTaken'
   displayName: ReturnType<typeof checkDisplayName> | 'errors.displayNameTaken'
   password: ReturnType<typeof checkPassword>
   form: '' | 'common:errors.generic' | 'common:errors.network'
@@ -149,13 +207,13 @@ function RegisterForm() {
     event.preventDefault()
 
     const found: RegisterErrors = {
-      email: '',
+      email: checkEmail(email),
       displayName: checkDisplayName(displayName),
       password: checkPassword(password),
       form: '',
     }
     setErrors(found)
-    if (found.displayName || found.password) return
+    if (found.email || found.displayName || found.password) return
 
     setLoading(true)
     try {
@@ -172,7 +230,7 @@ function RegisterForm() {
         if (body.detail === 'email_taken') setErrors({ ...found, email: 'errors.emailTaken' })
         else setErrors({ ...found, displayName: 'errors.displayNameTaken' })
       } else if (response.status === 422) {
-        setErrors({ ...found, email: 'errors.invalidEmail' })
+        setErrors({ ...found, email: 'errors.invalidEmail' }) // a rare address only the server refuses
       } else {
         setErrors({ ...found, form: 'common:errors.generic' })
       }
@@ -184,7 +242,7 @@ function RegisterForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
       <Input
         label={t('fields.email')}
         type="email"

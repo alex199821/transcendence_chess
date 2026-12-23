@@ -212,7 +212,7 @@ Each feature lists who implemented it. Attribution is derived from the repositor
 | Game endings | auplisas | Checkmate, stalemate, threefold, fifty-move, insufficient material; result and PGN persisted |
 | Reconnection grace period | auplisas | 60-second timer, `opponent_left` / `opponent_back`, `abandoned` termination if timeout |
 | Leaving the game page counts as leaving | opetrovs | `open_game_page` / `close_game_page`: the 60-second timer also starts when a player goes to another page |
-| Countdown for an opponent who left | mpoplow | The game page shows how many seconds they have to come back, also after a reload |
+| Countdown for an opponent who left | mpoplow, auplisas | The game page shows how many seconds they have to come back, also after a reload |
 | Spectators backend | auplisas | `watch_game`, `stop_watching`, `watching`, `watch_rejected`, `spectator_count` |
 | Lobby live updates | auplisas | `join_lobby`, `leave_lobby`, `live_games_changed` |
 | Watch page (spectator mode) | kmummadi | `WatchPage.tsx` at `/watch/{id}` — live board, players, and result of a running game |
@@ -237,7 +237,7 @@ Each feature lists who implemented it. Attribution is derived from the repositor
 | Movable board on the login page | mpoplow | A small board to play with before logging in |
 | Component library | kmummadi | Button, Input, Panel, Alert, Avatar, ListRow, PlayerCard, ResultTag, Footer, Header, LanguageSwitcher; overview page at `/components` |
 | Page title and Elo chart | opetrovs | `PageHead.tsx`, `EloChart.tsx` |
-| Login and registration pages | kmummadi | Tabs, username and password rules checked in the browser at registration, server errors shown at the right field |
+| Login and registration pages | kmummadi, auplisas | Tabs; every field is checked in the browser first, with the same rules as the server; every error is shown at the right field |
 | Icons | kmummadi | SVG icon set (`check`, `close`, `draw`, `flag`, `trophy`, etc.) |
 | Header and account menu | opetrovs | Responsive header, phone menu, account dropdown |
 | Profile page | opetrovs | `ProfilePage.tsx` — user card, results grid, Elo chart, achievements, match history |
@@ -378,6 +378,7 @@ All members are also Developers: every person wrote code that is in production.
 - **Frontend**
   - Initial Vite + React + TypeScript + Tailwind scaffold, `App.tsx` routing skeleton.
   - 404 page, login guard for pages that need a login, logout in all tabs, tablet layout of the leaderboard and the Elo chart.
+  - Browser checks for the email and password fields of the login and registration forms.
   - Fixes for errors in the browser console.
 
 - **Challenges**
@@ -404,7 +405,7 @@ All members are also Developers: every person wrote code that is in production.
 
 - **Challenges**
   - Clicking and dragging had to work on the same board, but the browser also sends a click at the end of every drag. Solved by counting a press as a drag only after the pointer has moved a few pixels, and by ignoring the click right after a drag.
-  - After a reload, the countdown for an opponent who left was gone, because the server sends it only once. Solved by saving the end time in the browser for each game.
+  - After a reload, the countdown for an opponent who left was gone, because the server sent it only once. First solved by saving the end time in the browser. Later moved to the server (auplisas), which now sends the seconds that are left when the page opens again.
 
 ### kmummadi — Developer
 
@@ -412,7 +413,7 @@ All members are also Developers: every person wrote code that is in production.
   - Component library used by every other page: Button, Input, Panel, Alert, Avatar, ListRow, PlayerCard, ResultTag, Footer, Header, LanguageSwitcher.
   - Colour palette and fonts as Tailwind tokens.
   - SVG icon set (check, close, draw, eye, flag, friends, home, language, logout, plus, search, settings, trophy, user).
-  - Login and registration page with tabs, username and password rules checked in the browser at registration, per-field error display driven by backend error codes (`email_taken`, `display_name_taken`).
+  - Login and registration page with tabs, username and password checks in the browser, per-field error display driven by backend error codes (`email_taken`, `display_name_taken`).
   - Lobby page and its live games list, which updates by itself.
   - Watch page for spectators: live board, players, and result.
 
@@ -466,7 +467,7 @@ AI assistants were used for these tasks:
 | Task | Parts of the project |
 |---|---|
 | Explaining documentation, frameworks, and error messages | The whole project |
-| Drafting code, which a team member then read and tested | Backend: login, users, friends, live games. Frontend: live online status, 404 page, logout in all tabs |
+| Drafting code, which a team member then read and tested | Backend: login, users, friends, live games. Frontend: live online status, 404 page, logout in all tabs, login and registration checks |
 | Writing automated tests | Tests for login, users, friends, the live connection, and the chess helpers |
 | Finding and fixing bugs | Errors in the browser console, layout on tablets |
 | Merging branches | Board, friends, and Elo branches |
