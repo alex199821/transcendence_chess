@@ -94,10 +94,15 @@ export function GamePage() {
       setCheck(state.check)
     }
 
+    let inGame = false // did the server answer our last "am I in a game?" with a game?
+
     // Back in a running game (we asked with rejoin_game): players + position.
+    // Old messages go away. If the opponent is gone, the server says so again right after this.
     function onGameResumed(data: GameResumed) {
+      inGame = true
       setPlayers({ white: data.white, black: data.black })
       showState(data)
+      setNotice(null)
       setStatus('playing')
     }
 
@@ -151,15 +156,22 @@ export function GamePage() {
     socket.on('opponent_back', onOpponentBack)
     socket.on('connect_error', onConnectError)
 
-    // Tell the server this tab shows the game page. Leaving the page (not only the site) counts as
-    // leaving the game. Again after a reconnect: a new connection doesn't know it yet.
-    const onConnect = () => socket.emit('open_game_page')
+    // On every connect: the first one, and each time the network comes back. The server doesn't know
+    // the new connection yet, and we may have missed moves while we were away. So each time:
+    // 1. Tell the server this tab shows the game page. Leaving the page (not only the site) counts
+    //    as leaving the game.
+    // 2. Ask "am I in a game?" If yes, game_resumed comes first. Then the server confirms it got the
+    //    question (the function below): if nothing came by then, we're not in a game (any more).
+    function onConnect() {
+      setNotice((n) => (n?.kind === 'network' ? null : n)) // the server is reachable again
+      socket.emit('open_game_page')
+      inGame = false
+      socket.emit('rejoin_game', () => {
+        if (!inGame) setStatus((s) => (s === 'over' ? s : 'none')) // keep showing a result
+      })
+    }
     socket.on('connect', onConnect)
-    socket.emit('open_game_page')
-
-    // "Am I in a game?" If yes, game_resumed comes first. Then the server confirms it got the
-    // question (the function below): if nothing came by then, we're not in a game.
-    socket.emit('rejoin_game', () => setStatus((s) => (s === 'loading' ? 'none' : s)))
+    if (socket.connected) onConnect() // already connected (came from another page)
 
     return () => {
       socket.off('game_resumed', onGameResumed)

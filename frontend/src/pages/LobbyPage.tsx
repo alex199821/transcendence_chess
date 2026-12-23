@@ -170,11 +170,18 @@ function PlayBox() {
     function onGameResumed() {
       setInGame(true)
     }
+    // On every connect: the first one, and each time the network comes back.
+    function onConnect() {
+      socket.emit('rejoin_game', () => {}) // "am I in a game?" If yes, the server sends game_resumed.
+      if (searchingRef.current) socket.emit('find_game') // the server forgot our search: search again
+    }
+    socket.on('connect', onConnect)
     socket.on('game_started', onGameStarted)
     socket.on('game_resumed', onGameResumed)
-    socket.emit('rejoin_game', () => {}) // "am I in a game?" If yes, the server sends game_resumed.
+    if (socket.connected) onConnect() // already connected (came from another page)
 
     return () => {
+      socket.off('connect', onConnect)
       socket.off('game_started', onGameStarted)
       socket.off('game_resumed', onGameResumed)
       if (searchingRef.current) socket.emit('cancel_search') // left the Lobby while searching
