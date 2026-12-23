@@ -11,9 +11,9 @@ import { Panel } from '../components/Panel'
 import { icons } from '../components/icons'
 
 // Widths of the number columns, shared by the column names and the rows so they line up.
-const RANK = 'w-8 shrink-0 md:w-18'
-const ELO = 'w-16 shrink-0 text-right md:w-30'
-const STAT = 'hidden w-28 shrink-0 text-right md:block' // wins, losses, draws: PC only
+const RANK = 'w-8 shrink-0 lg:w-18'
+const ELO = 'w-16 shrink-0 text-right lg:w-30'
+const STAT = 'hidden w-28 shrink-0 text-right lg:block' // wins, losses, draws: PC only (no room on tablets)
 
 // ---------------------------------------------------------------------------
 // The whole page: header, title, the ranking table, footer.
@@ -60,8 +60,8 @@ export function LeaderboardPage() {
                 <thead>
                   <tr className="flex items-center gap-4 border-b-2 border-black px-4 py-2.5 text-sm text-gray-600">
                     <th className={`${RANK} text-left font-normal`}>
-                      <span className="md:hidden">#</span>
-                      <span className="hidden md:inline">{t('columns.rank')}</span>
+                      <span className="lg:hidden">#</span>
+                      <span className="hidden lg:inline">{t('columns.rank')}</span>
                     </th>
                     <th className="flex-1 text-left font-normal">{t('columns.player')}</th>
                     <th className={`${ELO} font-normal`}>{t('columns.elo')}</th>
@@ -87,7 +87,7 @@ export function LeaderboardPage() {
 }
 
 // ---------------------------------------------------------------------------
-// One player. My own row is yellow. On phones the wins/losses/draws move under the name.
+// One player. My own row is yellow. On phones and tablets the wins/losses/draws move under the name.
 // ---------------------------------------------------------------------------
 function Row({ entry, isMe }: { entry: LeaderboardEntry; isMe: boolean }) {
   const { t } = useTranslation('leaderboard')
@@ -104,7 +104,7 @@ function Row({ entry, isMe }: { entry: LeaderboardEntry; isMe: boolean }) {
     >
       <td className={`${RANK} flex items-center gap-2 text-xl/7 font-semibold`}>
         {entry.rank}
-        {entry.rank === 1 && <Trophy className="hidden md:block" aria-hidden />}
+        {entry.rank === 1 && <Trophy className="hidden lg:block" aria-hidden />}
       </td>
       <td className="flex min-w-0 flex-1 items-center gap-3">
         <Avatar username={entry.user.display_name} src={entry.user.avatar_url} size="s" />
@@ -113,7 +113,7 @@ function Row({ entry, isMe }: { entry: LeaderboardEntry; isMe: boolean }) {
             <span className="truncate font-medium">{entry.user.display_name}</span>
             {isMe && <span className="text-sm text-gray-600">{t('you')}</span>}
           </p>
-          <p className="text-xs text-gray-600 md:hidden">{record}</p>
+          <p className="text-xs text-gray-600 lg:hidden">{record}</p>
         </div>
       </td>
       <td className={`${ELO} font-medium`}>{entry.user.elo}</td>

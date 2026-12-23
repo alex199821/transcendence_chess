@@ -177,14 +177,14 @@ function Profile() {
               ))}
             </div>
 
-            {/* Phone: one column. PC: the chart, and the achievements on the right. */}
-            <div className="flex flex-col gap-6 md:flex-row md:gap-8">
-              <div className="min-w-0 md:flex-1">
+            {/* Phone and tablet: one column. PC: the chart, and the achievements on the right. */}
+            <div className="flex flex-col gap-6 md:gap-8 lg:flex-row">
+              <div className="min-w-0 lg:flex-1">
                 <Panel title={t('eloOverTime')} fill>
                   <EloChart history={stats.rating_history} />
                 </Panel>
               </div>
-              <div className="md:w-120">
+              <div className="lg:w-120">
                 <Panel title={t('achievements')} flush fill>
                   {achievements.map((achievement) => (
                     <AchievementRow key={achievement.code} achievement={achievement} />
