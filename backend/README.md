@@ -200,7 +200,8 @@ The automatic tests are in `tests/`:
   - `test_live_games.py`: chess helpers (whose turn, legal moves, game endings, PGN)
   - `test_elo.py`: expected score, K-factor, draw between unequal ratings
   - `test_stats.py`: match history, user stats, achievements
-  - `test_leaderboard.py`: leaderboard ordering, tie-break, pagination
+  - `test_leaderboard.py`: leaderboard ordering, tie-break, top-20 limit
+  - `test_input_validation.py`: ids that are too big or not numbers, search text, page numbers, friend-request bodies
   - `test_health.py`: the server and database are up
 - `configuration_tests.py` is the shared setup: the test database and the `client` fake browser. `pytest.ini` tells pytest to load it.
 
