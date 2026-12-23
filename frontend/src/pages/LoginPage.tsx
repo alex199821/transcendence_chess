@@ -5,6 +5,7 @@ import { Button } from '../components/Button'
 import { Footer } from '../components/Footer'
 import { Header } from '../components/Header'
 import { Input } from '../components/Input'
+import { RainbowText } from '../components/RainbowText'
 import { Navigate, useNavigate } from 'react-router'
 import Board from '../components/Board'
 import { START_FEN, movePiece } from '../chess/fen'
@@ -29,7 +30,7 @@ export function LoginPage() {
           <Board fen={fen} myColor="both" onMove={(uci) => setFen(movePiece(fen, uci))} ruleless />
         </div>
         <div className="flex w-full max-w-sm flex-col gap-4">
-          <h1 className="font-heading text-3xl">{t('title')}</h1>
+          <h1 className="font-heading text-3xl"><RainbowText text={t('title')} /></h1>
           <p className="text-sm">
             {t('intro')}
           </p>

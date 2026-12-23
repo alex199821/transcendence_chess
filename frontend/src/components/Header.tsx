@@ -3,9 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { Link, NavLink, useNavigate } from 'react-router'
 import { signOut } from '../api/signOut'
 import { pieceImage } from '../chess/pieceImages'
+import { usePieceSet } from '../chess/pieceSet'
 import { Avatar } from './Avatar'
 import { icons } from './icons'
 import { LanguageSwitcher } from './LanguageSwitcher'
+import { RainbowText } from './RainbowText'
+import { PieceSetSwitcher } from './PieceSetSwitcher'
 import { ThemeSwitcher } from './ThemeSwitcher'
 import { useDismiss } from './useDismiss'
 
@@ -33,6 +36,7 @@ type HeaderProps = {
 // Top of every page. PC (lg and wider): logo, tabs, theme, language, avatar menu.
 // Phone and tablet: logo, theme, language, and a menu button that opens the tabs and account links.
 export function Header(props: HeaderProps) {
+  usePieceSet() // the logo king follows the piece set (pawn button)
   const { t } = useTranslation()
   const navigate = useNavigate()
 
@@ -46,7 +50,7 @@ export function Header(props: HeaderProps) {
       <Link to={props.username ? '/lobby' : '/'} className="flex shrink-0 items-center gap-2">
         <img src={pieceImage('white', 'king')} alt="" className="size-9 [image-rendering:pixelated]" />
         {/* Very small phones (under 360px): only the king; screen readers still read the name. */}
-        <span className="font-pixel max-[359px]:sr-only text-xl/7 font-semibold md:font-heading md:text-2xl/8 md:font-bold">Pixel Chess</span>
+        <span className="font-pixel max-[374px]:sr-only text-lg/7 font-semibold md:font-heading md:text-2xl/8 md:font-bold"><RainbowText text="Pixel Chess" /></span>
       </Link>
 
       {props.username && (
@@ -66,6 +70,7 @@ export function Header(props: HeaderProps) {
       )}
 
       <div className="flex-1" />
+      <PieceSetSwitcher />
       <ThemeSwitcher />
       <LanguageSwitcher />
       {props.username && <AccountMenu username={props.username} picture={props.picture} onLogOut={logOut} />}

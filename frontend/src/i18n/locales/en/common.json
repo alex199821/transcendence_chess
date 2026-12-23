@@ -27,6 +27,13 @@
     "black": "Black mode",
     "rainbow": "Rainbow mode"
   },
+  "pieceSet": {
+    "label": "Piece style",
+    "current": "Piece style: {{name}}",
+    "classic": "Classic",
+    "heavenHell": "Heaven & Hell",
+    "notDuringGame": "You can't change this during a game."
+  },
   "actions": {
     "accept": "Accept",
     "decline": "Decline",
@@ -105,6 +112,7 @@
     "lost": "You lost.",
     "draw": "Draw.",
     "opponentLeft": "Your opponent left the game. They have {{seconds}} s to come back.",
+    "opponentAway": "Your opponent left the game.",
     "opponentBack": "Your opponent is back.",
     "rejected": {
       "not_in_game": "This game is over.",

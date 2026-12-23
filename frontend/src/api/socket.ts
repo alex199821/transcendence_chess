@@ -1,5 +1,6 @@
 import { io, type Socket } from 'socket.io-client'
 import type { PieceColor } from '../chess/fen'
+import type { PieceSet } from '../chess/pieceSet'
 
 // The live connection to the game server (backend/app/sockets.py).
 //
@@ -11,7 +12,9 @@ import type { PieceColor } from '../chess/fen'
 
 // --- What the server sends (see state_of() and player_info() in the backend) ---
 
-export type GamePlayer = { id: number; display_name: string; elo: number }
+// piece_set: the piece design this player chose (pawn button). Optional: only once the server
+// sends it. Missing = the classic set.
+export type GamePlayer = { id: number; display_name: string; elo: number; piece_set?: PieceSet }
 
 // The position after every move.
 export type GameState = {

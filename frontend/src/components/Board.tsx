@@ -4,6 +4,7 @@ import Square from './Square'
 import { parseFen, type Piece, type PieceColor, type PieceType } from '../chess/fen'
 import { legalTargets } from '../chess/legalMoves'
 import { pieceImage } from '../chess/pieceImages'
+import { usePieceSet, type PieceSet } from '../chess/pieceSet'
 
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
 const RANKS = [8, 7, 6, 5, 4, 3, 2, 1]
@@ -24,6 +25,9 @@ type BoardProps = {
   orientation?: PieceColor
   disabled?: boolean
   ruleless?: boolean
+  // Which piece set each color is drawn in. Online: my set for my pieces, the opponent's for theirs.
+  // Left out (local game, login page): both colors use the set chosen with the pawn button.
+  pieceSets?: Partial<Record<PieceColor, PieceSet>>
 }
 
 type Selected = { name: string; piece: Piece } | null
@@ -43,7 +47,8 @@ function squareAt(x: number, y: number): string | null {
   return document.elementFromPoint(x, y)?.closest('[data-square]')?.getAttribute('data-square') ?? null
 }
 
-export default function Board({ fen, myColor, onMove, orientation = 'white', disabled = false, ruleless = false }: BoardProps) {
+export default function Board({ fen, myColor, onMove, orientation = 'white', disabled = false, ruleless = false, pieceSets }: BoardProps) {
+  usePieceSet() // draw again when the piece set changes (pawn button in the header)
   const position = parseFen(fen)
   const [selected, setSelected] = useState<Selected>(null)
   const [drag, setDrag] = useState<Drag | null>(null)
@@ -200,6 +205,7 @@ export default function Board({ fen, myColor, onMove, orientation = 'white', dis
           isDragging={isDragging && drag.name === name}
           isDragOver={isDragging && overSquare === name}
           isLegalTarget={targets.has(name)}
+          pieceSet={piece ? pieceSets?.[piece.color] : undefined}
           onClick={() => handleClick(name, piece)}
           onPointerDown={(event) => piece && handlePointerDown(event, name, piece)}
         />,
@@ -214,7 +220,7 @@ export default function Board({ fen, myColor, onMove, orientation = 'white', dis
       {isDragging &&
         createPortal(
         <img
-          src={pieceImage(drag.piece.color, drag.piece.type)}
+          src={pieceImage(drag.piece.color, drag.piece.type, pieceSets?.[drag.piece.color])}
           alt=""
           className="pointer-events-none fixed z-50 [image-rendering:pixelated]"
           style={{
@@ -244,7 +250,7 @@ export default function Board({ fen, myColor, onMove, orientation = 'white', dis
                 className="size-16 border-2 border-black bg-amber-100 hover:bg-yellow-300"
               >
                 <img
-                  src={pieceImage(pendingPromo.from.piece.color, type)}
+                  src={pieceImage(pendingPromo.from.piece.color, type, pieceSets?.[pendingPromo.from.piece.color])}
                   alt={type}
                   className="h-full w-full [image-rendering:pixelated]"
                   draggable={false}

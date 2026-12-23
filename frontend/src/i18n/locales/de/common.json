@@ -27,6 +27,13 @@
     "black": "Finster",
     "rainbow": "Regenbogen"
   },
+  "pieceSet": {
+    "label": "Figurenstil",
+    "current": "Figurenstil: {{name}}",
+    "classic": "Klassisch",
+    "heavenHell": "Himmel & Hölle",
+    "notDuringGame": "Du kannst das während einer Partie nicht ändern."
+  },
   "actions": {
     "accept": "Annehmen",
     "decline": "Ablehnen",
@@ -105,6 +112,7 @@
     "lost": "Du hast verloren.",
     "draw": "Remis.",
     "opponentLeft": "Dein Gegner hat das Spiel verlassen. Er hat {{seconds}} s, um zurückzukommen.",
+    "opponentAway": "Dein Gegner hat das Spiel verlassen.",
     "opponentBack": "Dein Gegner ist zurück.",
     "rejected": {
       "not_in_game": "Dieses Spiel ist vorbei.",

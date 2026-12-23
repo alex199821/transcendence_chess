@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { pieceImage } from '../chess/pieceImages'
+import { usePieceSet } from '../chess/pieceSet'
 import { Avatar } from './Avatar'
 
 type PlayerCardProps = {
@@ -10,6 +11,7 @@ type PlayerCardProps = {
 }
 
 export function PlayerCard(props: PlayerCardProps) {
+  usePieceSet() // the small king follows the piece set (pawn button in the header)
   const { t } = useTranslation()
 
   return (

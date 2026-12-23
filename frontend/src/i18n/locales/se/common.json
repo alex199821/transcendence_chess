@@ -27,6 +27,13 @@
     "black": "Svart läge",
     "rainbow": "Regnbågsläge"
   },
+  "pieceSet": {
+    "label": "Pjässtil",
+    "current": "Pjässtil: {{name}}",
+    "classic": "Klassisk",
+    "heavenHell": "Himmel & helvete",
+    "notDuringGame": "Du kan inte ändra det här under ett parti."
+  },
   "actions": {
     "accept": "Acceptera",
     "decline": "Avböj",
@@ -105,6 +112,7 @@
     "lost": "Du förlorade.",
     "draw": "Remi.",
     "opponentLeft": "Din motståndare lämnade partiet. Hen har {{seconds}} s på sig att komma tillbaka.",
+    "opponentAway": "Din motståndare lämnade partiet.",
     "opponentBack": "Din motståndare är tillbaka.",
     "rejected": {
       "not_in_game": "Det här partiet är slut.",

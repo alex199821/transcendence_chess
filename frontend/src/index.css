@@ -95,6 +95,21 @@
   color: #ffffff;
 }
 
+/* Titles (RainbowText.tsx): every letter its own rainbow color, with a solid black outline
+   around it (8 shadows = all directions, 2px). In other themes the letters stay plain. */
+:root[data-theme='rainbow'] .rainbow-letter {
+  color: var(--letter-color);
+  text-shadow:
+    -2px -2px 0 #000,
+    0 -2px 0 #000,
+    2px -2px 0 #000,
+    -2px 0 0 #000,
+    2px 0 0 #000,
+    -2px 2px 0 #000,
+    0 2px 0 #000,
+    2px 2px 0 #000;
+}
+
 /* The pixel background: a 7 x 7 tile of rainbow pixels in diagonal stripes, drawn as a tiny
    SVG (crispEdges = sharp pixel edges when scaled up). background-size = size of one tile. */
 :root[data-theme='rainbow'] {
@@ -119,6 +134,15 @@
     .hover\:bg-yellow-400:hover
   ) {
   color: #111;
+  text-shadow: none;
+}
+
+/* Buttons turn black on hover (hover:bg-black). In rainbow mode "black" stays black, so their
+   text must turn white then: without this rule the dark text from the rule above would win
+   (same priority, and it comes later), e.g. the Resign button's text was invisible on hover.
+   (In dark and black mode the hover background turns light gray, so dark text is right there.) */
+:root[data-theme='rainbow'] .hover\:bg-black:hover {
+  color: #ffffff;
   text-shadow: none;
 }
 
