@@ -11,6 +11,11 @@
     "settings": "Settings",
     "logout": "Log out"
   },
+  "notFound": {
+    "title": "404: Page not found",
+    "text": "There is no page at this address.",
+    "back": "Back to the start"
+  },
   "footer": {
     "privacy": "Privacy Policy",
     "terms": "Terms of Service"

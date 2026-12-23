@@ -7,6 +7,7 @@ import { GamePageLocal } from './pages/GamePageLocal'
 import { LeaderboardPage } from './pages/LeaderboardPage'
 import { LegalPage } from './pages/LegalPage'
 import { LobbyPage } from './pages/LobbyPage'
+import { NotFoundPage } from './pages/NotFoundPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { SettingsPage } from './pages/SettingsPage'
 import { LoginPage } from './pages/LoginPage'
@@ -31,6 +32,7 @@ export default function App() {
         <Route path="/privacy" element={<LegalPage document="privacy" />} />
         <Route path="/terms" element={<LegalPage document="terms" />} />
         <Route path="/components" element={<ComponentsPage />} />
+        <Route path="*" element={<NotFoundPage />} /> {/* any other address */}
       </Routes>
     </BrowserRouter>
   )

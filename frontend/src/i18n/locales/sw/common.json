@@ -11,6 +11,11 @@
     "settings": "Eistellunga",
     "logout": "Abmelda"
   },
+  "notFound": {
+    "title": "404: Seit net gfonda",
+    "text": "Onder dere Adress gibt's koi Seit.",
+    "back": "Zrück zom Afang"
+  },
   "footer": {
     "privacy": "Dadaschutz",
     "terms": "Nutzungsbedingunga"

@@ -11,6 +11,11 @@
     "settings": "Inställningar",
     "logout": "Logga ut"
   },
+  "notFound": {
+    "title": "404: Sidan hittades inte",
+    "text": "Det finns ingen sida på den här adressen.",
+    "back": "Tillbaka till start"
+  },
   "footer": {
     "privacy": "Integritetspolicy",
     "terms": "Användarvillkor"

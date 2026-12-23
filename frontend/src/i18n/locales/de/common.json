@@ -11,6 +11,11 @@
     "settings": "Einstellungen",
     "logout": "Abmelden"
   },
+  "notFound": {
+    "title": "404: Seite nicht gefunden",
+    "text": "Unter dieser Adresse gibt es keine Seite.",
+    "back": "Zurück zum Start"
+  },
   "footer": {
     "privacy": "Datenschutzerklärung",
     "terms": "Nutzungsbedingungen"
