@@ -86,6 +86,28 @@ def test_get_user(client):
     }
 
 
+def test_find_user_by_id(client):
+    ids = [
+        client.post(
+            "/api/auth/register",
+            json={"email": f"{name}@example.com", "display_name": name, "password": "Passw0rd123"},
+        ).json()["id"]
+        for name in ("byid_one", "byid_two")
+    ]
+    r = client.get(f"/api/users?id={ids[0]}")
+    assert r.status_code == 200
+    assert [user["id"] for user in r.json()] == [ids[0]]
+    # id and search together: both must fit
+    assert client.get(f"/api/users?id={ids[0]}&search=byid_two").json() == []
+
+
+def test_find_user_by_id_nobody_is_an_empty_list(client):
+    for user_id in (2_000_000_000, 0, -1, 99_999_999_999_999):
+        r = client.get(f"/api/users?id={user_id}")
+        assert r.status_code == 200
+        assert r.json() == []
+
+
 def test_get_user_not_found(client):
     r = client.get("/api/users/999")
     assert r.status_code == 404

@@ -30,15 +30,17 @@ def image_extension(data: bytes) -> str | None:
 async def search_users(
     session: Annotated[AsyncSession, Depends(get_session)],
     search: Annotated[str, Query(max_length=20)] = "",
+    user_id: Annotated[int | None, Query(alias="id")] = None,
 ) -> list[UserPublic]:
+    """Players by name (?search=ann) or by id (?id=7). Nobody found = an empty list, not a 404."""
     if not re.compile(r"[A-Za-z0-9_-]*").fullmatch(search):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "invalid_search")
-    users = await session.scalars(
-        select(User)
-        .where(User.display_name.icontains(search, autoescape=True))
-        .order_by(User.display_name)
-        .limit(20)
-    )
+    query = select(User).where(User.display_name.icontains(search, autoescape=True))
+    if user_id is not None:
+        if not (1 <= user_id <= 2_147_483_647):  # doesn't fit in the database's id column
+            return []
+        query = query.where(User.id == user_id)
+    users = await session.scalars(query.order_by(User.display_name).limit(20))
     return [to_user_public(user) for user in users]
 
 

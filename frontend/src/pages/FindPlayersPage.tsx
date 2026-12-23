@@ -35,12 +35,20 @@ export function FindPlayersPage() {
       try {
         // Display names have at most 20 characters, and the server refuses longer searches.
         const query = search.trim().slice(0, 20)
+        // No name can contain other characters, so nobody fits. The server would answer 422,
+        // and Chrome prints every such answer as an error in the console.
+        if (!/^[A-Za-z0-9_-]*$/.test(query)) {
+          setError('')
+          setPlayers([])
+          return
+        }
         const response = await fetch(`/api/users?search=${encodeURIComponent(query)}`)
         if (!active) return
         if (!response.ok) {
           setError('common:errors.reload')
           return
         }
+        setError('') // this search worked: an older error message is out of date
         setPlayers(await response.json())
       } catch {
         if (active) setError('common:errors.network')

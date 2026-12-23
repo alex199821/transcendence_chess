@@ -12,6 +12,7 @@ import { ListRow } from '../components/ListRow'
 import { Panel } from '../components/Panel'
 import { PlayerBar } from '../components/PlayerBar'
 import { START_FEN, type PieceColor } from '../chess/fen'
+import { legalTargets } from '../chess/legalMoves'
 import { useLockPieceSet } from '../chess/pieceSet'
 import { terminationKey } from '../chess/termination'
 
@@ -63,6 +64,12 @@ export function GamePageLocal() {
   const onlineFriends = friends.filter((friend) => friend.online)
 
   async function handleMove(uci: string) {
+    // Check the move here first: the server answers an illegal one with 422,
+    // and Chrome prints every such answer as an error in the console.
+    if (!legalTargets(fen, uci.slice(0, 2), turn).includes(uci.slice(2, 4))) {
+      setNotice(t('game.rejected.illegal_move'))
+      return
+    }
     setFlipping(true)
     setNotice(null)
     try {

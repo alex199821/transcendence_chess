@@ -35,6 +35,14 @@ async function getJson<T>(url: string): Promise<T> {
   return response.json()
 }
 
+// One player. We ask the player list for this id: if nobody has it, the answer is an empty list.
+// GET /api/users/7 would answer 404, and Chrome prints every 404 as an error in the console.
+async function getPlayer(id: number): Promise<UserPublic> {
+  const found = await getJson<UserPublic[]>(`/api/users?id=${id}`)
+  if (found.length === 0) throw 'notFound'
+  return found[0]
+}
+
 // ---------------------------------------------------------------------------
 // A player's page: who they are, their results, Elo over time, achievements and games.
 // /profile = my own page, /profile/7 = the page of player 7.
@@ -52,7 +60,7 @@ function Profile() {
   const params = useParams()
   const userId = params.id ? Number(params.id) : me?.id
   const isMe = me !== null && userId === me.id
-  const badId = userId !== undefined && !Number.isInteger(userId) // e.g. /profile/abc
+  const badId = userId !== undefined && !Number.isSafeInteger(userId) // e.g. /profile/abc
 
   const [user, setUser] = useState<UserPublic | null>(null) // null = loading
   const [stats, setStats] = useState<UserStats | null>(null)
@@ -65,16 +73,16 @@ function Profile() {
   const [version, setVersion] = useState(0) // +1 = load my friends again
   usePlayerStatus((status) => setUser((u) => (u && u.id === status.user_id ? { ...u, online: status.online } : u)))
 
-  // Everything about the player, at once.
+  // First the player. Only if they exist: everything else about them, at once.
   useEffect(() => {
     if (userId === undefined || badId) return // on /profile, wait for useMe()
     let active = true
-    Promise.all([
-      getJson<UserPublic>(`/api/users/${userId}`),
+    getPlayer(userId).then((user) => Promise.all([
+      user,
       getJson<UserStats>(`/api/users/${userId}/stats`),
       getJson<Achievement[]>(`/api/users/${userId}/achievements`),
       getJson<GameSummary[]>(`/api/users/${userId}/games?page=1`),
-    ]).then(
+    ])).then(
       ([user, stats, achievements, games]) => {
         if (!active) return
         setError('')
