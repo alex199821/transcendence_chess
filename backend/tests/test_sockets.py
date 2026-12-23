@@ -329,6 +329,7 @@ def test_after_the_game_you_can_play_again(client):
 def short_timer(monkeypatch):
     """60 s is too long for a test: give players 0.3 s to come back."""
     monkeypatch.setattr(sockets, "RECONNECT_SECONDS", 0.3)
+    monkeypatch.setattr(sockets, "GAME_PAGE_GRACE_SECONDS", 0.1)
 
 
 def test_not_coming_back_loses(client, short_timer):
@@ -349,6 +350,7 @@ def test_coming_back_in_time_continues_the_game(client, short_timer):
     assert black.receive()[0] == "opponent_left"
 
     white = Tab(client, create_token(white.user_id))  # white opens the site again
+    white.emit("open_game_page")  # ... and the game page
     assert black.receive() == ("opponent_back", {})
     white.emit("rejoin_game")
     event, game = white.receive()
@@ -366,11 +368,53 @@ def test_coming_back_in_time_continues_the_game(client, short_timer):
 
 def test_a_second_tab_closing_does_not_count_as_leaving(client, short_timer):
     white, black = start_game(client)
+    white.emit("open_game_page")
     second_tab = Tab(client, create_token(white.user_id))
     second_tab.close()
     time.sleep(0.5)
     assert sockets.leave_timers == {}
     assert len(running_games) == 1
+
+
+def test_leaving_the_game_page_counts_as_leaving(client, short_timer):
+    white, black = start_game(client)
+    white.emit("open_game_page")
+    white.emit("close_game_page")  # white goes to the lobby, the site stays open
+    assert black.receive() == ("opponent_left", {"seconds": 0.3})
+    event, over = black.receive()  # 0.3 s later
+    assert event == "game_over"
+    assert (over["result"], over["termination"]) == ("0-1", "abandoned")
+
+
+def test_coming_back_to_the_game_page_in_time(client, short_timer):
+    white, black = start_game(client)
+    white.emit("open_game_page")
+    white.emit("close_game_page")
+    assert black.receive()[0] == "opponent_left"
+    white.emit("open_game_page")  # back from the lobby
+    assert black.receive() == ("opponent_back", {})
+    time.sleep(0.5)
+    assert len(running_games) == 1
+
+
+def test_reloading_the_game_page_is_not_leaving(client, short_timer):
+    white, black = start_game(client)
+    white.emit("open_game_page")
+    white.emit("close_game_page")
+    white.emit("open_game_page")  # opened again within the grace time
+    time.sleep(0.3)
+    assert sockets.leave_timers == {}
+    assert len(running_games) == 1
+
+
+def test_game_page_in_another_tab_still_counts(client, short_timer):
+    white, black = start_game(client)
+    game_tab = Tab(client, create_token(white.user_id))
+    game_tab.emit("open_game_page")
+    white.emit("open_game_page")
+    white.emit("close_game_page")  # one tab goes to the lobby, the other still shows the game
+    time.sleep(0.3)
+    assert sockets.leave_timers == {}
 
 
 def test_game_ending_stops_the_timer(client, short_timer):
