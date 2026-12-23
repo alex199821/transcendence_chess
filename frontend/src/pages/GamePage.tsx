@@ -189,6 +189,12 @@ export function GamePage() {
     socket.on('opponent_back', onOpponentBack)
     socket.on('connect_error', onConnectError)
 
+    // Tell the server this tab shows the game page. Leaving the page (not only the site) counts as
+    // leaving the game. Again after a reconnect: a new connection doesn't know it yet.
+    const onConnect = () => socket.emit('open_game_page')
+    socket.on('connect', onConnect)
+    socket.emit('open_game_page')
+
     // "Am I in a game?" If yes, game_resumed comes first. Then the server confirms it got the
     // question (the function below): if nothing came by then, we're not in a game.
     socket.emit('rejoin_game', () => setStatus((s) => (s === 'loading' ? 'none' : s)))
@@ -202,6 +208,8 @@ export function GamePage() {
       socket.off('opponent_left', onOpponentLeft)
       socket.off('opponent_back', onOpponentBack)
       socket.off('connect_error', onConnectError)
+      socket.off('connect', onConnect)
+      socket.emit('close_game_page')
     }
   }, [])
 

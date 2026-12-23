@@ -63,6 +63,8 @@ type ClientEvents = {
   find_game: () => void // look for an opponent
   cancel_search: () => void // stop looking
   rejoin_game: (done: () => void) => void // "am I in a game?" The answer comes as game_resumed (or nothing)
+  open_game_page: () => void // this tab shows the game page: we're (back) in our game
+  close_game_page: () => void // this tab left the game page: the server starts the 60 s timer
   move: (uci: string) => void // e.g. "e2e4", "e7e8q" (pawn becomes a queen)
   resign: () => void
   watch_game: (gameId: number) => void // follow a running game: answer is watching or watch_rejected
