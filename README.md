@@ -469,7 +469,7 @@ AI assistants were used for these tasks:
 | Explaining documentation, frameworks, and error messages | The whole project |
 | Drafting code, which a team member then read and tested | Backend: login, users, friends, live games. Frontend: live online status, 404 page, logout in all tabs, login and registration checks |
 | Writing automated tests | Tests for login, users, friends, the live connection, and the chess helpers |
-| Finding and fixing bugs | Errors in the browser console, layout on tablets |
+| Finding and fixing bugs | Errors in the browser console, layout on tablets, the old board after a lost connection |
 | Merging branches | Board, friends, and Elo branches |
 | First translations of missing texts (DeepL) | German and Swedish |
 | Checking this README against the code and the git history | `README.md` |
