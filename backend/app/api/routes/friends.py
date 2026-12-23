@@ -1,16 +1,20 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import and_, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.helpers import get_current_user, to_user_public
+from app.api.helpers import get_current_user, refuse, to_user_public
 from app.db import get_session
 from app.models import Friendship, User
-from app.schemas import FriendRequest, FriendsOverview, NewFriendRequest, UserMe, UserPublic
+from app.schemas import FriendRequest, FriendsOverview, NewFriendRequest, Refused, UserMe, UserPublic
 
 router = APIRouter(prefix="/api/friends", tags=["friends"])
+
+# A page may show old buttons: the other player accepted, cancelled or asked us in the meantime.
+# That's normal use, so the answer is refuse(...) (status 200). Requests that no page can send
+# (an impossible id, adding yourself) get a real error.
 
 
 def between(a: int, b: int):
@@ -58,9 +62,10 @@ async def get_friends(
 @router.post("/requests", status_code=status.HTTP_201_CREATED)
 async def send_friend_request(
     body: NewFriendRequest,
+    response: Response,
     me: Annotated[UserMe, Depends(get_current_user)],
     session: Annotated[AsyncSession, Depends(get_session)],
-) -> FriendRequest:
+) -> FriendRequest | Refused:
     if not (1 <= body.user_id <= 2_147_483_647):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "user_not_found")
     if body.user_id == me.id:
@@ -70,15 +75,14 @@ async def send_friend_request(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "user_not_found")
     existing = await session.scalar(select(Friendship).where(between(me.id, target.id)))
     if existing is not None:
-        code = "already_friends" if existing.accepted else "friend_request_exists"
-        raise HTTPException(status.HTTP_409_CONFLICT, code)
+        return refuse(response, "already_friends" if existing.accepted else "friend_request_exists")
 
     row = Friendship(from_id=me.id, to_id=target.id)
     session.add(row)
     try:
         await session.commit()
     except IntegrityError:  # the same pair was saved a moment ago (double click, or both asked at once)
-        raise HTTPException(status.HTTP_409_CONFLICT, "friend_request_exists")
+        return refuse(response, "friend_request_exists")
     sender = await session.get(User, me.id)
     return to_friend_request(row, {me.id: sender, target.id: target})
 
@@ -86,46 +90,52 @@ async def send_friend_request(
 @router.post("/requests/{request_id}/accept")
 async def accept_friend_request(
     request_id: int,
+    response: Response,
     me: Annotated[UserMe, Depends(get_current_user)],
     session: Annotated[AsyncSession, Depends(get_session)],
-) -> UserPublic:
+) -> UserPublic | Refused:
     """Accept a request someone sent you. Returns your new friend."""
     if not (1 <= request_id <= 2_147_483_647):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "friend_request_not_found")
     row = await session.get(Friendship, request_id)
     if row is None or row.to_id != me.id or row.accepted:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "friend_request_not_found")
+        return refuse(response, "friend_request_not_found")
     row.accepted = True
     await session.commit()
     return to_user_public(await session.get(User, row.from_id))
 
 
-@router.delete("/requests/{request_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/requests/{request_id}")
 async def delete_friend_request(
     request_id: int,
+    response: Response,
     me: Annotated[UserMe, Depends(get_current_user)],
     session: Annotated[AsyncSession, Depends(get_session)],
-) -> None:
-    """Decline a request you got, or cancel one you sent."""
+) -> Refused | None:
+    """Decline a request you got, or cancel one you sent. Done = 204, no body."""
     if not (1 <= request_id <= 2_147_483_647):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "friend_request_not_found")
     row = await session.get(Friendship, request_id)
     if row is None or me.id not in (row.from_id, row.to_id) or row.accepted:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "friend_request_not_found")
+        return refuse(response, "friend_request_not_found")
     await session.delete(row)
     await session.commit()
+    response.status_code = status.HTTP_204_NO_CONTENT
 
 
-@router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{user_id}")
 async def remove_friend(
     user_id: int,
+    response: Response,
     me: Annotated[UserMe, Depends(get_current_user)],
     session: Annotated[AsyncSession, Depends(get_session)],
-) -> None:
+) -> Refused | None:
+    """Done = 204, no body."""
     if not (1 <= user_id <= 2_147_483_647):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "user_not_found")
     row = await session.scalar(select(Friendship).where(between(me.id, user_id), Friendship.accepted))
     if row is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "not_friends")
+        return refuse(response, "not_friends")
     await session.delete(row)
     await session.commit()
+    response.status_code = status.HTTP_204_NO_CONTENT

@@ -1,11 +1,6 @@
 # Bugs
 Ranked by severity, most severe first.
 
-## Console errors
-All are "Failed to load resource". The page itself works.
-5. 401 when you log in with a wrong password.
-6. 409 when you pick a name or email that is already taken (Register, Settings).
-
 ## Maybe
 1. You can't invite a friend to a game. You can only add them as a friend.
 2. The Resign question is the browser's own popup. It doesn't match the app's design.
@@ -25,3 +20,5 @@ All are "Failed to load resource". The page itself works.
 10. The console showed four 404 errors on the profile of a player who doesn't exist.
 11. Searching for "%" in Find players showed a 422 error in the console and "Something went wrong", which stayed.
 12. The console showed a 415 error when you uploaded a file that isn't a real picture.
+13. The console showed a 401 error when you logged in with a wrong password.
+14. The console showed a 409 error when you picked a name or email that is already taken (Register, Settings).

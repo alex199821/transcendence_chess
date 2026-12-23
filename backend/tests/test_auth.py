@@ -31,6 +31,18 @@ def login(client, email="alex@test.com", password="secret123"):
     return client.post("/api/auth/login", json={"email": email, "password": password})
 
 
+def refused(response, code):
+    """The server said no with a normal 200 answer (a 4xx would be a red error in the browser console)."""
+    return response.status_code == 200 and response.json() == {"error": code} and "set-cookie" not in response.headers
+
+
+def who_am_i(client):
+    """The logged-in user, or None. "Nobody" is a normal answer too (200)."""
+    r = client.get("/api/auth/me")
+    assert r.status_code == 200
+    return r.json()
+
+
 def use_token(client, token):
     """Throw away the real cookie and send this token instead."""
     client.cookies.clear()
@@ -83,15 +95,13 @@ def test_email_is_saved_lowercase(client):
 def test_email_already_taken(client):
     register(client)
     r = register(client, email="ALEX@test.com", display_name="other")
-    assert r.status_code == 409
-    assert r.json()["detail"] == "email_taken"
+    assert refused(r, "email_taken")
 
 
 def test_display_name_already_taken(client):
     register(client)
     r = register(client, email="other@test.com")
-    assert r.status_code == 409
-    assert r.json()["detail"] == "display_name_taken"
+    assert refused(r, "display_name_taken")
 
 
 @pytest.mark.parametrize(
@@ -103,7 +113,7 @@ def test_display_name_already_taken(client):
 )
 def test_two_sign_ups_at_the_same_moment(client, second, code):
     """Both requests pass the "is it taken?" check before either is saved.
-    The database's unique rule must stop the second one: 409 with the right code, not 500."""
+    The database's unique rule must stop the second one: refused with the right code, not a 500."""
 
     async def send_both():
         transport = httpx2.ASGITransport(app=app)
@@ -114,8 +124,8 @@ def test_two_sign_ups_at_the_same_moment(client, second, code):
             )
 
     answers = sorted(asyncio.run(send_both()), key=lambda r: r.status_code)
-    assert [r.status_code for r in answers] == [201, 409]
-    assert answers[1].json()["detail"] == code
+    assert [r.status_code for r in answers] == [200, 201]
+    assert refused(answers[0], code)
 
 
 @pytest.mark.parametrize(
@@ -141,7 +151,7 @@ def test_login(client):
     client.cookies.clear()
     r = login(client, email="ALEX@test.com")
     assert r.status_code == 200
-    assert client.get("/api/auth/me").status_code == 200
+    assert who_am_i(client)["display_name"] == "alex"
 
 
 @pytest.mark.parametrize(
@@ -155,9 +165,8 @@ def test_login_fails(client, email, password):
     register(client)
     client.cookies.clear()
     r = login(client, email, password)
-    assert r.status_code == 401
-    assert r.json()["detail"] == "wrong_credentials"
-    assert client.get("/api/auth/me").status_code == 401
+    assert refused(r, "wrong_credentials")
+    assert who_am_i(client) is None
 
 
 def test_account_without_password_cannot_log_in(client):
@@ -168,44 +177,45 @@ def test_account_without_password_cannot_log_in(client):
             await session.commit()
 
     asyncio.run(add_user())
-    assert login(client, "intra@test.com", "anything1").status_code == 401
+    assert refused(login(client, "intra@test.com", "anything1"), "wrong_credentials")
+    assert who_am_i(client) is None
 
 
 def test_logout(client):
     register(client)
     assert client.post("/api/auth/logout").status_code == 204
-    assert client.get("/api/auth/me").status_code == 401
+    assert who_am_i(client) is None
 
 
 # ---------- who is logged in ----------
 
 def test_me_without_login(client):
-    r = client.get("/api/auth/me")
-    assert r.status_code == 401
-    assert r.json()["detail"] == "not_logged_in"
+    assert who_am_i(client) is None
 
 
 def test_garbage_token(client):
     use_token(client, "garbage")
-    assert client.get("/api/auth/me").status_code == 401
+    assert who_am_i(client) is None
 
 
 def test_token_signed_with_wrong_key(client):
     user_id = register(client).json()["id"]
     use_token(client, make_token(user_id, key="x" * 64))
-    assert client.get("/api/auth/me").status_code == 401
+    assert who_am_i(client) is None
 
 
 def test_expired_token(client):
     user_id = register(client).json()["id"]
     use_token(client, make_token(user_id, expires_in=timedelta(seconds=-1)))
-    assert client.get("/api/auth/me").status_code == 401
+    assert who_am_i(client) is None
 
 
 def test_token_for_deleted_user(client):
     use_token(client, make_token(999))
-    assert client.get("/api/auth/me").status_code == 401
+    assert who_am_i(client) is None
 
 
 def test_other_pages_need_login(client):
-    assert client.get("/api/friends").status_code == 401
+    r = client.get("/api/friends")
+    assert r.status_code == 401
+    assert r.json()["detail"] == "not_logged_in"

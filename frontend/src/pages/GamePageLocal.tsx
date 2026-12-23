@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { usePlayerStatus, withStatus } from '../api/playerStatus'
 import { connectSocket } from '../api/socket'
-import type { ChessMoveResult, FriendsOverview, UserPublic } from '../api/types'
+import type { ChessMoveResult, FriendsOverview, UserMe, UserPublic } from '../api/types'
 import { Alert } from '../components/Alert'
 import Board from '../components/Board'
 import { Footer } from '../components/Footer'
@@ -44,12 +44,13 @@ export function GamePageLocal() {
     async function loadMe() {
       try {
         const response = await fetch('/api/auth/me')
-        if (response.status === 401) {
+        const user: UserMe | null | undefined = response.ok ? await response.json() : undefined
+        if (user === null) {
           navigate('/')
           return
         }
         connectSocket() // logged in: now the game server accepts our live connection
-        if (response.ok) setMe(await response.json())
+        if (user !== undefined) setMe(user)
         const friendsResponse = await fetch('/api/friends')
         if (friendsResponse.ok) {
           const overview: FriendsOverview = await friendsResponse.json()

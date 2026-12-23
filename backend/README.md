@@ -172,7 +172,7 @@ Every endpoint below is under `/api`. Login is only needed where marked; the res
 | POST | `/api/auth/register` | no | Create an account. Logs in and sets the login cookie |
 | POST | `/api/auth/login` | no | Log in with email and password. Sets the login cookie |
 | POST | `/api/auth/logout` | no | Delete the login cookie |
-| GET | `/api/auth/me` | yes | Who is logged in |
+| GET | `/api/auth/me` | no | Who is logged in. `null` if nobody is |
 | GET | `/api/users?search=` | no | Search users by display name (20 results, sorted by name) |
 | GET | `/api/users/{id}` | no | One user's public profile |
 | PATCH | `/api/users/me` | yes | Change your display name |
@@ -247,14 +247,15 @@ Connect to `/socket.io` while logged in; the login cookie is sent automatically.
 
 The backend never sends error sentences, only short fixed codes. The frontend shows the text for each code in the user's language.
 
-- HTTP errors: `{"detail": "<code>"}`
+- "No" in normal use (a wrong password, a name that is taken): status 200 with `{"error": "<code>"}`. Chrome prints every 4xx answer as a red error in the console, and a page can't hide that.
+- HTTP errors, for requests the pages never send: `{"detail": "<code>"}`
 - Socket.IO: `{"reason": "<code>"}` in `move_rejected` and `watch_rejected`. A refused connection arrives as `connect_error`, with the code in `err.message`.
 
 | Code | Sent by | When |
 |---|---|---|
-| `email_taken` | 409, `POST /api/auth/register` | Someone already registered with this email |
-| `display_name_taken` | 409, `POST /api/auth/register`, `PATCH /api/users/me` | Someone already uses this display name |
-| `wrong_credentials` | 401, `POST /api/auth/login` | Wrong email or password |
+| `email_taken` | 200, `POST /api/auth/register` | Someone already registered with this email |
+| `display_name_taken` | 200, `POST /api/auth/register`, `PATCH /api/users/me` | Someone already uses this display name |
+| `wrong_credentials` | 200, `POST /api/auth/login` | Wrong email or password |
 | `not_logged_in` | 401, every endpoint that needs login; socket `connect_error` | No login cookie, or it's invalid or expired |
 | `not_in_game` | `move_rejected` | You sent a move but you aren't playing |
 | `not_your_turn` | `move_rejected` | It's your opponent's move |
@@ -263,10 +264,10 @@ The backend never sends error sentences, only short fixed codes. The frontend sh
 | `game_not_found` | 404, `GET /api/games/{id}` | No game with this id, or the game is still being played |
 | `user_not_found` | 404, `GET /api/users/{id}`, `GET /api/users/{id}/games`, `GET /api/users/{id}/stats`, `GET /api/users/{id}/achievements`, `POST /api/friends/requests` | No user with this id |
 | `cannot_add_yourself` | 400, `POST /api/friends/requests` | You sent a friend request to yourself |
-| `friend_request_exists` | 409, `POST /api/friends/requests` | One of you already asked the other. If they asked you, accept their request instead |
-| `already_friends` | 409, `POST /api/friends/requests` | You two are already friends |
-| `friend_request_not_found` | 404, `POST /api/friends/requests/{id}/accept`, `DELETE /api/friends/requests/{id}` | No such pending request, or it isn't yours to accept or delete |
-| `not_friends` | 404, `DELETE /api/friends/{user_id}` | You aren't friends with this user |
+| `friend_request_exists` | 200, `POST /api/friends/requests` | One of you already asked the other. If they asked you, accept their request instead |
+| `already_friends` | 200, `POST /api/friends/requests` | You two are already friends |
+| `friend_request_not_found` | 200 (404 for an impossible id), `POST /api/friends/requests/{id}/accept`, `DELETE /api/friends/requests/{id}` | No such pending request, or it isn't yours to accept or delete |
+| `not_friends` | 200, `DELETE /api/friends/{user_id}` | You aren't friends with this user |
 | `avatar_too_large` | 413, `POST /api/users/me/avatar` | The picture is bigger than 2 MB. Above 5 MB nginx already refuses it with its own 413 page, so check the size in the frontend first |
 | `avatar_wrong_type` | 415, `POST /api/users/me/avatar` | The file isn't a PNG or JPEG (checked from its content, not its name) |
 

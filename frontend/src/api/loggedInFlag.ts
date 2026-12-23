@@ -1,7 +1,6 @@
 // Remembers in this browser (localStorage) that someone logged in. We can't read the login
-// cookie itself (HttpOnly, for security). Pages that anyone may read (Privacy, Terms) use it
-// to ask the server "who am I?" only if that makes sense: for visitors the answer is always
-// 401, which the browser shows as an error in the console.
+// cookie itself (HttpOnly, for security). Pages use it to ask the server "who am I?" only if
+// that makes sense: without this note the answer is always "nobody".
 // It's only a hint: the server decides who is really logged in.
 
 const STORAGE_KEY = 'logged-in'

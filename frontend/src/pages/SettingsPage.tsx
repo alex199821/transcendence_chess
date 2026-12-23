@@ -2,7 +2,7 @@ import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { signOut } from '../api/signOut'
-import type { UserMe } from '../api/types'
+import type { Refused, UserMe } from '../api/types'
 import { useMe } from '../api/useMe'
 import { Alert } from '../components/Alert'
 import { Avatar } from '../components/Avatar'
@@ -70,11 +70,14 @@ export function SettingsPage() {
     try {
       const response = await request
       if (response.ok) {
-        setUpdated(await response.json())
+        const answer: UserMe | Refused = await response.json()
+        if ('error' in answer) {
+          setNameError('auth:errors.displayNameTaken') // the only thing the server says no to here
+          return
+        }
+        setUpdated(answer)
         setName(null)
         setMessage({ type: 'success', key: success })
-      } else if (response.status === 409) {
-        setNameError('auth:errors.displayNameTaken')
       } else if (response.status === 413) {
         setMessage({ type: 'warning', key: 'errors.tooLarge' })
       } else if (response.status === 415) {

@@ -202,7 +202,7 @@ Each feature lists who implemented it. Attribution is derived from the repositor
 | Configuration and database connection | auplisas | `.env` loading, async SQLAlchemy engine, session factory |
 | Users table + Alembic | auplisas | First migration, `users` model |
 | Auth: register, login, logout, `me` | auplisas | Argon2 password hashing, JWT cookie, all validation and error codes |
-| Friends backend | auplisas | Endpoints, migration, online status, 409-on-race behaviour |
+| Friends backend | auplisas | Endpoints, migration, online status, one clean answer when two players ask each other at the same moment |
 | User search, profile, avatar upload, display-name change | auplisas | Backend endpoints; avatar file validation by content, size cap, atomic replacement |
 | Games table | auplisas | Second migration, `games` model |
 | Socket.IO live connection and online status | auplisas | `connect`, `disconnect`, session storage, connection set |
@@ -382,7 +382,7 @@ All members are also Developers: every person wrote code that is in production.
   - Fixes for errors in the browser console.
 
 - **Challenges**
-  - Two people could register the same name at the same moment: both passed the "is it free?" check, and the second one got a 500 error. Solved by also catching the database's own "must be unique" error and answering "already taken" (409).
+  - Two people could register the same name at the same moment: both passed the "is it free?" check, and the second one got a 500 error. Solved by also catching the database's own "must be unique" error and answering "already taken".
   - Logging out in one tab left the other tabs connected, so the player still looked online: every tab has its own live connection. Solved with a message between the tabs (`BroadcastChannel`): when one logs out, the others close their connection too.
 
 ### mpoplow — Developer, Artist

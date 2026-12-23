@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePlayerStatus, withStatus } from '../api/playerStatus'
-import type { FriendsOverview } from '../api/types'
+import type { FriendsOverview, Refused, UserPublic } from '../api/types'
 import { useMe } from '../api/useMe'
 import { Alert } from '../components/Alert'
 import { Footer } from '../components/Footer'
@@ -28,7 +28,6 @@ export function FriendsPage() {
     async function load() {
       try {
         const response = await fetch('/api/friends')
-        if (response.status === 401) return // useMe() already goes back to the Login page
         if (!response.ok) {
           setError('common:errors.reload')
           return
@@ -47,7 +46,10 @@ export function FriendsPage() {
     setBusy(true)
     try {
       const response = await fetch(url, { method })
-      if (!response.ok) setError('common:errors.generic')
+      // 204 = done, nothing to read. 200 = read it: the server may say no, e.g. when the other
+      // player cancelled the request meanwhile.
+      const answer: UserPublic | Refused | null = response.status === 200 ? await response.json() : null
+      if (!response.ok || (answer !== null && 'error' in answer)) setError('common:errors.generic')
       setVersion((v) => v + 1)
     } catch {
       setError('common:errors.network')

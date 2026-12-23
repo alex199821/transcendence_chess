@@ -10,6 +10,7 @@ import { Navigate, useNavigate } from 'react-router'
 import Board from '../components/Board'
 import { START_FEN, movePiece } from '../chess/fen'
 import { setLoggedInFlag } from '../api/loggedInFlag'
+import type { Refused, UserMe } from '../api/types'
 import { useMe } from '../api/useMe'
 
 export function LoginPage() {
@@ -77,6 +78,9 @@ const EMAIL_NAME = /^[\p{L}\d_!#$%&'*+/=?^`{|}~-]+(\.[\p{L}\d_!#$%&'*+/=?^`{|}~-
 const EMAIL_DOMAIN = /^([\p{L}\d]([\p{L}\d-]{0,61}[\p{L}\d])?\.)+([\p{L}\d][\p{L}\d-]{0,61})?\p{L}$/u
 // Endings that no real address has. The backend refuses them too.
 const FAKE_ENDING = /\.(test|local|localhost|invalid|onion|arpa)$/i
+// "--" as 3rd and 4th character ("xn--mnchen-3ya.de") is the computer form of a name with special
+// letters. Most made-up ones are invalid, and people type "münchen.de" anyway.
+const COMPUTER_FORM = /(^|\.)[^.]{2}--/
 
 function checkEmail(email: string): '' | 'errors.emailMissing' | 'errors.invalidEmail' {
   if (email === '') return 'errors.emailMissing'
@@ -86,7 +90,8 @@ function checkEmail(email: string): '' | 'errors.emailMissing' | 'errors.invalid
     email.length <= 254 &&
     EMAIL_NAME.test(name) &&
     EMAIL_DOMAIN.test(domain) &&
-    !FAKE_ENDING.test(domain)
+    !FAKE_ENDING.test(domain) &&
+    !COMPUTER_FORM.test(domain)
   return valid ? '' : 'errors.invalidEmail'
 }
 
@@ -144,10 +149,13 @@ function LoginForm() {
         body: JSON.stringify({ email, password }),
       })
       if (response.ok) {
+        const answer: UserMe | Refused = await response.json()
+        if ('error' in answer) {
+          setErrors({ ...found, form: 'errors.wrongCredentials' })
+          return
+        }
         setLoggedInFlag(true)
         navigate('/lobby')
-      } else if (response.status === 401) {
-        setErrors({ ...found, form: 'errors.wrongCredentials' })
       } else if (response.status === 422) {
         setErrors({ ...found, email: 'errors.invalidEmail' }) // a rare address only the server refuses
       } else {
@@ -223,12 +231,14 @@ function RegisterForm() {
         body: JSON.stringify({ email, display_name: displayName, password }),
       })
       if (response.ok) {
+        const answer: UserMe | Refused = await response.json()
+        if ('error' in answer) {
+          if (answer.error === 'email_taken') setErrors({ ...found, email: 'errors.emailTaken' })
+          else setErrors({ ...found, displayName: 'errors.displayNameTaken' })
+          return
+        }
         setLoggedInFlag(true)
         navigate('/lobby')
-      } else if (response.status === 409) {
-        const body = await response.json()
-        if (body.detail === 'email_taken') setErrors({ ...found, email: 'errors.emailTaken' })
-        else setErrors({ ...found, displayName: 'errors.displayNameTaken' })
       } else if (response.status === 422) {
         setErrors({ ...found, email: 'errors.invalidEmail' }) // a rare address only the server refuses
       } else {

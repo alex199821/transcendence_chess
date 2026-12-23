@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { usePlayerStatus, withStatus } from '../api/playerStatus'
 import { connectSocket, socket } from '../api/socket'
-import type { FriendsOverview, LiveGame, UserPublic } from '../api/types'
+import type { FriendsOverview, LiveGame, UserMe, UserPublic } from '../api/types'
 import { pieceImage } from '../chess/pieceImages'
 import { usePieceSet } from '../chess/pieceSet'
 import { Alert } from '../components/Alert'
@@ -33,17 +33,18 @@ export function LobbyPage() {
     async function load() {
       try {
         const meResponse = await fetch('/api/auth/me')
-        if (meResponse.status === 401) {
+        const user: UserMe | null | undefined = meResponse.ok ? await meResponse.json() : undefined
+        if (user === null) {
           navigate('/') // not logged in: back to the Login page
           return
         }
         connectSocket() // logged in: now the game server accepts our live connection
         const friendsResponse = await fetch('/api/friends')
-        if (!meResponse.ok || !friendsResponse.ok) {
+        if (user === undefined || !friendsResponse.ok) {
           setError('errors.reload')
           return
         }
-        setMe(await meResponse.json())
+        setMe(user)
         const overview: FriendsOverview = await friendsResponse.json()
         setFriends(overview.friends)
       } catch {

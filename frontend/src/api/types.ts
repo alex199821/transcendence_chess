@@ -12,6 +12,11 @@ export type UserPublic = {
 // What I see about myself (GET /api/auth/me): the public part plus private fields.
 export type UserMe = UserPublic & { email: string; created_at: string }
 
+// The server says no, with status 200, e.g. { error: 'wrong_credentials' }. It does that for things
+// that happen in normal use (wrong password, name already taken): Chrome prints every 4xx answer
+// as a red error in the console, and a page can't hide that. Check for it with: 'error' in answer
+export type Refused = { error: string }
+
 export type LiveGame = {
   id: number
   white: UserPublic

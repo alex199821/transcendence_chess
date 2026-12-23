@@ -40,6 +40,16 @@ class UserUpdate(RequestBody):
 
 # ---------- what the server sends back ----------
 
+class Refused(BaseModel):
+    """"No" as a normal answer (status 200), e.g. {"error": "wrong_credentials"}.
+
+    For things that happen in normal use: a wrong password, a name that is already taken.
+    With a 4xx status Chrome prints a red error in the console, and no page can hide it.
+    """
+
+    error: str
+
+
 class UserPublic(BaseModel):
     """What anyone can see about a user."""
 

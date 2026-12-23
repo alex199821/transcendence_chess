@@ -37,6 +37,11 @@ def remove_friend(client, token, user_id):
     return client.delete(f"/api/friends/{user_id}")
 
 
+def refused(response, code):
+    """The server said no with a normal 200 answer (a 4xx would be a red error in the browser console)."""
+    return response.status_code == 200 and response.json() == {"error": code}
+
+
 def overview(client, token):
     """The friends page of this user, as names: {"friends": [...], "incoming": [...], "outgoing": [...]}."""
     act_as(client, token)
@@ -84,8 +89,7 @@ def test_send_twice(client):
     bob, bob_id = register(client, "bob")
     send_request(client, ann, bob_id)
     r = send_request(client, ann, bob_id)
-    assert r.status_code == 409
-    assert r.json()["detail"] == "friend_request_exists"
+    assert refused(r, "friend_request_exists")
 
 
 def test_other_side_asks_too(client):
@@ -93,8 +97,7 @@ def test_other_side_asks_too(client):
     bob, bob_id = register(client, "bob")
     send_request(client, ann, bob_id)
     r = send_request(client, bob, ann_id)  # bob should accept ann's request instead
-    assert r.status_code == 409
-    assert r.json()["detail"] == "friend_request_exists"
+    assert refused(r, "friend_request_exists")
 
 
 def test_database_blocks_a_second_row(client, monkeypatch):
@@ -104,8 +107,7 @@ def test_database_blocks_a_second_row(client, monkeypatch):
     send_request(client, ann, bob_id)
     monkeypatch.setattr(friends_routes, "between", lambda a, b: false())  # pretend the check found nothing
     r = send_request(client, bob, ann_id)
-    assert r.status_code == 409  # not a 500
-    assert r.json()["detail"] == "friend_request_exists"
+    assert refused(r, "friend_request_exists")  # not a 500
 
 
 # ---------- accepting ----------
@@ -128,8 +130,8 @@ def test_only_the_receiver_can_accept(client):
     request_id = send_request(client, ann, bob_id).json()["id"]
     for token in (ann, carl):  # the sender, and a stranger
         r = accept(client, token, request_id)
-        assert r.status_code == 404
-        assert r.json()["detail"] == "friend_request_not_found"
+        assert refused(r, "friend_request_not_found")
+    assert overview(client, bob) == {"friends": [], "incoming": ["ann"], "outgoing": []}  # still open
 
 
 def test_already_friends(client):
@@ -138,8 +140,7 @@ def test_already_friends(client):
     accept(client, bob, send_request(client, ann, bob_id).json()["id"])
     for token, other_id in ((ann, bob_id), (bob, ann_id)):
         r = send_request(client, token, other_id)
-        assert r.status_code == 409
-        assert r.json()["detail"] == "already_friends"
+        assert refused(r, "already_friends")
 
 
 # ---------- declining and cancelling ----------
@@ -167,8 +168,7 @@ def test_stranger_cannot_delete_a_request(client):
     carl, _ = register(client, "carl")
     request_id = send_request(client, ann, bob_id).json()["id"]
     r = delete_request(client, carl, request_id)
-    assert r.status_code == 404
-    assert r.json()["detail"] == "friend_request_not_found"
+    assert refused(r, "friend_request_not_found")
     assert overview(client, bob)["incoming"] == ["ann"]
 
 
@@ -178,8 +178,20 @@ def test_friendship_is_not_a_request(client):
     bob, bob_id = register(client, "bob")
     request_id = send_request(client, ann, bob_id).json()["id"]
     accept(client, bob, request_id)
-    assert delete_request(client, bob, request_id).status_code == 404
-    assert accept(client, bob, request_id).status_code == 404
+    assert refused(delete_request(client, bob, request_id), "friend_request_not_found")
+    assert refused(accept(client, bob, request_id), "friend_request_not_found")
+    assert overview(client, ann)["friends"] == ["bob"]  # still friends
+
+
+def test_answer_a_cancelled_request(client):
+    """Bob's page still shows the request, but ann has cancelled it."""
+    ann, _ = register(client, "ann")
+    bob, bob_id = register(client, "bob")
+    request_id = send_request(client, ann, bob_id).json()["id"]
+    delete_request(client, ann, request_id)
+    assert refused(accept(client, bob, request_id), "friend_request_not_found")
+    assert refused(delete_request(client, bob, request_id), "friend_request_not_found")
+    assert overview(client, bob) == NOTHING
 
 
 # ---------- removing a friend ----------
@@ -199,8 +211,7 @@ def test_remove_someone_who_is_not_a_friend(client):
     bob, bob_id = register(client, "bob")
     for _ in range(2):  # first a stranger, then someone with only a pending request
         r = remove_friend(client, ann, bob_id)
-        assert r.status_code == 404
-        assert r.json()["detail"] == "not_friends"
+        assert refused(r, "not_friends")
         send_request(client, ann, bob_id)
 
 

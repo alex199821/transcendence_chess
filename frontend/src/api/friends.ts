@@ -10,13 +10,14 @@ export function connectionWith(overview: FriendsOverview | null, playerId: numbe
   return 'none'
 }
 
-// Ask a player to be my friend. Resolves to false when the server said no.
-// 409 = already friends or already asked (e.g. in another tab): reloading the overview shows it.
+// Ask a player to be my friend. Resolves to false when that didn't work.
+// Already friends or already asked (they asked me meanwhile, or I did in another tab) counts as
+// worked: the server answers 200 with { error: … }, and reloading the overview shows how it is.
 export async function sendFriendRequest(playerId: number): Promise<boolean> {
   const response = await fetch('/api/friends/requests', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ user_id: playerId }),
   })
-  return response.ok || response.status === 409
+  return response.ok
 }

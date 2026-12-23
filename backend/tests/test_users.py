@@ -151,8 +151,8 @@ def test_change_to_a_taken_name(client):
     add_user(client, "bob")
     log_in_as(client, "ann")
     r = change_me(client, {"display_name": "bob"})
-    assert r.status_code == 409
-    assert r.json()["detail"] == "display_name_taken"
+    assert r.status_code == 200  # a 4xx would be a red error in the browser console
+    assert r.json() == {"error": "display_name_taken"}
     assert client.get("/api/auth/me").json()["display_name"] == "ann"  # nothing changed
 
 

@@ -12,7 +12,7 @@ import {
   type GameState,
   type MoveRejected,
 } from '../api/socket'
-import type { FriendsOverview, UserPublic } from '../api/types'
+import type { FriendsOverview, UserMe, UserPublic } from '../api/types'
 import { Alert } from '../components/Alert'
 import Board from '../components/Board'
 import { Button } from '../components/Button'
@@ -65,12 +65,13 @@ export function GamePage() {
     async function loadMe() {
       try {
         const response = await fetch('/api/auth/me')
-        if (response.status === 401) {
+        const user: UserMe | null | undefined = response.ok ? await response.json() : undefined
+        if (user === null) {
           navigate('/') // not logged in: back to the Login page
           return
         }
         connectSocket() // logged in: now the game server accepts our live connection
-        if (response.ok) setMe(await response.json())
+        if (user !== undefined) setMe(user)
         const friendsResponse = await fetch('/api/friends')
         if (friendsResponse.ok) {
           const overview: FriendsOverview = await friendsResponse.json()

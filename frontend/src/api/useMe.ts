@@ -17,13 +17,15 @@ export function useMe({ optional = false } = {}): UserMe | null {
     let active = true
     fetch('/api/auth/me')
       .then(async (response) => {
-        if (response.status === 401) {
-          setLoggedInFlag(false) // e.g. the login expired
+        if (!response.ok) return
+        const user: UserMe | null = await response.json()
+        if (user === null) {
+          setLoggedInFlag(false) // nobody is logged in (any more), e.g. the login expired
           if (!optional) navigate('/')
-        } else if (response.ok) {
+        } else {
           setLoggedInFlag(true)
           connectSocket() // logged in: open the live connection, so friends see me online on every page
-          if (active) setMe(await response.json())
+          if (active) setMe(user)
         }
       })
       .catch(() => {}) // server not reachable: the page shows its own error
