@@ -59,6 +59,7 @@ def client():
     running_games.clear()
     sockets.connections.clear()
     sockets.leave_timers.clear()
+    sockets.leave_deadlines.clear()
     sockets.game_page_sids.clear()
     with TestClient(app, base_url="https://testserver") as c:
         yield c

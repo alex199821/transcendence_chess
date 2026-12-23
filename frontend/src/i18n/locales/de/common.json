@@ -112,7 +112,6 @@
     "lost": "Du hast verloren.",
     "draw": "Remis.",
     "opponentLeft": "Dein Gegner hat das Spiel verlassen. Er hat {{seconds}} s, um zurückzukommen.",
-    "opponentAway": "Dein Gegner hat das Spiel verlassen.",
     "opponentBack": "Dein Gegner ist zurück.",
     "rejected": {
       "not_in_game": "Dieses Spiel ist vorbei.",

@@ -1,5 +1,7 @@
 import asyncio
+import math
 import random
+import time
 
 import socketio
 from sqlalchemy import func, or_, select
@@ -35,6 +37,9 @@ RECONNECT_SECONDS = 60
 
 # user id -> timer that makes this player lose if they don't come back in time
 leave_timers: dict[int, asyncio.Task] = {}
+
+# user id -> when that timer ends (time.monotonic()), to tell an opponent who comes back later
+leave_deadlines: dict[int, float] = {}
 
 # user id -> ids of that user's connections that show the game page right now.
 # A player who closes the game page (goes to the lobby, profile...) has left the game,
@@ -240,6 +245,10 @@ async def rejoin_game(sid):
         black = await session.get(User, game.black_id)
     info = {**state_of(game), "white": player_info(white), "black": player_info(black)}
     await sio.emit("game_resumed", info, to=sid)
+    opponent_id = other_player(game, user_id)
+    if opponent_id in leave_timers:  # the opponent is gone: this page may not have heard it yet
+        seconds = max(0, math.ceil(leave_deadlines[opponent_id] - time.monotonic()))
+        await sio.emit("opponent_left", {"seconds": seconds}, to=sid)
 
 
 @sio.event
@@ -276,6 +285,7 @@ async def start_leave_timer_if_gone(user_id: int) -> None:
     if game is None or user_id in game_page_sids or user_id in leave_timers:
         return
     leave_timers[user_id] = asyncio.create_task(lose_if_not_back(game, user_id))
+    leave_deadlines[user_id] = time.monotonic() + RECONNECT_SECONDS
     opponent_room = f"user:{other_player(game, user_id)}"
     await sio.emit("opponent_left", {"seconds": RECONNECT_SECONDS}, room=opponent_room)
 
