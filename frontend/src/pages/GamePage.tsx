@@ -22,6 +22,7 @@ import { ListRow } from '../components/ListRow'
 import { Panel } from '../components/Panel'
 import { PlayerBar } from '../components/PlayerBar'
 import { START_FEN, type PieceColor } from '../chess/fen'
+import { useLockPieceSet, usePieceSet, type PieceSet } from '../chess/pieceSet'
 import { terminationKey } from '../chess/termination'
 
 // Where the game is at:
@@ -35,7 +36,7 @@ type Status = 'loading' | 'none' | 'playing' | 'over'
 // so the message follows a language switch.
 type Notice =
   | { kind: 'rejected'; reason: MoveRejected['reason'] }
-  | { kind: 'opponentLeft'; seconds: number }
+  | { kind: 'opponentLeft'; deadline: number } // until when they may come back (Date.now() time)
   | { kind: 'opponentBack' }
   | { kind: 'network' }
 
@@ -50,12 +51,14 @@ export function GamePage() {
   const navigate = useNavigate()
 
   const [status, setStatus] = useState<Status>('loading')
+  useLockPieceSet(status === 'playing') // no switching the piece set while a game runs
   const [players, setPlayers] = useState<{ white: GamePlayer; black: GamePlayer } | null>(null)
   const [fen, setFen] = useState(START_FEN)
   const [turn, setTurn] = useState<PieceColor>('white') // whose move it is
   const [check, setCheck] = useState(false) // the side to move is in check
   const [over, setOver] = useState<GameOver | null>(null) // how the game ended
   const [notice, setNotice] = useState<Notice | null>(null)
+  const [now, setNow] = useState(() => Date.now()) // for the "N s to come back" countdown
 
   // Load who is logged in, once, when the page opens.
   useEffect(() => {
@@ -125,7 +128,12 @@ export function GamePage() {
       setNotice({ kind: 'rejected', reason: data.reason })
     }
 
-    const onOpponentLeft = (data: { seconds: number }) => setNotice({ kind: 'opponentLeft', seconds: data.seconds })
+    // The opponent left the game: they have `seconds` to come back. The server also sends this
+    // right after game_resumed, if they left before we opened this page.
+    function onOpponentLeft(data: { seconds: number }) {
+      setNow(Date.now())
+      setNotice({ kind: 'opponentLeft', deadline: Date.now() + data.seconds * 1000 })
+    }
     const onOpponentBack = () => setNotice({ kind: 'opponentBack' })
     // The live connection doesn't work (server down, or not logged in).
     const onConnectError = () => {
@@ -172,7 +180,21 @@ export function GamePage() {
   const myColor: PieceColor = players !== null && me !== null && players.black.id === me.id ? 'black' : 'white'
   const myPlayer = players?.[myColor]
   const opponent = players?.[myColor === 'white' ? 'black' : 'white']
+  // Piece designs: my pieces in the set I chose (pawn button), the opponent's in the set they
+  // chose (sent by the server as piece_set; classic as long as it doesn't send one).
+  const mySet = usePieceSet()
+  const opponentSet: PieceSet = opponent?.piece_set === 'heavenHell' ? 'heavenHell' : 'classic'
+  const pieceSets: Record<PieceColor, PieceSet> =
+    myColor === 'white' ? { white: mySet, black: opponentSet } : { white: opponentSet, black: mySet }
   const myTurn = status === 'playing' && turn === myColor
+
+  // While the opponent is gone: count the seconds down once a second.
+  const opponentGone = notice?.kind === 'opponentLeft'
+  useEffect(() => {
+    if (!opponentGone) return
+    const timer = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(timer)
+  }, [opponentGone])
 
   function handleMove(uci: string) {
     socket.emit('move', uci)
@@ -184,7 +206,9 @@ export function GamePage() {
 
   function noticeText(n: Notice): string {
     if (n.kind === 'rejected') return t(`game.rejected.${n.reason}`)
-    if (n.kind === 'opponentLeft') return t('game.opponentLeft', { seconds: n.seconds })
+    if (n.kind === 'opponentLeft') {
+      return t('game.opponentLeft', { seconds: Math.max(0, Math.ceil((n.deadline - now) / 1000)) })
+    }
     if (n.kind === 'opponentBack') return t('game.opponentBack')
     return t('errors.network')
   }
@@ -242,7 +266,14 @@ export function GamePage() {
 
           {/* MIDDLE: the board from my side (my pieces at the bottom). I can only move on my turn. */}
           <div className="mx-auto w-full max-w-[560px] [grid-area:board] lg:size-full">
-            <Board fen={fen} myColor={myColor} orientation={myColor} disabled={!myTurn} onMove={handleMove} />
+            <Board
+              fen={fen}
+              myColor={myColor}
+              orientation={myColor}
+              disabled={!myTurn}
+              onMove={handleMove}
+              pieceSets={pieceSets}
+            />
           </div>
 
           {/* RIGHT column: friends on top, the foldable window fills the rest down to the board's bottom edge. */}
@@ -295,9 +326,12 @@ export function GamePage() {
                 {status === 'playing' && (
                   <>
                     {/* aria-live: screen readers read it out when it changes. */}
-                    <p aria-live="polite" className="font-pixel text-xl font-semibold">
-                      {myTurn ? t('game.yourTurn') : t('game.theirTurn')}
-                    </p>
+                    {/* "Your opponent is thinking…" is wrong while they're gone: the message above says it. */}
+                    {(myTurn || !opponentGone) && (
+                      <p aria-live="polite" className="font-pixel text-xl font-semibold">
+                        {myTurn ? t('game.yourTurn') : t('game.theirTurn')}
+                      </p>
+                    )}
                     {myTurn && check && (
                       <p aria-live="polite" className="font-pixel text-xl font-semibold text-red-600">
                         {t('game.check')}

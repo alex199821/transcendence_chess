@@ -12,6 +12,7 @@ import { ListRow } from '../components/ListRow'
 import { Panel } from '../components/Panel'
 import { PlayerBar } from '../components/PlayerBar'
 import { START_FEN, type PieceColor } from '../chess/fen'
+import { useLockPieceSet } from '../chess/pieceSet'
 import { terminationKey } from '../chess/termination'
 
 const FLIP_HALF_MS = 300
@@ -29,6 +30,9 @@ export function GamePageLocal() {
   const [turn, setTurn] = useState<PieceColor>('white')
   const [check, setCheck] = useState(false)
   const [over, setOver] = useState<{ result: string; termination: string } | null>(null)
+  // The match runs from opening this page until it ends: the piece set can't be switched meanwhile
+  // (pawn button in the header). Choose the set before starting a local game.
+  useLockPieceSet(over === null)
   const [flipping, setFlipping] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const boardRef = useRef<HTMLDivElement>(null)

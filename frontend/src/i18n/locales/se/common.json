@@ -11,6 +11,11 @@
     "settings": "Inställningar",
     "logout": "Logga ut"
   },
+  "notFound": {
+    "title": "404: Sidan hittades inte",
+    "text": "Det finns ingen sida på den här adressen.",
+    "back": "Tillbaka till start"
+  },
   "footer": {
     "privacy": "Integritetspolicy",
     "terms": "Användarvillkor"
@@ -26,6 +31,13 @@
     "dark": "Mörkt läge",
     "black": "Svart läge",
     "rainbow": "Regnbågsläge"
+  },
+  "pieceSet": {
+    "label": "Pjässtil",
+    "current": "Pjässtil: {{name}}",
+    "classic": "Klassisk",
+    "heavenHell": "Himmel & helvete",
+    "notDuringGame": "Du kan inte ändra det här under ett parti."
   },
   "actions": {
     "accept": "Acceptera",

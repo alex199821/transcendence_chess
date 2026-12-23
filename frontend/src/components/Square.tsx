@@ -2,6 +2,7 @@ import type { PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Piece } from '../chess/fen'
 import { pieceImage } from '../chess/pieceImages'
+import { usePieceSet, type PieceSet } from '../chess/pieceSet'
 
 type SquareProps = {
   isLight: boolean
@@ -13,11 +14,13 @@ type SquareProps = {
   isDragging: boolean // this square's piece is being dragged right now (show it faded here)
   isDragOver: boolean // a dragged piece is above this square
   isLegalTarget: boolean // the picked-up piece may legally move here (golden dot)
+  pieceSet?: PieceSet // draw the piece in this set (left out: the set chosen with the pawn button)
   onClick: () => void
   onPointerDown: (event: PointerEvent) => void // pressed on the piece (start of a drag)
 }
 
 export default function Square(props: SquareProps) {
+  usePieceSet() // draw again when the piece set changes (pawn button in the header)
   const { isLight, name, piece, isSelected, isClickable, isDraggable, isDragging, isDragOver, isLegalTarget } = props
   const { t } = useTranslation()
 
@@ -43,7 +46,7 @@ export default function Square(props: SquareProps) {
     >
       {piece && (
         <img
-          src={pieceImage(piece.color, piece.type)}
+          src={pieceImage(piece.color, piece.type, props.pieceSet)}
           alt={t(`pieces.${piece.color}.${piece.type}`)}
           // touch-none: on phones, dragging the piece must not scroll the page
           className={`w-full h-full [image-rendering:pixelated] ${isDraggable ? 'cursor-grab touch-none' : ''} ${isDragging ? 'opacity-30' : ''}`}

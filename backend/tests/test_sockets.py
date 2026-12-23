@@ -397,6 +397,18 @@ def test_coming_back_to_the_game_page_in_time(client, short_timer):
     assert len(running_games) == 1
 
 
+def test_coming_back_while_the_opponent_is_gone(client, monkeypatch):
+    monkeypatch.setattr(sockets, "GAME_PAGE_GRACE_SECONDS", 0)
+    white, black = start_game(client)
+    black.emit("open_game_page")
+    black.emit("close_game_page")  # black goes to the lobby: gone, but still online
+    assert white.receive() == ("opponent_left", {"seconds": 60})
+    sockets.leave_deadlines[black.user_id] -= 20  # 20 s later...
+    white.emit("rejoin_game")  # ... white opens the game page again
+    assert white.receive()[0] == "game_resumed"
+    assert white.receive() == ("opponent_left", {"seconds": 40})
+
+
 def test_reloading_the_game_page_is_not_leaving(client, short_timer):
     white, black = start_game(client)
     white.emit("open_game_page")
