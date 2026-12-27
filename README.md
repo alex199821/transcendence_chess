@@ -29,7 +29,7 @@ The project is split into a FastAPI backend (Python), a React + Vite + TypeScrip
 - Docker Engine 24+
 - Docker Compose v2 (the `docker compose` plugin, not the legacy `docker-compose`)
 - GNU Make (or compatible)
-- A modern browser (Chrome is the reference; Firefox, Safari, and Edge are expected to work but not formally certified)
+- A modern browser. Tested on Chrome (the mandatory reference) and on LibreWolf, a Firefox-based browser and Firefox.
 - Port `8443` free on the host (nginx listens there). The backend (`8000`) and PostgreSQL (`5432`) can only be reached inside Docker.
 
 ### Configuration
@@ -65,7 +65,7 @@ This builds the containers, applies all Alembic database migrations automaticall
 - **API health**: <https://localhost:8443/api/health> — should respond `{"status":"ok","database":"ok",...}`
 - **API documentation**: <https://localhost:8443/api/docs> — OpenAPI with "Try it out" for every endpoint
 
-The HTTPS certificate is self-signed for `localhost`. Browsers will warn once. Click "Advanced" → "Proceed" (Chrome, Edge), or accept the certificate in your browser's prompt (Firefox, Safari).
+The HTTPS certificate is self-signed for `localhost`. Browsers will warn once. Click "Advanced" → "Proceed" (Chrome, Edge), or accept the certificate in your browser's prompt.
 
 ### Common operations
 
@@ -271,8 +271,9 @@ The subject requires 14 points to complete. Modules below are grouped by status.
 | 9 | Remote players with reconnection | Gaming – Major | Major | 2 | auplisas (server); mpoplow, opetrovs (game page) |
 | 10 | Gamification system (achievements + leaderboard + Elo progression) | Gaming – Minor | Minor | 1 | mring (server); opetrovs (pages) |
 | 11 | Spectator mode | Gaming – Minor | Minor | 1 | auplisas (server); kmummadi (watch page) |
+| 12 | Support for additional browsers | Accessibility – Minor | Minor | 1 | all five |
 
-**Total claimed: 16 points** (14 is the requirement).
+**Total claimed: 17 points** (14 is the requirement).
 
 How each module was implemented, and why we chose it:
 
@@ -283,19 +284,11 @@ How each module was implemented, and why we chose it:
 5. **i18n (1).** English, German, Swedish, and Swabian (with German fallback for dialect gaps). All user-facing text lives in JSON locale files; no text is hard-coded in components. Switcher in the header, choice persisted in `localStorage`. Language-aware date and number formatting via `Intl`. *Why:* people should be able to play without knowing English.
 6. **User management (2).** Registration, login, logout, session persistence via HttpOnly JWT cookie, password hashing with argon2, avatar upload (PNG/JPEG detected by file content, 2 MB cap, default picture without one), display-name editing with uniqueness check, friends with live online status, user search, per-user profile pages. *Why:* matches, ratings, and friends all need to know who a player is.
 7. **Game statistics (1).** `GET /api/users/{id}/stats` returns wins, losses, draws, current Elo, and full rating history. `/api/users/{id}/games` returns paginated match history. `/api/users/{id}/achievements` returns five achievement rows with unlock timestamps. Frontend renders them on the profile page. *Why:* players want to see their results and how they improve.
-8. **Web-based game (2).** Complete chess implementation: rules are enforced server-side by python-chess — legal moves, castling, en passant, promotion, check, checkmate, stalemate, threefold repetition, fifty-move rule, insufficient material. PGN is generated and stored. Win/loss/draw semantics are enforced in one transaction in `finish_game`. *Why:* chess has clear rules for win, loss, and draw, and a server can check every move.
+8. **Web-based game (2).** Complete chess implementation: rules are enforced server-side by python-chess — legal moves, castling, en passant, promotion, check, checkmate, stalemate, threefold repetition, fifty-move rule, insufficient material. PGN is generated and stored. Win/loss/draw semantics are enforced in one transaction in `finish_game`. *Why:* chess has clear rules for win, loss, and draw, and a server can check every move. Without server validation people could easily cheat.
 9. **Remote players (2).** Two players on different computers play live over WebSocket. The browser sends the move, the server checks it and sends the new position to both players and all spectators; the board changes only then, so everyone sees the same position. Reconnection: a player who leaves or loses the connection has 60 seconds to come back. The opponent sees a countdown (`opponent_left` / `opponent_back`); after that, the game ends as `abandoned` and the opponent wins. *Why:* online chess only makes sense if the two players can sit at different computers.
-10. **Gamification (1).** Three features from the subject's list: five achievements, a leaderboard sorted by Elo with a tie-break, and the Elo rating as the level system. The rating goes up and down after every game by the FIDE rules. Games and ratings are stored in the database; achievements and the leaderboard are calculated from them, so nothing is lost after a restart. Visual feedback: the Elo chart, unlocked achievements with their date, and locked ones greyed out. *Why:* a rating and achievements give players a reason to come back.
+10. **Gamification (1).** Three features from the subject's list: five achievements, a leaderboard sorted by Elo with a tie-break, and the Elo rating as the level system. The rating goes up and down after every game by the FIDE rules. Games and ratings are stored in the database; achievements and the leaderboard are calculated from them, so nothing is lost after a restart. Visual feedback: the Elo chart, unlocked achievements with their date, and locked ones greyed out. *Why:* a rating and achievements give players a reason to come back. Also Achievements are cool
 11. **Spectator mode (1).** The lobby lists every running game and updates by itself. `/watch/{id}` shows a game live: the server first sends the current position (`watching`), then every move and the result at the same moment as to the players. Spectators can only look, not move. *Why:* the server already sends every move to a room, so others can follow a game without disturbing it.
-
-### Planned but not yet implemented (candidate bonus)
-
-| Module | Category | Weight | Points | Status |
-|---|---|---|---|---|
-| AI opponent | AI – Major | Major | 2 | Not started; python-chess can drive a bot loop over the existing `RunningGame` model |
-| OAuth 2.0 (Google) | User Management – Minor | Minor | 1 | Schema ready (`users.password_hash` nullable); wiring pending |
-
-If all planned modules ship, the total rises to 19 points. The 14-point minimum is met by the implemented set alone.
+12. **Additional browsers (1).** Every page was tested on Chrome (the mandatory reference) and on LibreWolf (a Firefox-based browser), Firefox and Brave (Chromium based). *Why:* the subject asks for a site that works beyond one browser; multiple engines catch mistakes that only one browser exposes.
 
 ### Module dependencies confirmed
 
@@ -309,8 +302,8 @@ Five members. Roles were assigned retroactively at evaluation time to reflect wh
 
 | Login | Git handle(s) | Role(s) | Responsibilities |
 |---|---|---|---|
-| mring | maxrmax | Product Owner, Project Manager, Developer | Administrative lead for evaluation and coordination. Project scope and feature prioritisation. Backend: initial chess engine prototype, ELO rating system, match history, user statistics, achievements, leaderboard, input checks, and all related tests. Promotion choice, check message, and the server check for the local game |
-| auplisas | auplisas, alex199821 | Technical Lead / Architect, Project Manager, Developer | Stack decisions and project structure. Docker, nginx, and Make orchestration. Backend: authentication, user management, friends, socket layer, matchmaking, move validation, game endings, reconnection, spectators, live online status. Frontend base (Vite + React scaffold), 404 page, logout in all tabs |
+| mring | maxrmax | Product Owner, Project Manager, Developer | Administrative lead for coordination. Project scope and feature prioritisation. Backend: initial chess engine prototype, ELO rating system, match history, user statistics, achievements, leaderboard, input checks, and all related tests. Promotion choice, check message, and the server check for the local game |
+| auplisas | auplisas, alex199821 | Technical Lead / Architect, Project Manager, Administrative lead for evaluations, Developer | Stack decisions and project structure. Docker, nginx, and Make orchestration. Backend: authentication, user management, friends, socket layer, matchmaking, move validation, game endings, reconnection, spectators, live online status. Frontend base (Vite + React scaffold), 404 page, logout in all tabs |
 | mpoplow | Horrjiy | Developer, Artist | Frontend: chess board and live game page, drag-and-drop, legal-move highlighting, theming system, piece designs, local two-player page, Swabian texts. All chess piece artwork (`.pixil` sources and `.png` exports) and the default avatar |
 | kmummadi | Neko-Bytes | Developer | Frontend: component library, colours and fonts, login and registration forms, SVG icon set, lobby page with the live games list, watch page (spectator mode) |
 | opetrovs | sashapetrovskyidev | Developer | Frontend: i18n infrastructure and four language packs, header and account menu, profile, settings, friends, find-players, leaderboard, privacy and terms pages, phone and tablet layout. DeepL translation tooling |
@@ -321,7 +314,7 @@ All members are also Developers: every person wrote code that is in production.
 
 **Work distribution.** Ownership split along two axes: backend by mring and auplisas, frontend by mpoplow, kmummadi, and opetrovs. Within each axis, features were typically picked up as needed rather than from a pre-assigned backlog. auplisas laid the backend foundation (Docker, auth, database, sockets) and mring built the statistics and rating layer on top of it. On the frontend, kmummadi built the component library and auth pages first, mpoplow built the game page and the board, and opetrovs built the remaining pages plus i18n.
 
-**Coordination.** Discord server as the main channel, with asynchronous check-ins and three scheduled calls. Development ran for about six weeks, from mid-November to late December 2026. There was no fixed daily or weekly cadence; work happened in bursts driven by feature needs and merge points.
+**Coordination.** Discord server as the main channel, with asynchronous check-ins and scheduled calls. Development ran for about six weeks, from mid-November to late December 2026. There was no fixed daily or weekly cadence; work happened in bursts driven by feature needs and merge points and motivation.
 
 **Task tracking.** GitHub Issues for the first list of tasks; after that, most of the coordination happened directly in Discord. The git history is the more accurate record of what was built and when.
 
@@ -349,8 +342,7 @@ All members are also Developers: every person wrote code that is in production.
   - Fix: logging out closes the live connection.
 
 - **Project management**
-  - Administrative coordination for the evaluation session.
-  - Product scope decisions during early design (chess as the game, ELO and match history as required features).
+  - Product scope decisions during early design (chess as the game, subject required features).
 
 - **Challenges**
   - Ids that are too big for the database (above 2,147,483,647) made the server answer with a 500 error. Solved by checking every id before asking the database, with tests for such values.
@@ -469,11 +461,9 @@ AI assistants were used for these tasks:
 | Explaining documentation, frameworks, and error messages | The whole project |
 | Drafting code, which a team member then read and tested | Backend: login, users, friends, live games. Frontend: live online status, 404 page, logout in all tabs, login and registration checks |
 | Writing automated tests | Tests for login, users, friends, the live connection, and the chess helpers |
-| Finding and fixing bugs | Errors in the browser console, layout on tablets, the old board after a lost connection |
+| Finding, researching and fixing bugs | Errors in the browser console, layout on tablets, the old board after a lost connection |
 | Merging branches | Board, friends, and Elo branches |
 | First translations of missing texts (DeepL) | German and Swedish |
 | Checking this README against the code and the git history | `README.md` |
 
-AI could make suggestions, but the team decided: in-memory live games, server-authoritative move validation, transaction-scoped rating updates, and single-worker deployment. No component was accepted without a team member reading and understanding it.
-
-Every member is expected to be able to explain any part of the code they wrote during evaluation.
+AI could make suggestions, but the team decided: in-memory live games, server-authoritative move validation, transaction-scoped rating updates, and single-worker deployment.
