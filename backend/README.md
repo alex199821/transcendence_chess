@@ -175,7 +175,7 @@ Every endpoint below is under `/api`. Login is only needed where marked; the res
 | POST | `/api/auth/login` | no | Log in with email and password. Sets the login cookie |
 | POST | `/api/auth/logout` | no | Delete the login cookie |
 | GET | `/api/auth/me` | no | Who is logged in. `null` if nobody is |
-| GET | `/api/users?search=` | no | Search users by display name (20 results, sorted by name) |
+| GET | `/api/users?search=&id=` | no | Search users by display name and/or id (list, 20 results, sorted by name). Both filters are optional; with both, a user must match both. An `id` that fits no user gives an empty list, not a 404 |
 | GET | `/api/users/{id}` | no | One user's public profile |
 | PATCH | `/api/users/me` | yes | Change your display name |
 | POST | `/api/users/me/avatar` | yes | Upload a PNG or JPEG avatar (2 MB) |
@@ -240,7 +240,7 @@ Connect to `/socket.io` while logged in; the login cookie is sent automatically.
 | browser → server | `close_game_page` | nothing. Sent when the game page closes: if no other tab shows the game, the 60-second timer starts |
 | server → browser | `opponent_left` | `{seconds: N}`. Your opponent left the game; if they don't come back in time, you win (`termination: "abandoned"`). `N` is the number of seconds left: 60 on the first notice, less when sent again after `rejoin_game` (reload or reconnect) |
 | server → browser | `opponent_back` | nothing. Your opponent came back in time |
-| server → browser | `player_status` | `{user_id, online}` — a player came online or went offline (only sent for players in your friends list) |
+| server → browser | `player_status` | `{user_id, online}` — a player came online or went offline. Broadcast to every connected client; the pages ignore players they don't care about |
 | browser → server | `watch_game` | `game_id` (a number). Watch a running game |
 | server → browser | `watching` | Same as `game_resumed`. After it you get every `game_state` and the `game_over` of that game |
 | server → browser | `watch_rejected` | `{reason}`: `game_not_live`. That game is not being played |

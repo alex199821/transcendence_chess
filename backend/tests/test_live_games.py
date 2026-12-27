@@ -77,3 +77,15 @@ def test_fifty_moves_without_capture_or_pawn_move():
 def test_pgn():
     assert pgn_of(play(FOOLS_MATE), "0-1") == "1. f3 e5 2. g4 Qh4# 0-1"
     assert pgn_of(chess.Board(), "1-0") == "1-0"  # resigned before any move
+
+def test_state_of_after_quiet_move():
+    game = RunningGame(1, white_id=10, black_id=20)
+    game.board.push_uci("e2e4")
+    assert state_of(game)["check"] is False
+
+
+def test_state_of_after_checking_move():
+    game = RunningGame(1, white_id=10, black_id=20)
+    game.board = chess.Board("4k3/8/8/8/8/8/8/R3K3 w Q - 0 1")
+    game.board.push_uci("a1a8")
+    assert state_of(game)["check"] is True
