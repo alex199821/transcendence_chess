@@ -53,9 +53,10 @@ backend/
     security.py        hashing passwords, signing and reading login tokens
     live_games.py      the games being played right now, and the chess helpers (whose turn, legal moves, endings)
     sockets.py         live game events over Socket.IO: matchmaking, moves, resign, reconnecting, spectators
+    game/              the first chess engine prototype (kept for reference, not used any more)
     api/
       helpers.py       get_current_user(): "who is logged in?"; to_user_public, to_user_me
-      routes/          the endpoints, one file per topic: auth, users, friends, games, stats
+      routes/          the endpoints, one file per topic: auth, users, friends, games, chess, stats
 ```
 
 ## Why we did it this way
@@ -65,7 +66,8 @@ backend/
 - **Only one worker (one process)**: live chess games are kept in memory. Two processes would each have their own separate copy of the games.
 - **Live games in memory, finished games in the database**: the board of a game being played lives in live_games.py; only once a game ends is it written to games. In-memory boards can be read and updated with every move without a database round trip.
 - **The server checks every move**: sockets are not just notifications. When a move arrives, sockets.py verifies it is the sender's turn and that the move is legal before pushing it to the board. A client cannot cheat by sending a move it is not allowed to make.
-- **Reconnecting is part of the game**: if a player closes the tab, the opponent is told (opponent_left) and a timer starts. If the player comes back in time (rejoin_game), they get the current board (game_resumed). If not, the game ends as abandoned in the opponent's favour.
+- **Local game uses the same rules**: the local two-player page asks the backend (`POST /api/chess/move`) to check each move, with the same function as the online game. Nothing is saved: no `games` row, no rating. That's why local and online reject the same moves.
+- **Reconnecting is part of the game**: if a player closes the tab, the opponent is told (opponent_left) and a timer starts. If the player comes back in time (rejoin_game), they get the current board (game_resumed). If not, the game ends as abandoned in the opponent's favour. Leaving the game page (to the lobby, the profile) also counts as leaving: the browser sends open_game_page / close_game_page.
 - **Ratings are updated in the same transaction that ends the game**: finish_game writes the result, the PGN, both players' new elos, and one rating_points row per player, then commits. A game cannot end without its rating history being written.
 - **FIDE ELO**: K=40 for a player's first 30 finished games, K=20 after. Ratings move fast while a player's true strength is still being estimated, then settle.
 - **Match history and stats are queries, not stored summaries**: the games table already stores players, result, termination, PGN and timestamps, so match history and a game's detail are SELECTs over games joined with users. rating_points is the only extra table stats needs; without it, plotting rating over time would not be possible.
@@ -158,9 +160,9 @@ To change a table, follow "Changing the database tables" below.
 
 ## Backend status
 
-The backend is complete for the mandatory scope of the project. The four tables (`users`, `games`, `friendships`, `rating_points`) are in place, every endpoint below is backed by real database queries, the Socket.IO layer handles live games end to end (matchmaking, moves, endings, spectators, reconnection), and the pytest suite runs clean.
+The backend is complete for the mandatory scope of the project. The four tables (`users`, `games`, `friendships`, `rating_points`) are in place, every endpoint below is backed by real database queries, the Socket.IO layer handles live games end to end (matchmaking, moves, endings, spectators, reconnection, live online status), the local two-player game is checked by the server, and the pytest suite runs clean.
 
-Planned and bonus modules (AI opponent, tournament system, spectator frontend, OAuth via Google) are not implemented. They are listed as planned modules in the project root `README.md` and are not required for the 14-point minimum.
+Planned and bonus modules (AI opponent, tournament system, OAuth via Google) are not implemented. They are listed as planned modules in the project root `README.md` and are not required for the 14-point minimum.
 
 ## HTTP endpoints
 
@@ -188,6 +190,7 @@ Every endpoint below is under `/api`. Login is only needed where marked; the res
 | GET | `/api/users/{id}/stats` | no | Wins, losses, draws, current Elo, rating history |
 | GET | `/api/users/{id}/achievements` | no | All achievements, locked and unlocked |
 | GET | `/api/leaderboard` | no | Top 20 players by Elo (tied on wins, then id) |
+| POST | `/api/chess/move` | yes | Check one chess move without saving a game (used by the local game). Body `{fen, uci}`. Returns `{fen, turn, check, result, termination}` — the new position, whose turn it is, whether the side to move is in check, and (only if the game ended) the result and how it ended |
 
 ## Tests
 
@@ -228,13 +231,16 @@ Connect to `/socket.io` while logged in; the login cookie is sent automatically.
 | browser → server | `cancel_search` | nothing. Stop waiting |
 | server → browser | `game_started` | `{game_id, white: {id, display_name, elo}, black: {...}}`. Your color: compare your id with `white.id` |
 | browser → server | `move` | `"e2e4"` (from + to square; `"e7e8q"` = promote to a queen) |
-| server → browser | `game_state` | `{game_id, fen, turn: "white"/"black", last_move}`. After every move, to both players |
+| server → browser | `game_state` | `{game_id, fen, turn: "white"/"black", last_move, check}`. After every move, to both players. `check` is true when the side to move is in check |
 | server → browser | `move_rejected` | `{reason}`, only to you: `not_your_turn`, `illegal_move`, `not_in_game` (see "Error codes") |
 | browser → server | `resign` | nothing. You lose |
 | browser → server | `rejoin_game` | nothing. Send it after every (re)connect: "am I in a game?" |
 | server → browser | `game_resumed` | Same as `game_state` plus `{white, black}`. Only if you are in a game |
-| server → browser | `opponent_left` | `{seconds: 60}`. Your opponent closed the site; if they don't come back in time, you win (`termination: "abandoned"`) |
+| browser → server | `open_game_page` | nothing. Sent when the game page opens: from then on, the game counts as visible |
+| browser → server | `close_game_page` | nothing. Sent when the game page closes: if no other tab shows the game, the 60-second timer starts |
+| server → browser | `opponent_left` | `{seconds: N}`. Your opponent left the game; if they don't come back in time, you win (`termination: "abandoned"`). `N` is the number of seconds left: 60 on the first notice, less when sent again after `rejoin_game` (reload or reconnect) |
 | server → browser | `opponent_back` | nothing. Your opponent came back in time |
+| server → browser | `player_status` | `{user_id, online}` — a player came online or went offline (only sent for players in your friends list) |
 | browser → server | `watch_game` | `game_id` (a number). Watch a running game |
 | server → browser | `watching` | Same as `game_resumed`. After it you get every `game_state` and the `game_over` of that game |
 | server → browser | `watch_rejected` | `{reason}`: `game_not_live`. That game is not being played |
@@ -259,9 +265,11 @@ The backend never sends error sentences, only short fixed codes. The frontend sh
 | `not_logged_in` | 401, every endpoint that needs login; socket `connect_error` | No login cookie, or it's invalid or expired |
 | `not_in_game` | `move_rejected` | You sent a move but you aren't playing |
 | `not_your_turn` | `move_rejected` | It's your opponent's move |
-| `illegal_move` | `move_rejected` | That move isn't allowed |
+| `illegal_move` | `move_rejected`; 422, `POST /api/chess/move` | That move isn't allowed |
+| `invalid_fen` | 422, `POST /api/chess/move` | The `fen` field is not a valid chess position |
 | `game_not_live` | `watch_rejected` | That game has ended or doesn't exist |
 | `game_not_found` | 404, `GET /api/games/{id}` | No game with this id, or the game is still being played |
+| `invalid_search` | 422, `GET /api/users?search=` | The search text contains characters that no display name can contain |
 | `user_not_found` | 404, `GET /api/users/{id}`, `GET /api/users/{id}/games`, `GET /api/users/{id}/stats`, `GET /api/users/{id}/achievements`, `POST /api/friends/requests` | No user with this id |
 | `cannot_add_yourself` | 400, `POST /api/friends/requests` | You sent a friend request to yourself |
 | `friend_request_exists` | 200, `POST /api/friends/requests` | One of you already asked the other. If they asked you, accept their request instead |
@@ -272,3 +280,4 @@ The backend never sends error sentences, only short fixed codes. The frontend sh
 | `avatar_wrong_type` | 415, `POST /api/users/me/avatar` | The file isn't a PNG or JPEG (checked from its content, not its name) |
 
 Form errors (422) come from FastAPI's checks and already have a code and the field name: `{"detail": [{"type": "string_pattern_mismatch", "loc": ["body", "display_name"], ...}]}`. The frontend checks the same rules before sending, so users normally never see them.
+```

@@ -21,7 +21,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. The dev server forwards `/api`, `/socket.io` and uploaded pictures (`/avatars/…`) to the backend in Docker (see `vite.config.ts`), so `make` must be running. Can't log in on 5173? The login cookie is `Secure`: Chrome keeps it on `http://localhost`, but Safari drops it. Use Chrome, or https://localhost:8443.
+Open http://localhost:5173. The dev server forwards `/api`, `/socket.io` and uploaded pictures (`/avatars/…`) to the backend in Docker (see `vite.config.ts`), so `make` must be running. Can't log in on 5173? The login cookie has the `Secure` flag, which normally restricts it to HTTPS. Chrome treats `http://localhost` as a special case and accepts it there; Safari has been stricter and may silently drop it. The `http://localhost:5173` + `Secure` cookie combination is therefore not officially supported. If login fails, use Chrome for this workflow, or open https://localhost:8443 where the cookie is always valid.
 
 ## Commands
 
